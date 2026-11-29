@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.73.0
+- **Weiteres Handy verbinden – dauerhaft, ohne Konto:** Ein zweites (oder drittes) Android-Handy lässt sich mit deinem bisherigen verbinden. Danach sind alle auf dem gleichen Stand.
+  - **Neues Handy:** Finanzen-App installieren und öffnen, «Mit meinem anderen Handy verbinden» tippen – ein QR-Code mit vier Prüfzeichen erscheint.
+  - **Bisheriges Handy:** Menü › Einstellungen › **Geräte verbinden** › «QR-Code am neuen Handy scannen» (oder mit der gewöhnlichen Kamera scannen) und mit dem Finger bestätigen. Im Fingerabdruck-Fenster stehen dieselben Prüfzeichen.
+  - Das neue Handy legt gleich seine eigene PIN fest und öffnet danach mit deinem Finger. Vorher wird dort nichts gespeichert – auch nicht kurz unverschlüsselt.
+  - **Sicher:** Der Zugang zum Geräte-Abgleich und deine Daten werden nur für genau dieses neue Handy verschlüsselt (Einmal-Schlüssel, AES-256) – gleiches Verfahren wie beim PC, aber dauerhaft statt bis 23:59.
+  - Mit Geräte-Abgleich sind Änderungen innert Sekunden auf allen Handys. Ohne Abgleich bekommt das neue Handy eine Kopie; Buchungen kommen dann über Wallet auf beide, Budget-Änderungen nicht.
+  - Neue Buchungen trägt nur das Handy in Wallet ein, auf dem du sie erfasst hast – nichts entsteht doppelt.
+- «PC verbinden» heisst jetzt «Geräte verbinden» und enthält beides: weiteres Handy und PC.
+
 ## 1.72.0
 - **Kategorien prüfen** (Kategorien & Regeln › Zuordnen, Hinweis auch bei den Buchungen und in der Kategorie-Übersicht): Die App prüft jede Buchung der letzten 24 Monate, ob die Kategorie wirklich passt – mit Grund und Vorschlag, «Ändern» oder «Stimmt so».
   - **Krankenkasse nur für Prämien:** Kostenbeteiligung, Franchise, Selbstbehalt und Rückerstattungen der Krankenkasse sowie Arzt, Apotheke und Spital gehören zu den Gesundheitskosten. Weicht ein Betrag deutlich von deiner üblichen Prämie ab, wird er zum Prüfen gezeigt. Prämienverbilligung bleibt bei der Krankenkasse.
