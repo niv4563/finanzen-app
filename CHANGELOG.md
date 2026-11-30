@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.74.0
+- **Nichts geht mehr verloren, wenn du am PC arbeitest.** Bisher blieben Änderungen am PC ohne Geräte-Abgleich nur bis 23:59 und wurden danach still gelöscht – z. B. Geldfluss, Gruppen oder Budget.
+  - **Deutlicher Hinweis am PC:** «Änderungen nur auf diesem PC – noch nicht auf dem Handy gesichert», solange etwas nicht übertragen ist. Ab 22:00 eine Erinnerung, beim Schliessen des Fensters eine Rückfrage.
+  - **«Aufs Handy übertragen»:** Der PC zeigt einen QR-Code, das Handy scannt ihn (Einstellungen › Geräte verbinden › «QR-Code scannen» oder mit der Kamera) und bestätigt mit dem Finger. Der PC zeigt die Prüfzeichen des Handys, ein Klick auf «Ja – senden» – fertig. Das Handy übernimmt deine PC-Änderungen; was du in der Zwischenzeit auf dem Handy geändert hast, bleibt erhalten. Verschlüsselt nur für genau dieses Handy.
+  - **Nach Mitternacht wird nichts Ungesichertes mehr gelöscht:** Der PC zeigt dann nur «Deine PC-Änderungen sind noch da» mit «Aufs Handy übertragen» oder «Verwerfen». Nach 7 Tagen wird die Kopie gelöscht.
+- **Geräte-Abgleich einrichten mit Anleitung:** Im Fenster stehen jetzt die drei Schritte mit Links – privates Repository «finanzen-daten» anlegen, Zugangsschlüssel nur für dieses Repository mit «Contents: Read and write». Danach wird jede Änderung auf PC und Handy innert Sekunden verschlüsselt gesichert.
+- Nach dem Einrichten wird der Verbindungscode nicht mehr als Text angezeigt; weitere Geräte verbindest du per QR-Code unter «Geräte verbinden».
+
 ## 1.73.0
 - **Weiteres Handy verbinden – dauerhaft, ohne Konto:** Ein zweites (oder drittes) Android-Handy lässt sich mit deinem bisherigen verbinden. Danach sind alle auf dem gleichen Stand.
   - **Neues Handy:** Finanzen-App installieren und öffnen, «Mit meinem anderen Handy verbinden» tippen – ein QR-Code mit vier Prüfzeichen erscheint.
