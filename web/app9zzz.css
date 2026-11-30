@@ -12,3 +12,6 @@
 .kprow .kpa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .kpto{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12.5px}
 .kpsum{display:flex;gap:6px 16px;flex-wrap:wrap;margin:4px 0 8px}
+/* 1.74: PC-Änderungen sichern */
+.pcwarn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid #d9822b;background:color-mix(in srgb,#d9822b 8%,var(--card))}
+.ghguide{margin:0 0 10px}.ghguide>summary{cursor:pointer}
