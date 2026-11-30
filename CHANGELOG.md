@@ -2,6 +2,12 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.77.0
+
+- **«Mit Google anmelden» jetzt direkt in der App:** Android zeigt die eigene Google-Kontoauswahl – kein Browser, keine Webseite dazwischen. Google gibt die Anmeldung nur an diese App (erkannt an Paketname und Signatur).
+- Chrome hatte die bisherige Rückkehr über die Webseite als «Gefährliche Website» gewarnt. Dieser Weg ist ganz entfernt; die Webseite nimmt keine Anmeldedaten mehr entgegen.
+- Den Abgleich mit Google richtest du auf dem Handy ein. Der PC verbindet sich danach wie gewohnt per QR-Code.
+
 ## 1.76.0
 
 - **Google-Abgleich nur für dich:** Nach der Google-Anmeldung zeigt die App die Firestore-Regeln mit deiner eigenen Benutzer-ID zum Kopieren. Danach kann niemand sonst etwas in deinem Firebase-Projekt lesen oder ablegen – auch nicht mit einem anderen Google-Konto. Bis das erledigt ist, erinnert die Karte «Geräte-Abgleich» daran.
