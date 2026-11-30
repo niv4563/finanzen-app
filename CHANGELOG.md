@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.75.0
+
+- Geräte-Abgleich neu auch «Mit Google anmelden»: kein GitHub-Repository und kein Zugangsschlüssel mehr nötig.
+- Ablage in deinem eigenen, kostenlosen Firebase-Projekt (Firestore, Standort Zürich). Inhalt bleibt Ende-zu-Ende verschlüsselt (gzip + AES-256-GCM); der Schlüssel liegt nur auf deinen Geräten, Google sieht nur unlesbare Daten.
+- Zugriffsregeln: nur dein Google-Konto darf sein eigenes Fach lesen und schreiben. Keine Google-Bibliothek in der App, nur die offiziellen REST-Schnittstellen.
+- Weitere Handys und der PC verbinden sich wie bisher per QR-Code – ohne erneute Anmeldung.
+- Geführte Einrichtung mit Schritt-für-Schritt-Anleitung in der App. GitHub-Abgleich bleibt als Alternative.
+
 ## 1.74.0
 - **Nichts geht mehr verloren, wenn du am PC arbeitest.** Bisher blieben Änderungen am PC ohne Geräte-Abgleich nur bis 23:59 und wurden danach still gelöscht – z. B. Geldfluss, Gruppen oder Budget.
   - **Deutlicher Hinweis am PC:** «Änderungen nur auf diesem PC – noch nicht auf dem Handy gesichert», solange etwas nicht übertragen ist. Ab 22:00 eine Erinnerung, beim Schliessen des Fensters eine Rückfrage.
