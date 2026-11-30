@@ -10,6 +10,7 @@
    • Zugriffsregeln: Nur der angemeldete Google-Benutzer darf sein eigenes Fach lesen/schreiben.
    • Weitere Geräte: wie bisher per QR-Code (Geräte verbinden) – ohne erneute Anmeldung.
    ===================================================================== */
+var FB_SHA1 = '7F:BE:54:C8:10:2D:69:A1:E6:3D:70:20:35:70:0E:40:0F:1A:6E:89';   // öffentlicher Fingerabdruck des App-Zertifikats
 var FB_PREFIX = 'fb1.', FB_REDIR = 'https://niv4563.github.io/finanzen-app/', FB_CFG = KEY + '.fbsetup', FB_CHUNK = 900000;
 var fbIs = c => typeof c==='string' && c.startsWith(FB_PREFIX);
 ghOn = () => typeof SYNCCODE==='string' && (SYNCCODE.startsWith(GH_PREFIX) || SYNCCODE.startsWith(FB_PREFIX));
@@ -105,7 +106,6 @@ function fbSetupDialog(){
     <ol class="small" style="padding-left:18px;line-height:1.6;margin:6px 0">
       <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a> › «Projekt erstellen», Name z. B. <b>finanzen-sync</b>. Google Analytics <b>aus</b>. Tarif: Spark (kostenlos, ohne Kreditkarte).</li>
       <li><b>Build › Authentication</b> › «Get started» › Sign-in method › <b>Google</b> aktivieren. Unter «Web SDK configuration» die <b>Web client ID</b> kopieren (unten einfügen).</li>
-      <li>Authentication › Settings › <b>Authorized domains</b>: <code>niv4563.github.io</code> hinzufügen.</li>
       <li><b>Build › Firestore Database</b> › «Create database», Standort <b>europe-west6 (Zürich)</b>, «production mode». Dann bei <b>Rules</b> alles ersetzen durch:<pre class="fbrules">rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -119,7 +119,7 @@ service cloud.firestore {
   }
 }</pre>«Publish».</li>
       <li>Projekteinstellungen (Zahnrad) › Allgemein › «Meine Apps» › <b>Web-App</b> hinzufügen (Name egal, kein Hosting). Dort stehen <b>projectId</b> und <b>apiKey</b> (unten einfügen).</li>
-      <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud › APIs &amp; Services › Credentials</a> (gleiches Projekt) › «Web client (auto created by Google Service)» › bei <b>Authorized redirect URIs</b> eintragen: <code>${FB_REDIR}</code> – Speichern.</li>
+      <li>Projekteinstellungen › «Meine Apps» › <b>Android-App</b> hinzufügen: Paketname <code>ch.nivaram.finanzen</code>, danach bei «Fingerabdrücke für SHA-Zertifikat» <code>${FB_SHA1}</code> eintragen. Die Datei google-services.json brauchst du nicht.</li>
     </ol>
     <p class="small muted" style="margin:0 0 8px">Diese drei Angaben sind keine Passwörter – sie sagen der App nur, wo dein Speicher liegt. Zugriff hat nur, wer sich mit deinem Google-Konto anmeldet, und lesen kann man die Daten nur mit dem Schlüssel auf deinen Geräten.</p></details>
     <label class="f nodeutsch">Projekt-ID (projectId)<input id="fbp" value="${esc(c.p||'')}" autocomplete="off" spellcheck="false" placeholder="finanzen-sync-1a2b3"></label>
@@ -170,34 +170,11 @@ function fbFinishUi(frag){
   dialog(`<h3>Geräte-Abgleich mit Google</h3><p class="small" id="fbs">Richte ein …</p><div class="acts"><button class="btn" data-dlg="cancel">Schliessen</button></div>`, ()=>{});
   fbFinish(frag).catch(e => { const s = $('#fbs'); if(s){ s.textContent = e.message || String(e); s.className = 'small neg'; } });
 }
-// Rückkehr von Google
-var FB_HASH = (/[#&]id_token=|[#&]error=/.test(location.hash) && /[#&]state=[nw]\./.test(location.hash)) ? location.hash : null;
-if(FB_HASH){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
-if(FB_HASH && !NATIVE){
-  const st = new URLSearchParams(FB_HASH.slice(1)).get('state') || '';
-  if(st.startsWith('n.')){                                        // Anmeldung kam vom Handy: zurück in die App
-    const android = /Android/i.test(navigator.userAgent), intent = `intent://verbinden?d=${encodeURIComponent('fo1.' + b64u(new TextEncoder().encode(FB_HASH)))}#Intent;scheme=finanzen;package=ch.nivaram.finanzen;end`;
-    render = (prev => function(){
-      $('#nav1') && ($('#nav1').innerHTML = ''); $('#nav2') && ($('#nav2').innerHTML = ''); $('#fab')?.classList.add('hide');
-      $('#main').innerHTML = `<div class="welcome"><h2>Google-Anmeldung fertig</h2>${android ? `<p class="muted">Tippe auf den Knopf, um zur Finanzen-App zurückzukehren.</p><a class="btn pri wide" href="${esc(intent)}" style="display:block;text-align:center;font-size:17px;padding:16px">Zurück zur Finanzen-App</a>` : '<p class="muted">Bitte auf dem Handy fortfahren.</p>'}</div>`;
-    })(render);
-    if(android) setTimeout(()=>{ try{ location.href = intent; }catch(e){} }, 300);
-  } else {                                                        // PC: nach dem Entsperren fertig einrichten
-    S.fbLater = FB_HASH;
-    const go = () => { if(S.fbLater && D && !S.locked){ const f = S.fbLater; S.fbLater = null; fbFinishUi(f); return true; } return false; };
-    let n = 0; const iv = setInterval(()=>{ if(go() || ++n > 60) clearInterval(iv); }, 500);
-  }
-}
-// Handy: Link finanzen://verbinden?d=fo1.…
-pairFromLink = (prev => async function(url){
-  const m = String(url ? decodeURIComponent(url) : '').match(/fo1\.([A-Za-z0-9_-]{20,})/); if(!m) return prev.apply(this, arguments);
-  let frag = ''; try{ frag = new TextDecoder().decode(unb64u(m[1])); }catch(e){ return; }
-  if(S.fbSeen === frag) return; S.fbSeen = frag;
-  if(S.locked || !D){ S.fbLater = frag; return; }
-  fbFinishUi(frag);
-})(pairFromLink);
-unlock = (prev => async function(pin){ await prev(pin); const f = S.fbLater; if(f && NATIVE){ S.fbLater = null; setTimeout(()=>fbFinishUi(f), 700); } })(unlock);
-
+// Rückkehr von Google über eine Webseite gibt es nicht mehr (1.77): Chrome stuft das Weiterreichen
+// eines Anmeldenachweises über eine Webseite als Phishing-Muster ein. Ein solcher Link wird nur
+// noch entfernt und nie ausgewertet oder weitergegeben.
+var FB_HASH = null;
+if(/[#&]id_token=|[#&]access_token=/.test(location.hash)){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
 /* ---------- Auswahl beim Einrichten ---------- */
 ghSetupDialog = (prev => function(){
   dialog(`<h3>Geräte-Abgleich einrichten</h3>

@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DeviceKeyPlugin.class);                   // Geräteschlüssel im Sicherheitschip (bindet die Daten an dieses Handy)
         registerPlugin(NotifyPlugin.class);                      // Mitteilungen, von der App selbst geplant (kein Push-Server)
         registerPlugin(IntegrityPlugin.class);                   // Sicherheitsprüfung: Root, Hooking, Debugger, echte Signatur
+        registerPlugin(GoogleIdPlugin.class);                    // «Mit Google anmelden» direkt in der App (ohne Browser)
         super.onCreate(savedInstanceState);
         hardenWebView();
         handleSystemBars();
