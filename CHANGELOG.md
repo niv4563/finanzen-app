@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.76.0
+
+- **Google-Abgleich nur für dich:** Nach der Google-Anmeldung zeigt die App die Firestore-Regeln mit deiner eigenen Benutzer-ID zum Kopieren. Danach kann niemand sonst etwas in deinem Firebase-Projekt lesen oder ablegen – auch nicht mit einem anderen Google-Konto. Bis das erledigt ist, erinnert die Karte «Geräte-Abgleich» daran.
+- **Gerät verloren?** Neuer Knopf in der Karte «Geräte-Abgleich»: Konto in Firebase löschen, dann «Neu mit Google anmelden». Die App legt ein neues Konto mit einem neuen Schlüssel an; der Zugang des verlorenen Geräts ist damit wertlos. Wird das alte Konto nicht vorher gelöscht, bricht die App mit einem Hinweis ab.
+
 ## 1.75.0
 
 - Geräte-Abgleich neu auch «Mit Google anmelden»: kein GitHub-Repository und kein Zugangsschlüssel mehr nötig.
