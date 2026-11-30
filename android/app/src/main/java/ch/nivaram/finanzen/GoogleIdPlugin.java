@@ -48,11 +48,12 @@ public class GoogleIdPlugin extends Plugin {
         GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(clientId)
                 .setNonce(nonce)
                 .build();
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
+        final GetCredentialRequest request = new GetCredentialRequest.Builder()
                 .addCredentialOption(option)
                 .build();
-        CredentialManager manager = CredentialManager.create(getContext());
-        manager.getCredentialAsync(getActivity(), request, new CancellationSignal(), executor,
+        final CredentialManager manager = CredentialManager.create(getContext());
+        // Kontoauswahl muss aus dem Haupt-Thread von Android gestartet werden
+        getActivity().runOnUiThread(() -> manager.getCredentialAsync(getActivity(), request, new CancellationSignal(), executor,
                 new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                     @Override
                     public void onResult(GetCredentialResponse response) {
@@ -75,7 +76,7 @@ public class GoogleIdPlugin extends Plugin {
                     @Override
                     public void onError(GetCredentialException e) {
                         if (e instanceof GetCredentialCancellationException) {
-                            call.reject("Google-Anmeldung abgebrochen.", "CANCELED");
+                            call.reject("Google-Anmeldung abgebrochen" + (e.getMessage() != null ? " (" + e.getMessage() + ")" : "") + ".", "CANCELED");
                         } else if (e instanceof NoCredentialException) {
                             call.reject("Kein Google-Konto verfügbar. Ist auf dem Handy ein Google-Konto eingerichtet?", "NO_ACCOUNT");
                         } else {
@@ -84,6 +85,6 @@ public class GoogleIdPlugin extends Plugin {
                                     + (m != null ? ": " + m : "") + ").");
                         }
                     }
-                });
+                }));
     }
 }
