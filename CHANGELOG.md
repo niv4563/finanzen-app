@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.77.1
+
+- **Korrektur «Mit Google anmelden»:** Die App sperrte sich beim Öffnen der Google-Kontoauswahl selbst, das konnte das Google-Fenster sofort wieder schliessen. Während der Anmeldung bleibt die App jetzt entsperrt, und die Kontoauswahl wird von Android direkt gestartet.
+- Bricht die Anmeldung ab, sagt die App jetzt deutlich, was passiert ist.
+
 ## 1.77.0
 
 - **«Mit Google anmelden» jetzt direkt in der App:** Android zeigt die eigene Google-Kontoauswahl – kein Browser, keine Webseite dazwischen. Google gibt die Anmeldung nur an diese App (erkannt an Paketname und Signatur).
