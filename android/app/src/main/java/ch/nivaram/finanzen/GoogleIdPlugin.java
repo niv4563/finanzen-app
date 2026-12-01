@@ -82,7 +82,7 @@ public class GoogleIdPlugin extends Plugin {
                         } else {
                             String m = e.getMessage();
                             call.reject("Google-Anmeldung fehlgeschlagen (" + e.getClass().getSimpleName()
-                                    + (m != null ? ": " + m : "") + ").");
+                                    + " · " + e.getType() + (m != null ? ": " + m : "") + ").");
                         }
                     }
                 }));
