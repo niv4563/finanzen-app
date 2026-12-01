@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.77.2
+
+- **Google-Anmeldung nachvollziehbar:** Unter Einstellungen › Daten & Sicherheit › Geräte-Abgleich steht jetzt «Letzter Google-Versuch» mit jedem Schritt und Uhrzeit – auch die genaue Meldung von Android, falls etwas nicht klappt. Antwortet Google nicht innert 60 Sekunden, sagt die App das.
+- Es werden dabei keine Anmeldedaten gespeichert, nur Schritte und Fehlermeldungen auf diesem Gerät.
+
 ## 1.77.1
 
 - **Korrektur «Mit Google anmelden»:** Die App sperrte sich beim Öffnen der Google-Kontoauswahl selbst, das konnte das Google-Fenster sofort wieder schliessen. Während der Anmeldung bleibt die App jetzt entsperrt, und die Kontoauswahl wird von Android direkt gestartet.
