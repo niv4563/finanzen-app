@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.0
+
+- **Neu: Seite «Steuern»** (Menü › Geld planen): schätzt deine Steuern für das ganze Jahr, aufgeteilt in **Direkte Bundessteuer, Kantonssteuer, Gemeindesteuer** und Kirchensteuer – dazu den Betrag, den du pro Monat zurücklegen solltest.
+  - **Persönliche Angaben:** Wohnort (alle Aargauer Gemeinden mit ihrem Steuerfuss 2026), Zivilstand (ledig, verheiratet, alleinerziehend), Kinder, Konfession – bei Ehepaaren für beide.
+  - **Einkommen:** Nettolohn laut Lohnausweis, Lohn Partner/in, Nebenerwerb, übrige Einkünfte. Vorschlag aus dem Einkommen in deinem Budget.
+  - **Abzüge:** Arbeitsweg, auswärtige Verpflegung, Säule 3a, Einkauf Pensionskasse, Weiterbildung, Krankheitskosten, Spenden, Schuldzinsen, Kinderbetreuung, Alimente. Vorschläge aus deinen Buchungen; Pauschalen, Zweiverdiener-, Kinder- und Sozialabzüge rechnet die App selbst.
+  - **Vermögenssteuer** aus deinen Kontoständen (ohne Säule 3a).
+  - «So wird gerechnet» zeigt Schritt für Schritt Einkommen, Abzüge, steuerbares Einkommen und Steuerfüsse für Bund und Kanton.
+  - «Als Rückstellung in «Mein Plan» übernehmen» setzt die Schätzung beim Schritt «Steuern zurücklegen».
+- Grundlage: Tarife und Abzüge der direkten Bundessteuer 2026 und Einkommenssteuertarif Kanton Aargau (Kanton 103 %). Der neue Aargauer Tarif ab 2027 ist noch nicht eingerechnet. Gerechnet wird nur auf dem Gerät; Schätzung ohne Gewähr.
+
 ## 1.78.0
 
 - **Google-Anmeldung mit zweitem Weg:** Zeigt die Kontoauswahl von Android nach einigen Sekunden kein Fenster (z. B. auf Samsung-Handys) oder meldet sie einen Fehler, öffnet die App automatisch das Anmeldefenster direkt über die Google-Play-Dienste.
