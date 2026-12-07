@@ -2,6 +2,12 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.78.0
+
+- **Google-Anmeldung mit zweitem Weg:** Zeigt die Kontoauswahl von Android nach einigen Sekunden kein Fenster (z. B. auf Samsung-Handys) oder meldet sie einen Fehler, öffnet die App automatisch das Anmeldefenster direkt über die Google-Play-Dienste.
+- **Selbsttest vor der Anmeldung:** Die App prüft, ob die Google-Play-Dienste bereit sind und ob ihre Signatur mit dem Eintrag bei Google übereinstimmt.
+- **Bericht bei Problemen:** Klappt die Anmeldung nicht, erscheint sofort ein Fenster mit allen Schritten, einem Hinweis zur Ursache, «Bericht kopieren» und «Nochmals über Play-Dienste». Der Bericht enthält keine Anmeldedaten und keine Finanzdaten.
+
 ## 1.77.2
 
 - **Google-Anmeldung nachvollziehbar:** Unter Einstellungen › Daten & Sicherheit › Geräte-Abgleich steht jetzt «Letzter Google-Versuch» mit jedem Schritt und Uhrzeit – auch die genaue Meldung von Android, falls etwas nicht klappt. Antwortet Google nicht innert 60 Sekunden, sagt die App das.
