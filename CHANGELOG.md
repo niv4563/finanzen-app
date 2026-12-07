@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.1
+
+- **Google-Abgleich: «Einstellungen prüfen»** im Einrichten-Fenster und im Fehlerbericht. Ein Tipp prüft direkt bei Google, ob Projekt-ID und API-Schlüssel zusammengehören, ob die Google-Anmeldung im Projekt eingeschaltet ist, ob die eingetragene Web Client ID stimmt, ob die Datenbank besteht und gesperrt ist, und ob Play-Dienste und Signatur der App passen.
+- Ist die Web Client ID falsch, zeigt die App die richtige und übernimmt sie mit einem Tipp. Gesendet werden nur die drei Einstellungen, keine Anmelde- und keine Finanzdaten.
+
 ## 1.79.0
 
 - **Neu: Seite «Steuern»** (Menü › Geld planen): schätzt deine Steuern für das ganze Jahr, aufgeteilt in **Direkte Bundessteuer, Kantonssteuer, Gemeindesteuer** und Kirchensteuer – dazu den Betrag, den du pro Monat zurücklegen solltest.
