@@ -3,6 +3,7 @@ package ch.nivaram.finanzen;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Bundle;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.view.View;
 import android.view.WindowInsets;
@@ -33,6 +34,16 @@ public class MainActivity extends BridgeActivity {
         hardenWebView();
         handleSystemBars();
         deleteOldPhotos();
+    }
+
+    // Antwort des Google-Anmeldefensters (Weg 2 der Google-Anmeldung)
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == GoogleIdPlugin.REQ_GIS) {
+            GoogleIdPlugin.onGisResult(this, resultCode, data);
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     // Statusleiste oben und Navigationsleiste unten (Android 15+ zeichnet die App darunter):

@@ -29,18 +29,11 @@ fbStart = (prev => async function(cfg){
   let r;
   S.extUntil = Date.now() + 5*60000;                                // Google-Fenster ist ein eigenes Fenster: App dabei nicht sperren
   toastMsg('Google-Kontoauswahl wird geöffnet …');
-  try{ r = await plug('GoogleId').signIn({clientId: cfg.c, nonce}); }
+  try{ FB_LASTCFG = cfg;
+  r = await plug('GoogleId').signIn({clientId: cfg.c, nonce, mode: S.fbMode || 'auto'}); }
   catch(e){
-    if(e?.code === 'CANCELED'){
-      dialog(`<h3>Google-Anmeldung</h3><p class="small">${esc(e?.message || 'Die Anmeldung wurde abgebrochen.')}</p>
-        <p class="small muted">Falls gar kein Google-Fenster erschienen ist: kurz warten (Google kennt die App nach dem Eintragen erst nach einigen Minuten) und nochmals versuchen.</p>
-        <div class="acts"><button class="btn pri" data-dlg="cancel">Schliessen</button></div>`, ()=>{});
-      return;
-    }
-    const msg = e?.message || String(e);
-    dialog(`<h3>Google-Anmeldung</h3><p class="small neg">${esc(msg)}</p>
-      <p class="small muted">Prüfe, ob im Firebase-Projekt die Android-App mit dem Fingerabdruck eingetragen ist (Anleitung unter «Einmal einrichten»). Nach dem Eintragen kann es einige Minuten dauern.</p>
-      <div class="acts"><button class="btn pri" data-dlg="cancel">Schliessen</button></div>`, ()=>{});
+    if(e?.code === 'CANCELED'){ toastMsg('Google-Anmeldung abgebrochen.'); return; }
+    fbReportDialog(e?.message || String(e), e?.code);           // 1.78: Bericht mit allen Schritten (98h)
     return;
   }
   if(!r?.idToken) return;
