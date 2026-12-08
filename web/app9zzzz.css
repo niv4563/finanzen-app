@@ -1,0 +1,19 @@
+/* 1.79.4 – Darstellung: keine zerquetschten Texte mehr */
+
+/* Text neben Knöpfen: braucht eine Mindestbreite, sonst bricht die Zeile um
+   (vorher stand bei langen Texten ein Wort pro Zeile, z. B. «Übersicht, Planen und Geldfluss verbinden») */
+.row > .sp { flex: 1 1 140px; }
+label.sl .row > .sp, .li > .sp, .crow > .sp, .mrow > .sp, .rrow2 > .sp, .txr .sp { flex-basis: 0; }
+
+/* Hinweise mit Fliesstext: normal umbrechen statt jedes Stück als eigene Spalte */
+.hint:not(:has(> .btn, > button, > .sp)) { display: block; }
+.hint:has(> .sp) { flex-wrap: wrap; }
+.hint > .sp { flex: 1 1 140px; }
+
+/* Einleitungen ganz zeigen statt mitten im Satz mit «…» abzuschneiden */
+p.sub { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; cursor: auto !important; }
+
+/* Meldungen unten nicht über dem Plus-Knopf */
+@media (max-width: 820px) {
+  #toast { bottom: calc(var(--sb, 0px) + 150px); }
+}

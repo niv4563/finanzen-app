@@ -12,7 +12,7 @@ Geprüft wird:
   4. Jeder Knopf (data-act) lässt sich antippen, ohne dass ein Programmfehler entsteht.
 Aufruf: python3 tests/e2e_test.py www   → Exit-Code 0 = alles in Ordnung
 """
-import sys, threading, functools, http.server, socketserver, json, pathlib
+import os, sys, threading, functools, http.server, socketserver, json, pathlib
 from playwright.sync_api import sync_playwright
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'www').resolve()
@@ -44,6 +44,24 @@ SEED = r"""() => {
   save(); calc();
 }"""
 
+NATIVE_STUB = """(() => {
+  // wie auf dem echten Android-Handy: Capacitor.Plugins + nativePromise, KEIN registerPlugin
+  const sec = btoa(String.fromCharCode(...Array.from({length:32},(_,i)=>i+7)));
+  const impl = {
+    DeviceKey: {get: async()=>({secret: sec})},
+    BioLock: {status: async()=>({available:true}), enable: async(o)=>{ localStorage.setItem('__bio', o.secret); return {data:'BIODATA'}; }, unlock: async()=>({secret: localStorage.getItem('__bio')}), disable: async()=>({})},
+    GoogleId: {diag: async()=>({gms:'ok'}), signIn: async()=>{ throw Object.assign(new Error('abgebrochen'),{code:'CANCELED'}); }},
+    Filesystem: {readdir: async()=>({files:[]}), readFile: async()=>{ throw new Error('File does not exist'); }, writeFile: async()=>({uri:'file://x'}), mkdir: async()=>({}), stat: async()=>{ throw new Error('File does not exist'); }, deleteFile: async()=>({})},
+    App: {getInfo: async()=>({version:'0', build:'0'})},
+  };
+  const nativePromise = (p, m, o) => impl[p] && impl[p][m] ? impl[p][m](o) : Promise.resolve({});
+  const Plugins = {};
+  for(const n of ['App','BioLock','Filesystem','Share','Screen','DeviceKey','GoogleId','CapacitorHttp','Notify','Integrity'])
+    Plugins[n] = new Proxy({}, {get:(t,m)=> m==='then' ? undefined : (m==='addListener' ? (async()=>({remove(){}})) : (o)=>nativePromise(n, m, o))});
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins, nativePromise, addListener: async()=>({remove(){}}), convertFileSrc: x=>x };
+})();"""
+NATIVE = os.environ.get('FIN_NATIVE') == '1'
+
 OPEN = "v => { if($('#dlg').open) $('#dlg').close(); S.view = v; render(); document.querySelectorAll('#main details').forEach(d => d.open = true); }"
 fails = []
 def fail(msg):
@@ -53,6 +71,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={'width': 412, 'height': 900}, service_workers='block')
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())  # kein Internet
+    if NATIVE: ctx.add_init_script(NATIVE_STUB)
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('dialog', lambda d: d.dismiss())   # Rückfragen immer mit «Abbrechen» beantworten → nichts wird gelöscht
