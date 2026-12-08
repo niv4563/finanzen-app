@@ -1,0 +1,7 @@
+/* 1.84.0 – Analyse › Bericht: Ansicht als eigene, ruhige Auswahl statt zweiter Reiterleiste */
+.brtabs{flex-wrap:wrap;overflow:visible;gap:6px;padding:8px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);align-items:center}
+.brtabs::before{content:'Ansicht';flex:0 0 100%;font-size:12px;font-weight:600;color:var(--muted);padding:0 4px 2px}
+.brtabs button{min-height:36px;padding:6px 12px;font-size:14px;border:1px solid var(--line);border-radius:10px}
+.brtabs button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:600}
+@media (max-width:700px){.brtabs button{flex:1 1 calc(50% - 6px);justify-content:center}}
+.todaycard ul li{margin:3px 0}
