@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.81.0
+
+- **Muster aus deinem Verhalten:** Die App schaut, wie du beim gleichen Händler je nach Betrag zuordnest. Beispiel: Migrolino unter CHF 40 meist «Essen & Trinken», darüber «Tanken». Neue Buchungen werden danach zugeordnet.
+- Tankstellen-Shops (Migrolino, Coop Pronto, avec, Shell, BP, Agrola …) werden gemeinsam ausgewertet – so ist auch ein neuer Shop gleich richtig zugeordnet.
+- Ein Muster gilt erst ab 4 eigenen Zuordnungen und wenn mindestens 85 % dazu passen. Korrekturen fliessen sofort ein und gelten nur für den passenden Betragsbereich.
+- «Bitte prüfen» meldet keine Buchung mehr, die zum Muster passt, dafür solche, die ihm widersprechen.
+- Übersicht unter Kategorien & Regeln › Zuordnen › «Erkannte Muster aus deinem Verhalten»: mit einem Tipp als eigene Regel speichern (Text und Betrag von/bis) oder frühere automatische Zuordnungen korrigieren.
+
 ## 1.80.0
 
 - **Lernt aus deinen Korrekturen:** Änderst du eine automatisch zugeordnete Kategorie, gilt deine Wahl ab sofort für diesen Händler. Andere automatisch falsch zugeordnete Buchungen beim gleichen Händler werden gleich mitkorrigiert – nie solche, die du selbst gesetzt hast.
