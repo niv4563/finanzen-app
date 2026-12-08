@@ -27,7 +27,7 @@ window.addEventListener('click', e=>{ if(!e.target.closest?.('[data-act="fbdiagc
 //       bei Fehler oder ohne Antwort öffnet sich der Bericht von selbst.
 var FB_LASTCFG = null;
 if(NATIVE){
-  const p = window.Capacitor.registerPlugin('GoogleId');
+  const p = plug('GoogleId');                                     // 1.79.3: über die Brücke aus 14.js (window.Capacitor.registerPlugin gibt es in der App nicht)
   PLUG.GoogleId = { diag: o => p.diag(o), signIn: async (o) => {
     try{
       const d = await p.diag();
