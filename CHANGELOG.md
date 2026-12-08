@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.80.0
+
+- **Lernt aus deinen Korrekturen:** Änderst du eine automatisch zugeordnete Kategorie, gilt deine Wahl ab sofort für diesen Händler. Andere automatisch falsch zugeordnete Buchungen beim gleichen Händler werden gleich mitkorrigiert – nie solche, die du selbst gesetzt hast.
+- **Wiederkehrende Fehler erkannt:** Liegt eine Quelle (z. B. «bekannter Händler») zweimal mit derselben Kategorie falsch, setzt die App sie nicht mehr selbst, sondern schlägt sie nur noch vor. Übersicht unter Kategorien & Regeln › Zuordnen › «Aus deinen Korrekturen gelernt», mit «Vergessen».
+- **PC merken:** Nach dem Scannen des QR-Codes fragt der PC «Diesen PC merken?». Mit einer eigenen PC-PIN bleibt er dauerhaft verbunden, kein täglicher QR-Code mehr; danach auch mit Windows Hello. Abmelden am PC unter Einstellungen oder – mit Geräte-Abgleich – am Handy unter Geräte verbinden › «Gemerkte PCs».
+- **Nur deutsche Begriffe**, auch in Eingabefeldern, Hinweisen und Knöpfen (z. B. Zugangsschlüssel statt Token, «Verstanden» statt «OK»).
+
 ## 1.79.6
 
 - **Ein Update löscht deine Daten nicht mehr:** Jede Änderung wird zusätzlich als verschlüsselte Datei in einem geschützten Ordner der App gespeichert, den nur diese App lesen kann und der bei Updates erhalten bleibt. Fehlen die Daten nach einem Update oder sind sie älter, holt die App sie beim Start automatisch zurück. Danach wie gewohnt mit Finger oder PIN entsperren.
