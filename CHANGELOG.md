@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.84.0
+
+- **Sicherung, die auch ohne dieses Handy hilft:** Die Sicherungen unter Dokumente › Finanzen liessen sich bisher nur mit der installierten App öffnen. Neu gibt es einen **Notfall-Schlüssel** zum Aufschreiben (Daten & Sicherheit › «Notfall-Schlüssel zeigen») und «Sicherung aus Datei wiederherstellen» – auch auf einem neuen Handy. Gesichert wird jetzt jede Woche statt jeden Monat.
+- Solange deine Daten nur auf einem Gerät liegen, weist die Startseite darauf hin – mit «Sicherung einrichten», «Sicherungsdatei speichern» und «Notfall-Schlüssel». Unter Daten & Sicherheit zeigt «Sicherung ausserhalb der App», was schon erledigt ist.
+- **Reserve überall gleich:** Startseite, Berater und Aufgaben rechnen die Reserve gleich – Sparkonten und Notgroschen geteilt durch deinen Bedarf pro Monat, z. B. «1,5 Monate · Ziel 3 Monate».
+- **«Heute» auf der Startseite:** was heute frei ist, was bis zum Lohn bleibt, wie viel fürs Essen gesichert ist, dazu die Aufgaben von heute (Rechnung zahlen, Buchungen zuordnen, Monatsabschluss) und eine Ampel.
+- **Monatsabschluss in 2 Minuten:** In den ersten Tagen eines Monats führt die App durch fünf Punkte – Buchungen zuordnen, Abos bestätigen, Rechnungen, Budget eingehalten?, neuer Monat startklar.
+- **Mitteilungen am Lohntag** («Heute kommt der Lohn – 2 Rechnungen zahlen») und am besten Zahltag einer Rechnung.
+- **Erkennungsbericht** (Daten & Sicherheit): zeigt, was die App erkannt hat – ohne Beträge, ohne Namen von Personen, ohne Kontonummern – zum Kopieren und Weitergeben.
+- Analyse › Bericht: Die Auswahl der Ansicht ist klar als «Ansicht» abgesetzt statt einer zweiten Reiterleiste.
+
 ## 1.83.0
 
 - **Rechnungen am richtigen Tag zahlen:** Die App liest die Fälligkeit auch aus dem Text («zahlbar bis 20.01.», «innert 30 Tagen», «30 Tage netto»). Bei jeder offenen Rechnung steht, wann du sie am besten zahlst: am letzten Lohntag vor der Fälligkeit – sonst spätestens 2 Tage vorher (nie am Wochenende). Kommende Zahlungen und «Bis zum Lohn» rechnen mit diesem Tag.
