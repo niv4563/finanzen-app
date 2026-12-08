@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.6
+
+- **Ein Update löscht deine Daten nicht mehr:** Jede Änderung wird zusätzlich als verschlüsselte Datei in einem geschützten Ordner der App gespeichert, den nur diese App lesen kann und der bei Updates erhalten bleibt. Fehlen die Daten nach einem Update oder sind sie älter, holt die App sie beim Start automatisch zurück. Danach wie gewohnt mit Finger oder PIN entsperren.
+- Dazu eine Tageskopie der letzten 14 Tage, unter Einstellungen › Daten & Sicherheit › «Tresor auf dem Handy» mit «Zurückholen».
+- Ist der App-Speicher voll, wird trotzdem vollständig in die Datei gespeichert.
+- «Alle Daten löschen» löscht auch den Tresor. Beim Deinstallieren löscht Android ihn – dafür bleibt «Sicherung speichern».
+
 ## 1.79.5
 
 - **Wichtige Korrektur – App startet nach dem Update wieder:** Vor jedem Update legt die App eine Kopie deiner Daten an. Mit vielen Buchungen passte sie nicht mehr in den Speicher der App, und der Start brach ab (leere Seite). Jetzt wird die Kopie übersprungen, wenn der Platz nicht reicht.
