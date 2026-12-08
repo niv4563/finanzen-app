@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.82.0
+
+- **Budget aus Excel – alles automatisch:** Planung über den Plus-Knopf («Budget aus Excel hochladen») oder auf der Budget-Seite hochladen, am PC auch einfach ins Fenster ziehen. Neben .xlsx gehen auch .xlsm und .csv.
+- Die App erkennt viele Aufbauten selbst: Monate als Spalten oder als Zeilen, Monatsnamen mit Jahr («Januar 2027», «Jan 27», «01.2027»), echte Datumszellen, Abschnitte wie «Fixkosten» oder «Sparen» als Gruppe, Tabellen mit nur einem Betrag pro Monat oder pro Jahr, Beträge wie «1'250.–» und negative Ausgaben.
+- **Zuordnung ohne Nachfragen:** Lohn wird Einkommen, Nebenjob, Vermietung oder Zulagen werden Nebeneinkommen. Positionen gehen zur passenden Kategorie; neue Kategorien bekommen gleich Gruppe und Muss · Brauch · Will. Summen- und Kontrollzeilen werden ausgelassen. Vor dem Speichern zeigt die App, was sie erkannt hat – ändern ist möglich, die Wahl wird fürs nächste Mal gemerkt.
+- **Danach automatisch verknüpft:** Wallet-Kategorien zählen ins passende Budget (z. B. Groceries → Lebensmittel), Spar-Kategorien bekommen ihr Konto (Säule 3a, Sparkonto, Depot), geplante Kontostände werden übernommen und der Geldfluss abgeglichen. Am Schluss eine Übersicht, «Rückgängig» stellt alles zurück.
+- **Berater › Frag die App: «Kann ich … ausgeben?»** Zum Beispiel «Kann ich heute 200 Franken für eine Dummheit ausgeben?», «Liegen am Samstag 120 Fr. fürs Restaurant drin?» oder «Kann ich im März CHF 900 für Ferien ausgeben?». Die App prüft Gönn-Topf, Budget der Kategorie, was im Monat übrig bleibt, das Geld auf den Zahlungskonten bis zum nächsten Lohn sowie Kreditkarte und Reserve – und antwortet mit Ja, Ja aber, Besser nicht oder Nein, mit Begründung und wann es drinliegt. Gerechnet wird nur auf dem Gerät.
+
 ## 1.81.0
 
 - **Muster aus deinem Verhalten:** Die App schaut, wie du beim gleichen Händler je nach Betrag zuordnest. Beispiel: Migrolino unter CHF 40 meist «Essen & Trinken», darüber «Tanken». Neue Buchungen werden danach zugeordnet.
