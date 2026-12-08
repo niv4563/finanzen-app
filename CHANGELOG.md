@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.4
+
+- **QR-Code scannen öffnet die Kamera wieder** (PC verbinden, weiteres Handy verbinden): Beim Nachfragen nach der Kamera-Erlaubnis schloss die App das Scan-Fenster und sperrte sich. Jetzt bleibt es offen, bis du die Erlaubnis gegeben hast.
+- **Texte sauber dargestellt:** Lange Texte neben Knöpfen standen auf dem Handy teils mit einem Wort pro Zeile (z. B. «Übersicht, Planen und Geldfluss verbinden», Budget-Vorschlag, Reserve-Hinweis). Jetzt rutschen die Knöpfe darunter.
+- Einleitungen oben auf den Seiten werden ganz gezeigt statt mitten im Satz mit «…» abgeschnitten.
+- «Noch keine Sicherung» steht nur noch auf der Startseite, nicht mehr auf jeder Seite.
+- Steuern, Geldfluss und weitere Seiten zeigen oben den richtigen Titel (vorher teils «Automatische Regeln»). Steuern gehört in der Unterleiste zu «Budget».
+- Meldungen erscheinen nicht mehr über dem Plus-Knopf. «1 Wunsch» statt «1 Wünsche».
+
 ## 1.79.3
 
 - **Wichtige Korrektur – App startet wieder:** Seit 1.77.2 brach die App beim Start auf dem Handy ab: Die Seite unter der Kopfleiste blieb leer, viele Funktionen fehlten, und «Mit Google anmelden» konnte nicht funktionieren. Ursache war eine falsch angebundene Android-Funktion. Behoben.
