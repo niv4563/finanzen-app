@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.3
+
+- **Wichtige Korrektur – App startet wieder:** Seit 1.77.2 brach die App beim Start auf dem Handy ab: Die Seite unter der Kopfleiste blieb leer, viele Funktionen fehlten, und «Mit Google anmelden» konnte nicht funktionieren. Ursache war eine falsch angebundene Android-Funktion. Behoben.
+- Der Geräteschlüssel aus dem Sicherheitschip wird jetzt zuverlässig verwendet.
+
 ## 1.79.2
 
 - **Keine leere Seite mehr beim Öffnen:** Bricht der Aufbau einer Seite ab, zeigt die App jetzt, was passiert ist – mit «Nochmals versuchen», «Zur Startseite» und «Bericht kopieren». Vorher blieb unter der Kopfleiste alles leer, und die App musste neu gestartet werden.
