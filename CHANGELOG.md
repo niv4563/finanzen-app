@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.2
+
+- **Keine leere Seite mehr beim Öffnen:** Bricht der Aufbau einer Seite ab, zeigt die App jetzt, was passiert ist – mit «Nochmals versuchen», «Zur Startseite» und «Bericht kopieren». Vorher blieb unter der Kopfleiste alles leer, und die App musste neu gestartet werden.
+- Der Bericht enthält nur Fehlermeldungen, keine Finanzdaten.
+
 ## 1.79.1
 
 - **Google-Abgleich: «Einstellungen prüfen»** im Einrichten-Fenster und im Fehlerbericht. Ein Tipp prüft direkt bei Google, ob Projekt-ID und API-Schlüssel zusammengehören, ob die Google-Anmeldung im Projekt eingeschaltet ist, ob die eingetragene Web Client ID stimmt, ob die Datenbank besteht und gesperrt ist, und ob Play-Dienste und Signatur der App passen.
