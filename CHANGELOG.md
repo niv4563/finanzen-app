@@ -2,6 +2,12 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.79.5
+
+- **Wichtige Korrektur – App startet nach dem Update wieder:** Vor jedem Update legt die App eine Kopie deiner Daten an. Mit vielen Buchungen passte sie nicht mehr in den Speicher der App, und der Start brach ab (leere Seite). Jetzt wird die Kopie übersprungen, wenn der Platz nicht reicht.
+- **Daten brauchen viel weniger Platz:** Sie werden vor dem Verschlüsseln gepackt, meist 5- bis 10-mal kleiner. Ältere Stände und Sicherungen lassen sich weiterhin öffnen.
+- Wird der Speicher trotzdem knapp, räumt die App zuerst Entbehrliches weg. Klappt das Speichern nicht, meldet sie es deutlich, statt still nichts mehr zu speichern.
+
 ## 1.79.4
 
 - **QR-Code scannen öffnet die Kamera wieder** (PC verbinden, weiteres Handy verbinden): Beim Nachfragen nach der Kamera-Erlaubnis schloss die App das Scan-Fenster und sperrte sich. Jetzt bleibt es offen, bis du die Erlaubnis gegeben hast.
