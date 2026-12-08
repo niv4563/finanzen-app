@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.83.0
+
+- **Rechnungen am richtigen Tag zahlen:** Die App liest die Fälligkeit auch aus dem Text («zahlbar bis 20.01.», «innert 30 Tagen», «30 Tage netto»). Bei jeder offenen Rechnung steht, wann du sie am besten zahlst: am letzten Lohntag vor der Fälligkeit – sonst spätestens 2 Tage vorher (nie am Wochenende). Kommende Zahlungen und «Bis zum Lohn» rechnen mit diesem Tag.
+- **Rechnungen und Abos im Budget, nicht als Buchung:** Eine Rechnung zählt im Monat ihrer Fälligkeit ins Budget ihrer Kategorie, ein Abo ab dem ersten erkannten Monat – auch rückwirkend. Ergänzt wird nur, was das Budget noch nicht deckt; nichts zählt doppelt. Rechnungen für Jahreskosten kommen aus der Rückstellung.
+- **Abos sicher erkennen:** YouTube Premium, Spotify, Bumble, Netflix, Apple, Google, Disney+ und viele mehr werden auch in langen Bank-Texten erkannt («KAUF/ONLINE SHOPPING … KARTEN NR. …»), auch bei schwankenden Beträgen (Fremdwährung) und wöchentlicher Abrechnung. Geprüft wird über mehrere Monate; die Glocke meldet neue Abos, unter Abos › «Automatisch erkennen» übernimmst du sie. Pro Abo wählbar, in welches Budget es zählt.
+- **Lohntag mit Überblick:** «Bis zum nächsten Lohn» (Startseite, Kommende Zahlungen, Rechnungen) zeigt, was bis zum nächsten Lohn zu zahlen ist, wie viel fürs **Essen fest reserviert** ist (nach Budget oder deinen Einkäufen der letzten 3 Monate), was du vorsorgst und was danach frei bleibt.
+- **Essen hat Vorrang:** Reicht das Geld nicht, sagt die App, welche Rechnungen bis nach dem Lohn warten können und wo du bei der Vorsorge kürzen kannst – damit immer Geld fürs Essen da ist.
+
 ## 1.82.0
 
 - **Budget aus Excel – alles automatisch:** Planung über den Plus-Knopf («Budget aus Excel hochladen») oder auf der Budget-Seite hochladen, am PC auch einfach ins Fenster ziehen. Neben .xlsx gehen auch .xlsm und .csv.
