@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.86.0
+
+- **Budget nach Schweizer Aufbau:** Die App kennt jetzt die üblichen Positionen eines Schweizer Budgets – Fixkosten (Miete, Nebenkosten, Steuern, Krankenkasse, Versicherungen, Internet & TV, Handy-Abo, Arbeitsweg & ÖV …), Lebenshaltung, Freizeit & Wünsche, Schuldenabbau sowie Sparen & Vorsorge –, jede mit Gruppe und Muss · Brauch · Will.
+- **Excel-Zeilen werden richtig zugeordnet,** auch mit eigenen Schreibweisen wie «Krankenversicherung», «Mobile», «Internet,& TV», «Kreditkarte, Abos, …», «Coiffeur, …» oder «Unreg. Ausgaben (bekannt/unbekannt)». Fehlt eine Kategorie, legt die App sie mit sauberem Namen in der richtigen Gruppe an. Zwei Zeilen landen nicht mehr unbemerkt in derselben Kategorie (z. B. «Sparen» und «Sparen Eigenheim»).
+- Zeilen mit lauter Nullen werden als Kategorie übernommen statt übersprungen.
+- «Kontostand PostFinance» mitten in der Budgettabelle wird als geplanter Kontostand des Kontos übernommen.
+- **Budget › Excel-Vorlage herunterladen:** die passende Excel-Datei für dieses und nächstes Jahr – mit deinen Werten oder leer mit den üblichen Positionen. Ausfüllen und wieder hochladen; die App erkennt alles.
+- **Budget › Fehlende Kategorien ergänzen:** zeigt, welche üblichen Positionen dir noch fehlen, und legt die gewählten an.
+
 ## 1.85.0
 
 - **Kreditkarten-Wächter:** Die App vergleicht, was auf der Kreditkarte offen ist, mit dem Geld, das bis zum nächsten Lohn dafür übrig bleibt (Zahlungskonten minus Zahlungen bis zum Lohn minus Essen).
