@@ -1,0 +1,9 @@
+/* 1.90.0 Drähte an allen Seiten */
+.fnode .fpin:not(.out),.fbox .fpin{display:none}
+.fnode .fpin.out{opacity:0;transition:opacity .12s,transform .12s}
+.fnode:hover .fpin.out,.fnode:focus-within .fpin.out{opacity:1}
+.fnode .fpin.fps-r{top:calc(50% - 7px)}
+.fnode .fpin.fps-l{left:-8px;right:auto;top:calc(50% - 7px)}
+.fnode .fpin.fps-t{top:-8px;left:calc(50% - 7px);right:auto}
+.fnode .fpin.fps-b{top:auto;bottom:-8px;left:calc(50% - 7px);right:auto}
+.fwdot.fwin{fill:var(--card);stroke-width:2.5}
