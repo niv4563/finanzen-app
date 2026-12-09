@@ -1,0 +1,33 @@
+/* 1.91.0 Budget-Band, Jahrestabelle wie Excel, Rechnungen */
+.synccard .syncnums{display:none}
+.flbf span:not(:first-child){display:none}
+.bdband .bdtop{gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.bdbar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line);gap:2px}
+.bdbar.over{box-shadow:inset 0 0 0 2px var(--bad)}
+.bdseg{display:block;height:100%;min-width:3px}
+.bdseg.rest,.bdl i.rest{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px);border:1px solid var(--muted)}
+.bdleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.bdl{display:inline-flex;align-items:center;gap:6px}
+.bdl i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.bdl em{font-style:normal;color:var(--muted)}
+.bdxl summary h3{display:inline;margin:0}
+.bdxlt table{font-size:12.5px}
+.bdxlt th{text-align:left;font-weight:500;white-space:nowrap}
+.bdxlt tr.bdsec th,.bdxlt tr.bdsec td{font-weight:700;border-top:2px solid var(--sc);background:color-mix(in srgb,var(--sc) 9%,transparent)}
+.bdxlt tr.bdrest td,.bdxlt tr.bdrest th{font-weight:600}
+.bdxlt td.tot{font-weight:600}
+.bdxlt td[data-act]{cursor:pointer}
+.bdxlt td.plus,.bdplus{background:color-mix(in srgb,#2f9a5a 14%,transparent);border-radius:4px}
+.bdcn{margin-right:6px}
+.bdnx{font-size:10.5px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:0 4px}
+.rctip{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.rctip:first-of-type{border-top:0}
+.rctip.bad b{color:var(--bad)}
+.rctip .rcbtns{display:flex;gap:6px;flex-wrap:wrap}
+.rcbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;margin-left:auto}
+nav.bottom a .rcbadge{position:absolute;margin:0;transform:translate(14px,-4px)}
+nav.bottom a{position:relative}
+.bdxlt th:first-child,.bdxlt td:first-child{min-width:210px;max-width:none!important;width:auto;white-space:normal;overflow:visible;text-overflow:clip}
+.bdxlt td.num{min-width:58px}
+.bdxlt table th:first-child{min-width:240px!important;width:240px!important;white-space:nowrap!important}
+.rctip .sp{flex:1 1 260px;min-width:0}
