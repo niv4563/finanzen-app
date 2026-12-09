@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.87.0
+
+- **Rückstellungs-Topf:** Unter Kommende Zahlungen › Jahreskosten siehst du jetzt auf einen Blick, wo deine Jahresrückstellung zusammenkommt: was heute im Topf ist, was jeden Monat dazukommt und wie viel die Jahreskosten total ausmachen.
+- **Pro Posten** (z. B. Serafe, Strassenverkehrssteuer, Haftpflicht): wie viel schon angespart ist, mit Balken, wann die Rechnung fällig ist und ob es bis dahin reicht – oder wie viel fehlt. Ist eine Rechnung schon erfasst, steht sie gleich dabei.
+- **Verlauf Monat für Monat:** zurückgelegt, bezahlte Jahresrechnungen und Stand – die letzten 6 Monate und die nächsten 12.
+- **Auf welchem Konto liegt das Geld?** Wähle das Konto (z. B. Sparkonto). Die App zeigt dann «Kontostand – davon Rückstellung – frei» und warnt in der Glocke, wenn auf dem Konto weniger liegt, als im Topf sein sollte. Auch auf der Seite Konten und im Budget bei «Rückstellung Jahreskosten» sichtbar.
+- Gleichmässig (1/12 pro Monat) oder «Bis zur ersten Fälligkeit ansparen» lässt sich direkt beim Topf umstellen.
+
 ## 1.86.0
 
 - **Budget nach Schweizer Aufbau:** Die App kennt jetzt die üblichen Positionen eines Schweizer Budgets – Fixkosten (Miete, Nebenkosten, Steuern, Krankenkasse, Versicherungen, Internet & TV, Handy-Abo, Arbeitsweg & ÖV …), Lebenshaltung, Freizeit & Wünsche, Schuldenabbau sowie Sparen & Vorsorge –, jede mit Gruppe und Muss · Brauch · Will.
