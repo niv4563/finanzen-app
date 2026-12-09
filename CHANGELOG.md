@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.85.0
+
+- **Kreditkarten-Wächter:** Die App vergleicht, was auf der Kreditkarte offen ist, mit dem Geld, das bis zum nächsten Lohn dafür übrig bleibt (Zahlungskonten minus Zahlungen bis zum Lohn minus Essen).
+- In der «Heute»-Karte steht **«Mit der Karte noch möglich: CHF …»** – so viel kannst du noch mit der Karte zahlen, ohne dass bei der Abrechnung ein Rest bleibt.
+- **Frühe Warnung**, wenn die Karte nicht mehr ganz bezahlt werden könnte: in der Heute-Karte, in der Glocke, unter «Bis zum nächsten Lohn», auf der Seite Konten und als Mitteilung – mit dem Tipp, bis zum Lohn mit Debitkarte oder TWINT zu zahlen.
+- **Rest nach der Abrechnung:** Ist nach dem «zahlbar bis» noch etwas von der letzten Abrechnung offen, zeigt die App den Rest und den Zins dafür. Reicht das Geld, rät sie, den Rest gleich ganz zu zahlen; sonst plant sie einen Abzahlbetrag ein (nur wenn noch keiner festgelegt ist, unter Mein Plan änderbar).
+- Am genausten rechnet der Wächter mit Abrechnungstag und «zahlbar bis» der Karte (Konto antippen › Kontoangaben).
+
 ## 1.84.0
 
 - **Sicherung, die auch ohne dieses Handy hilft:** Die Sicherungen unter Dokumente › Finanzen liessen sich bisher nur mit der installierten App öffnen. Neu gibt es einen **Notfall-Schlüssel** zum Aufschreiben (Daten & Sicherheit › «Notfall-Schlüssel zeigen») und «Sicherung aus Datei wiederherstellen» – auch auf einem neuen Handy. Gesichert wird jetzt jede Woche statt jeden Monat.
