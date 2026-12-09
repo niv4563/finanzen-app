@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.90.0
+
+- **Geldfluss: Drähte an allen vier Seiten.** Ein Draht geht an der Seite raus, die zum Ziel zeigt, und an der Seite rein, die zur Quelle zeigt – oben, rechts, unten oder links. Liegt ein Kästchen darüber, geht der Draht oben raus und unten hinein, statt um alles herum.
+- **Klare Regel:** Jede Seite eines Kästchens ist entweder Eingang oder Ausgang, nie beides. Geht auf einer Seite ein Draht hinein, geht dort keiner hinaus – und umgekehrt. Ein voller Punkt zeigt, wo ein Draht hinausgeht, ein Ring, wo er hineingeht.
+- **Seite selbst bestimmen:** Fährst du über ein Kästchen, erscheint an jeder Seite ein Punkt. Am Punkt ziehen bestimmt, wo der Draht beginnt; loslassen nahe einer Seite des Ziels bestimmt, wo er hineingeht. Bei bestehenden Drähten lässt sich das im Draht-Fenster ändern («Geht raus bei …», «Geht rein bei …», sonst automatisch).
+- Gilt auch für die Sammeldrähte in Sammelboxen.
+
 ## 1.89.0
 
 - **Nur noch deutsche Begriffe:** Weitere englische Wörter sind ersetzt – z. B. Geldfluss statt Cashflow, Einkaufen statt Shopping, Imbiss statt Fast-Food, «Fernsehen, Filme & Musik» statt «TV, Streaming», Abos (Musik, Filme, Zeitung), Wohlbefinden statt Wellness, Programme statt Software, Übersicht statt Cockpit, «zum Mitnehmen» statt Take-away, «ohne Internetverbindung» statt offline, Wartung statt Service.
