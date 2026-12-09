@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.91.0
+
+- **Ein Budget, drei Ansichten:** Übersicht, Planen und Geldfluss rechnen jetzt mit genau denselben Zahlen – inklusive Rückstellung Jahreskosten und Rechnungen oder Abos, die ins Budget kommen. Vorher zählten diese in der Übersicht und unter Planen, im Geldfluss und in der Abstimmungszeile aber nicht; darum stand z. B. oben «noch nicht verteilt −48» und weiter unten «zu viel verplant −108».
+- **Gleicher Monat überall:** Wechselst du im Geldfluss den Monat, zeigen auch Übersicht und Planen diesen Monat – und umgekehrt.
+- **Band wie in deiner Excel-Tabelle** oben auf allen drei Seiten: Einkommen, Fixe Ausgaben, Persönliche Ausgaben, Sparen / Anlagen und Restbetrag – als farbiger Balken mit Beträgen und Anteil. Die Farben sind dieselben wie im Geldfluss.
+- **Übersicht › «Budget – Aufbau wie deine Excel-Tabelle»:** das ganze Jahr Monat für Monat mit Übergeordnet (Restbetrag, Einkommen, Ausgaben), Fixe Ausgaben, Persönliche Ausgaben und Sparen / Anlagen – in der Reihenfolge deiner Datei (ab dem nächsten Excel-Import). Grün markiert ist, was Jahreskosten, Rechnungen oder Abos enthält. Antippen ändert den Betrag.
+- **Alles aus dem Budget im Geldfluss:** Was die Übersicht zeigt, kommt von selbst als Kästchen in den Geldfluss – z. B. die Rückstellung Jahreskosten.
+- **Sammelboxen automatisch:** Der Geldfluss fasst die Ausgaben selbst zu Sammelboxen zusammen und hält sie aktuell – wählbar nach Bereich wie in der Excel-Tabelle, nach Budget-Gruppen, nach Muss · Brauch · Will oder nach «jeden Monat / nur einzelne Monate» (Mehr › Sammelboxen automatisch). Eigene Namen und selbst gewählte Posten bleiben.
+- **Neuer Bereich «Rechnungen»** im Menü und unten in der Leiste, mit Zahl der dringenden Rechnungen: offen, überfällig, was vor dem Lohn zu zahlen ist und ob das Geld auf dem Konto reicht – nach Dringlichkeit geordnet, mit bestem Zahltag.
+- **«So geht es besser» bei den Rechnungen:** überfällige sofort zahlen, Rechnungen ohne Kategorie zuordnen, was jedes Jahr kommt mit einem Tipp in die Jahreskosten aufnehmen (die App legt dann monatlich zurück), Regelmässiges als geplante Zahlung oder per eBill, bei grossen Rechnungen Ratenzahlung beim Absender statt Kreditkarte.
+
 ## 1.90.0
 
 - **Geldfluss: Drähte an allen vier Seiten.** Ein Draht geht an der Seite raus, die zum Ziel zeigt, und an der Seite rein, die zur Quelle zeigt – oben, rechts, unten oder links. Liegt ein Kästchen darüber, geht der Draht oben raus und unten hinein, statt um alles herum.
