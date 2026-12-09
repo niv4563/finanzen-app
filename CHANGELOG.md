@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.89.0
+
+- **Nur noch deutsche Begriffe:** Weitere englische Wörter sind ersetzt – z. B. Geldfluss statt Cashflow, Einkaufen statt Shopping, Imbiss statt Fast-Food, «Fernsehen, Filme & Musik» statt «TV, Streaming», Abos (Musik, Filme, Zeitung), Wohlbefinden statt Wellness, Programme statt Software, Übersicht statt Cockpit, «zum Mitnehmen» statt Take-away, «ohne Internetverbindung» statt offline, Wartung statt Service.
+- Übersetzt werden jetzt auch Diagramm-Beschriftungen, Hinweistexte beim Darüberfahren, Platzhalter in Eingabefeldern und Texte für Bildschirmleser.
+- Kategorien, die Wallet bei älteren Daten noch englisch gespeichert hat (z. B. «Shopping»), erscheinen deutsch.
+- Bewusst unverändert bleiben Marken- und Produktnamen (Wallet, PostFinance, TWINT, Google, Firebase, GitHub) sowie die englischen Knopfnamen auf der GitHub-Seite in der Anleitung zum GitHub-Abgleich, damit man sie dort findet.
+
 ## 1.88.0
 
 - **Geldfluss aufgeräumt mit Sammelboxen:** Eine Sammelbox fasst mehrere Ausgaben unter einem eigenen Namen zusammen, z. B. «Wohnen», «Fixkosten» oder «Abos». Statt vieler Drähte führt von jedem Konto nur noch ein Draht in die Box, mit der Summe. Nur zur Übersicht: Budget, Drähte und geplante Überträge bleiben gleich.
