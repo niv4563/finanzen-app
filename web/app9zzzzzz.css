@@ -1,0 +1,21 @@
+/* 1.88.0 – Sammelboxen im Geldfluss */
+.fbox{position:absolute;width:240px;background:var(--card);border:2px solid var(--nc);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:0 0 8px;z-index:2}
+.fbox .fbh{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:color-mix(in srgb,var(--nc) 16%,transparent);border-radius:12px 12px 0 0;cursor:grab}
+.fbox .fbh .fnk{font-size:11px;font-weight:600;color:var(--nc)}
+.fbox .fnn{font-weight:700;padding:6px 10px 0}
+.fbox .fnv{padding:2px 10px;display:flex;gap:6px;align-items:baseline}
+.fbox .fnv span{font-size:11px;color:var(--muted)}
+.fbox .fbsum{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--muted);padding:2px 10px 4px}
+.fbox .fbsum b{color:var(--text,inherit)}
+.fbox .fblist{border-top:1px solid color-mix(in srgb,var(--muted) 25%,transparent);margin:4px 0 0;max-height:320px;overflow:auto}
+.fbox .fbi{display:flex;width:100%;gap:6px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--muted) 12%,transparent);padding:5px 10px;font:inherit;font-size:12px;color:inherit;cursor:pointer}
+.fbox .fbi:hover{background:color-mix(in srgb,var(--nc) 8%,transparent)}
+.fbox .fbi .sp{display:flex;flex-direction:column;min-width:0}
+.fbox .fbn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbox .fbi em{font-style:normal;font-size:10.5px}
+.fbox .fbreg{color:var(--ok)}
+.fbox .fbirr{color:var(--warn)}
+.fbox .fbtog{display:block;margin:6px 10px 0;background:none;border:0;padding:0;color:var(--acc);font:inherit;font-size:11.5px;cursor:pointer;text-align:left}
+.fbox .fpin{position:absolute;left:-7px;top:40px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--nc)}
+.fbox .fpin.out{left:auto;right:-7px}
+.fw.fwbox .fwt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;display:block}
