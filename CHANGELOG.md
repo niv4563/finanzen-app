@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.88.0
+
+- **Geldfluss aufgeräumt mit Sammelboxen:** Eine Sammelbox fasst mehrere Ausgaben unter einem eigenen Namen zusammen, z. B. «Wohnen», «Fixkosten» oder «Abos». Statt vieler Drähte führt von jedem Konto nur noch ein Draht in die Box, mit der Summe. Nur zur Übersicht: Budget, Drähte und geplante Überträge bleiben gleich.
+- **Zugeklappt** stehen die Posten als Liste in der Box; **aufgeklappt** fliesst das Geld fiktiv durch die Box weiter zu den einzelnen Kästchen. Box am Kopf verschieben, ⋯ = umbenennen, Farbe, Posten wählen oder auflösen.
+- **Was regelmässig rausgeht:** Jede Box zeigt «↻ regelmässig CHF … pro Monat», was nur in einzelnen Monaten anfällt (z. B. «nur Dez») und den Betrag pro Jahr. Bei jedem Posten steht ↻ jeden Monat, schwankt oder Dauerauftrag.
+- **+ Hinzufügen › Sammelbox** oder **Mehr › Sammelboxen aus Gruppen**: je Ausgaben-Gruppe eine Box mit einem Tipp. Unter «Mehr» lassen sich alle Boxen auf- oder zuklappen.
+- **Fehlt etwas im Geldfluss?** Budget-Kategorien, die (z. B. nach einem Excel-Import) noch in keinem Kästchen sind – etwa Internet & TV –, stehen jetzt gut sichtbar über dem Plan: «Im Budget, aber nicht im Geldfluss» mit «Ergänzen».
+
 ## 1.87.0
 
 - **Rückstellungs-Topf:** Unter Kommende Zahlungen › Jahreskosten siehst du jetzt auf einen Blick, wo deine Jahresrückstellung zusammenkommt: was heute im Topf ist, was jeden Monat dazukommt und wie viel die Jahreskosten total ausmachen.
