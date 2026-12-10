@@ -1,0 +1,9 @@
+/* 1.93.0 Verlauf der Bankdateien */
+.bkacc{border-top:1px solid var(--line);padding:8px 0}
+.bkacc summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}
+.bkacc summary::-webkit-details-marker{display:none}
+.bkacc .pill{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.bkacc .pill.warn{background:color-mix(in srgb,var(--warn,#d49b14) 18%,transparent);color:var(--ink)}
+.bkacc .pill.ok{background:color-mix(in srgb,#2f9a5a 16%,transparent);color:var(--ink)}
+.bkver{align-items:flex-start;gap:10px}
+.bkvn{flex:none;min-width:30px;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;text-align:center;padding:2px 4px}
