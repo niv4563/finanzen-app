@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.92.0
+
+- **Bankdatei pro Konto hochladen:** «Bankdatei hochladen» fragt zuerst, zu welchem Konto die Datei gehört (Auswahlliste), dann die Datei. Steht die IBAN in der Datei, wählt die App das Konto selbst vor und fragt nach, falls ein anderes gewählt ist.
+- **Excel direkt aus dem E-Banking:** neben CSV jetzt auch Excel (.xlsx), unverändert so, wie die Bank sie liefert. Die App findet die Kopfzeile, Datum, Text, Betrag bzw. Belastung und Gutschrift und den Saldo selbst – auch bei anderen Banken als PostFinance. Excel-Datumszahlen werden richtig gelesen; stimmen die Vorzeichen nicht zum Saldo (z. B. bei Kreditkarten-Auszügen), dreht die App sie um.
+- **Nichts doppelt:** Was schon in der App ist – aus Wallet, einer früheren Datei oder derselben Datei –, wird übersprungen (gleiches Konto, gleicher Betrag, höchstens 3 Tage auseinander). Nur Neues kommt dazu.
+- **Überträge zwischen deinen Konten** erkennt die App an der Gegenbuchung, an deiner eigenen IBAN oder am Namen deines Kontos im Buchungstext – sie zählen nicht als Ausgabe.
+- **Kontostand wie in der Bank-App:** Trag beim Hochladen den Stand aus der Bank-App ein (freiwillig). Die App vergleicht, zeigt eine allfällige Differenz und übernimmt den Stand der Bank – danach stimmen beide überein. Steht der Saldo in der Datei, nimmt sie ihn von dort. Mögliche doppelte Buchungen zeigt sie gleich dabei, mit «Eine entfernen».
+
 ## 1.91.0
 
 - **Ein Budget, drei Ansichten:** Übersicht, Planen und Geldfluss rechnen jetzt mit genau denselben Zahlen – inklusive Rückstellung Jahreskosten und Rechnungen oder Abos, die ins Budget kommen. Vorher zählten diese in der Übersicht und unter Planen, im Geldfluss und in der Abstimmungszeile aber nicht; darum stand z. B. oben «noch nicht verteilt −48» und weiter unten «zu viel verplant −108».
