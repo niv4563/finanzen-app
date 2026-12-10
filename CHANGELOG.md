@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.96.0
+
+- Excel-Import: Alle Positionen einer Budgettabelle werden übernommen – auch wenn die Datei mehrere Jahresblätter hat (z. B. 2025, 2026, 2027) und Positionen von Jahr zu Jahr umbenannt oder aufgeteilt wurden.
+- Jede Zeile eines Jahres bekommt ihre eigene Kategorie; dieselbe Position in verschiedenen Jahren landet in derselben Kategorie. Es entstehen keine doppelten Kategorien mehr.
+- Neu erkannt: ein Blatt mit einer Abo-Liste (Name, Abrechnung monatlich/jährlich, Preis). Die Abos werden übernommen; Abos mit Preis 0 pausiert.
+- Neu erkannt: eine Schuldenliste (Überschrift «Schulden» mit Name und Betrag). Fehlende Schulden werden als Schulden-Konto angelegt.
+- Die Abos zählen ins Budget der Excel-Zeile mit «Abos». Ist dort weniger eingeplant als die Abos wirklich kosten, sagt die App das und plant den echten Betrag ein.
+- Neue Kategorien behalten den Namen aus der Excel, wenn der Vorschlag der App nichts mit der Zeile zu tun hätte.
+
 ## 1.95.0
 
 - **Geldfluss: Rechtsklick-Menü** (am Handy lange drücken) auf Draht, Kästchen, Sammelbox oder freie Fläche: Betrag & Art, Weg hervorheben, Richtung umkehren, Quelle oder Ziel ändern, Zufluss aufteilen und **Verbindung trennen**. Ein angewählter Draht lässt sich auch mit Entf trennen; Strg+Z macht den letzten Schritt rückgängig.
