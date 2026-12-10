@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.93.0
+
+- **Verlauf der hochgeladenen Bankdateien – pro Konto:** Unter Import & Ordnung › Bankdateien steht jetzt für jedes Konto ein Versionsverlauf. Jedes Hochladen ist eine Version (V1, V2 …, neueste zuoberst) mit Datum und Uhrzeit, Dateiname, Zeitraum der Buchungen, Anzahl Zeilen, wie viel neu dazukam, wie viel schon da war, erkannte Überträge und – falls eingetragen – Kontostand der Bank im Vergleich zur App.
+- **Lücken auf einen Blick:** Die App zeigt pro Konto, welche Zeit die Dateien abdecken, und meldet, wenn zwischen zwei Dateien Tage fehlen (z. B. «15.11.–30.11.»). Eine fehlende Datei ist der häufigste Grund, warum der Kontostand nicht zur Bank-App passt.
+- **Einzelnes Hochladen rückgängig machen:** Bei jeder Version entfernt «Rückgängig» genau die Buchungen, die mit dieser Datei dazugekommen sind, und stellt den Kontostand von vorher wieder her. Buchungen aus Wallet oder anderen Dateien bleiben. Nach dem Hochladen führt «Verlauf ansehen» direkt dorthin.
+- Der Verlauf wird verschlüsselt mit deinen Daten gespeichert; die Bankdateien selbst werden nicht aufbewahrt.
+
 ## 1.92.0
 
 - **Bankdatei pro Konto hochladen:** «Bankdatei hochladen» fragt zuerst, zu welchem Konto die Datei gehört (Auswahlliste), dann die Datei. Steht die IBAN in der Datei, wählt die App das Konto selbst vor und fragt nach, falls ein anderes gewählt ist.
