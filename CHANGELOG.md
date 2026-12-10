@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.95.0
+
+- **Geldfluss: Rechtsklick-Menü** (am Handy lange drücken) auf Draht, Kästchen, Sammelbox oder freie Fläche: Betrag & Art, Weg hervorheben, Richtung umkehren, Quelle oder Ziel ändern, Zufluss aufteilen und **Verbindung trennen**. Ein angewählter Draht lässt sich auch mit Entf trennen; Strg+Z macht den letzten Schritt rückgängig.
+- **Art selbst bestimmen:** Bei jedem Konto-Kästchen legst du die Kontoart fest (Konto, Sparkonto, Haushalt, Karte, Invest, Vorsorge). Ein Budget-Kästchen wie «Säule 3a» lässt sich als echtes Konto führen – danach gehen Drähte an allen vier Seiten hinein und hinaus, und es kann selbst Geld weitergeben. Das Budget bleibt gleich.
+- **Nichts mehr automatisch für Sparen und Anlagen:** Für Spar- und Anlage-Kategorien legt die App keine Konto-Kästchen mehr selbst an – das bestimmst du. Das automatische Ergänzen fehlender Ausgaben lässt sich unter Mehr › Sammelboxen automatisch abschalten.
+- **Sammelbox nach deiner Wahl:** Jedes Kästchen ausser Einkommen darf hinein, auch Konten und Töpfe, schon ab einem Posten. Was du an- oder abwählst, bleibt so – auch bei automatischen Boxen. Kästchen lassen sich per Rechtsklick in eine Box legen oder herausnehmen; Posten ohne Betrag können ausgeblendet werden.
+- **Geld fliesst aus einer zugeklappten Box weiter** (z. B. Sparkonto in der Box → Säule 3a) und von mehreren Quellen hinein. «Zufluss aufteilen» legt fest, wer wie viel beiträgt – in Prozent vom Bedarf oder als fester Betrag.
+- **Drähte meiden andere Kästchen:** Ein- und Ausgangsseite werden so gewählt, dass ein Draht nicht durch fremde Kästchen läuft – vorher führte z. B. Sparkonto → Säule 3a mitten durch das Depot. Die Regel «jede Seite nur Eingang oder Ausgang» gilt weiterhin.
+- **Weg hervorheben** wie im Sankey-Diagramm anderer Finanz-Apps: zeigt, woher das Geld eines Kästchens kommt und wohin es weitergeht; alles andere wird blass.
+- **Sinnvolle Flüsse, die noch fehlen:** zuerst sparen am Lohntag, Kreditkarte jeden Monat ganz begleichen, Säule 3a monatlich statt einmal im Dezember – mit «Anlegen» oder «Nein danke».
+
 ## 1.94.0
 
 - **Neu: Berater › Vorausschau.** Die App erkennt dein Verhalten kurz- und langfristig und schätzt, wohin es führt – nur auf dem Gerät gerechnet.
