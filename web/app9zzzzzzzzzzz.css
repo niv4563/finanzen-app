@@ -1,0 +1,19 @@
+/* 1.95.0 Geldfluss: Rechtsklick-Menü, Auswahl, Weg hervorheben, Vorschläge */
+.flctx{position:fixed;z-index:9999;min-width:220px;max-width:320px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:4px;font-size:13px}
+.flctxh{padding:6px 10px 4px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flctx button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:7px 10px;border-radius:7px;cursor:pointer}
+.flctx button:hover,.flctx button:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent);outline:none}
+.flctx button.danger{color:var(--bad,#c8443a)}
+.flctx button[disabled]{opacity:.45;cursor:default}
+.flctx kbd{font:inherit;font-size:11px;color:var(--muted)}
+.flctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#flw .fw.sel .fwl{filter:drop-shadow(0 0 3px var(--acc));stroke-dasharray:none}
+#flw .fw.sel .fwh{stroke:color-mix(in srgb,var(--acc) 25%,transparent)}
+#flw.flhl .fw:not(.hi){opacity:.12}
+#flw.flhl .fnode:not(.hi),#flw.flhl .fbox:not(.hi){opacity:.35}
+#flw.flhl .fw.hi .fwl{filter:drop-shadow(0 0 2px rgba(0,0,0,.25))}
+.fl15hic{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;background:var(--card,#fff);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.fl15sug{padding:10px 14px;border-left:4px solid var(--acc)}
+.fl15sr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.fl15sr:first-of-type{border-top:0}
+@media(max-width:700px){.fl15sr{flex-wrap:wrap}}
