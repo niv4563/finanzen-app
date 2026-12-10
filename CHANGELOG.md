@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.94.0
+
+- **Neu: Berater › Vorausschau.** Die App erkennt dein Verhalten kurz- und langfristig und schätzt, wohin es führt – nur auf dem Gerät gerechnet.
+- **Frühwarnung:** Sie vergleicht die letzten 3 Monate mit den 6 davor und meldet, wenn eine Kategorie deutlich mehr kostet (ab +20 % und CHF 50 pro Monat, in mindestens 2 von 3 Monaten – ein einzelner grosser Einkauf löst nichts aus), wenn deine Ausgaben schneller wachsen als dein Einkommen, wenn die Kreditkarte drei Monate in Folge wächst, wenn ein Ratenkauf oder «später bezahlen» auftaucht, wenn Monate ins Minus rutschen (mit «reicht noch etwa … Monate») und wie es um Reserve und Wohnkosten steht. Wichtiges erscheint auch in der Glocke.
+- **Langfristig:** Hochrechnung deines Vermögens in 1, 3, 5 und 10 Jahren – wie die letzten 12 Monate, wie die letzten 3 Monate und «wenn sich der Trend fortsetzt». Bewusst vorsichtig: ohne Zins und Rendite. Gerechnet wird nach Lohnmonat, damit jeder Lohn im richtigen Monat zählt. Bleibt laut Buchungen ungewöhnlich viel übrig, weist die App darauf hin, dass vielleicht Buchungen eines Kontos fehlen.
+- **Schätzung, die sich selbst verbessert:** Die tägliche Schätzung wird jeden Monat an den vergangenen Monaten nachgeprüft. Lag sie bei einer Kategorie regelmässig zu tief oder zu hoch, korrigiert sie sich (höchstens −20 % / +30 %). Unter «So genau schätzt die App» siehst du die Treffsicherheit und was angepasst wurde.
+- **Tipps für dich – sinnvoll und sicher:** nur aus deinen Zahlen und aus Richtwerten von Budgetberatung Schweiz (Wohnkosten ideal ein Viertel, höchstens ein Drittel des Nettoeinkommens) und den Erfahrungen der Schuldenberatung Schweiz (Notgroschen als Schutz, «später bezahlen» ist ein Kredit). Bei jedem Tipp steht die Grundlage. Die App empfiehlt keine Anlageprodukte, keine Kredite und keine bestimmten Anbieter; gekürzt wird zuerst bei «Will», nie bei Krankenkasse, Versicherungen oder Steuern.
+
 ## 1.93.0
 
 - **Verlauf der hochgeladenen Bankdateien – pro Konto:** Unter Import & Ordnung › Bankdateien steht jetzt für jedes Konto ein Versionsverlauf. Jedes Hochladen ist eine Version (V1, V2 …, neueste zuoberst) mit Datum und Uhrzeit, Dateiname, Zeitraum der Buchungen, Anzahl Zeilen, wie viel neu dazukam, wie viel schon da war, erkannte Überträge und – falls eingetragen – Kontostand der Bank im Vergleich zur App.
