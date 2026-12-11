@@ -2,6 +2,12 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.4
+
+- **«Internet & TV» und «Mobile» sind zwei eigene Zeilen im Budget** (Fixe Ausgaben) – auch ohne neuen Excel-Import. Fehlt ein Betrag, antippen und eintragen.
+- **Ursache behoben:** Eine früher gelernte Zuordnung legte die Excel-Zeile «Internet & TV» in die Kategorie «Mobile». Mobile zeigte dann beide Beträge zusammen und Internet & TV fehlte. Zwei Zeilen desselben Jahresblatts kommen jetzt nie mehr in dieselbe Kategorie.
+- 65 Kern-Tests, alle bestanden.
+
 ## 1.97.3
 
 - **Budget genau wie deine Excel-Tabelle.** Nach dem Hochladen steht jede Zeile der Excel mit ihrem Betrag im Budget, auch wenn eine passende Kategorie früher archiviert wurde. Kategorien, die nicht in der Excel stehen, gehen im gewählten Zeitraum auf 0. Jahreskosten (Rückstellung) und die echten Abo-Kosten bleiben erfasst und sind als «nicht in der Excel-Tabelle» bzw. grün markiert.
