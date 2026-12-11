@@ -148,6 +148,10 @@ with sync_playwright() as pw:
     y = p.evaluate("()=>({y:D.yearly.map(x=>x.id), s:(D.yearlySug||[]).map(x=>x.id)})")
     check('D4 Bestehende Daten: unveränderte Schätzung wird Vorschlag, nichts gelöscht', 'y_velo' not in y['y'] and 'y_velo' in y['s'], y)
     check('D5 Vorschlagskarte unter Jahreskosten sichtbar', p.evaluate("()=>/noch nicht im Budget/.test(rkTopfHtml(false))"))
+    # Excel-Import: Einzelposition nicht in Sammelkategorie (Ursache «Mobile fehlt»)
+    xp = p.evaluate("()=>[xlPartOf('Mobile','Testanbieter (Internet, TV & Mobile)'), xlPartOf('Internet,& TV','Testanbieter (Internet, TV & Mobile)'), xlPartOf('Fitness','Teststudio (Fitness)'), xlPartOf('Testanbieter','Testanbieter (Internet, TV & Mobile)')]")
+    check('E1 «Mobile» kommt nicht in die Sammelkategorie «… (Internet, TV & Mobile)»', xp[0] is True and xp[1] is True, xp)
+    check('E2 «Fitness» darf zu «Teststudio (Fitness)», der Anbietername zur Sammelkategorie', xp[2] is False and xp[3] is False, xp)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

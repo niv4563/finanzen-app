@@ -23,15 +23,24 @@ xlDialog3 = (prev => function(plans){
   S._xlPre = pre;
   return prev(plans);
 })(xlDialog3);
-var xlTok = s => fcTok(String(s||'')).filter(w=>w.length>=3);
+var xlTok = s => fcTok(String(s||'')).filter(w=>w.length>=2);
+// Sammelkategorie wie «Anbieter (Internet, TV & Handy)»: Eine einzelne Position daraus («Handy») bekommt eine eigene Kategorie.
+function xlPartOf(lab, name){
+  const m = String(name||'').match(/^(.*?)\(([^)]*)\)\s*$/); if(!m || !/[,&+\/]|\bund\b/.test(m[2])) return false;
+  if(bkNorm(lab)===bkNorm(name)) return false;
+  const a = xlTok(xlClean(lab)), base = xlTok(m[1]), items = xlTok(m[2]);
+  return a.length>0 && a.every(w=>items.some(v=>v.slice(0,5)===w.slice(0,5))) && !a.some(w=>base.some(v=>v.slice(0,5)===w.slice(0,5)));
+}
 xlAuto3 = (prev => function(lab, sec){
   if(!(S._xlUsed instanceof XlUse)) S._xlUsed = new XlUse();
   S._xlCur = lab;
   let r = prev(lab, sec);
+  const rc = r && !String(r).startsWith('_') ? xlOwn().find(c=>c.id===r) : null;
+  if(rc && xlPartOf(lab, rc.name)){ S._xlUsed.own[rc.id]?.delete(lab); r = '_new'; }
   if(r==='_new'){
     // keine Vorlage-Kategorie vorhanden → ähnliche eigene Kategorie suchen (z. B. «Fitness» ↔ «… (Fitness)»)
     const base = lab.replace(/\s*\([^)]*\)\s*$/,''), g = xlGroup3(base, sec).g; let best = null, bs = 0;
-    for(const c of xlOwn()){ let s = Math.max(xlSim(base, c.name), xlSim(lab, c.name)); if(s && c.group===g) s += 1; if(s>bs && !S._xlUsed.has(c.id)){ bs = s; best = c; } }
+    for(const c of xlOwn()){ if(xlPartOf(lab, c.name)) continue; let s = Math.max(xlSim(base, c.name), xlSim(lab, c.name)); if(s && c.group===g) s += 1; if(s>bs && !S._xlUsed.has(c.id)){ bs = s; best = c; } }
     if(bs>=2){ S._xlUsed.add(best.id); delete S._xlNew?.[lab]; r = best.id; }
     else {
       const N = (S._xlNew ??= {}), mine = S._xlSh?.[lab] || new Set();
@@ -42,7 +51,6 @@ xlAuto3 = (prev => function(lab, sec){
       for(const o of Object.keys(N)){ if(o===lab || [...(S._xlSh?.[o]||[])].some(s=>mine.has(s))) continue;
         const ob = o.replace(/\s*\([^)]*\)\s*$/,'');
         let s = Math.max(xlSim(base, nameOf(o)), xlSim(base, o), xlSim(lab, o), xlSim(ob, lab));
-        if(N[lab]?.k && N[o]?.k && N[lab].k===N[o].k) s = Math.max(s, 3);
         if((N[o]?.g || xlGroup3(ob, '').g) !== (N[lab]?.g || xlGroup3(base, sec).g)) s = 0;
         if(s>ts && !sameSheet(nameOf(o))){ ts = s; twin = o; } }
       if(twin && ts>=2){ N[lab] = {...(N[twin]||xlGroup3(twin.replace(/\s*\([^)]*\)\s*$/,''), sec)), name:nameOf(twin)}; }
@@ -164,6 +172,14 @@ function xlApplyExtras(){
 aboCatDefault = (prev => function(){ const lab = S._xlAboLab, id = lab && S._xlMapRef?.[lab]; const c = id && !String(id).startsWith('_') && ownCat(id); return c || prev(); })(aboCatDefault);
 xlsxApply3 = (prev => function(sel, von, bis, map, mapping, o){
   let msg = [];
+  // Alle Positionen übernehmen: auch Zeilen ohne Betrag im Zeitraum bekommen ihre Kategorie (Budget 0), sofern ihr Blatt im Zeitraum liegt
+  try{ for(const m of mapping||[]){ const cur = map[m.lab]; if(cur && !String(cur).startsWith('_') && D.cats.some(c=>c.id===cur)){ (D.settings.xlMap ??= {})[m.lab] = cur; continue; } if(cur!=='_new') continue;
+      const ps = (sel||[]).filter(p=>p.pos.some(x=>x.lab===m.lab) && p.months.some(ym=>ym>=von && ym<=bis)); if(!ps.length) continue;
+      const has = ps.some(p=>p.pos.some(x=>x.lab===m.lab && Object.entries(x.vals).some(([ym,v])=>ym>=von && ym<=bis && v))); if(has) continue;
+      const n = S._xlNew?.[m.lab], nm = (n?.name || xlClean(m.lab)).slice(0,40), ex = xlOwn().find(c=>bkNorm(c.name)===bkNorm(nm));
+      if(ex){ map[m.lab] = ex.id; continue; }
+      const gi = n || xlGroup3(nm, m.sec), id = 'c'+uid(); const c = {id, name:nm, group:gi.g, acc:null, keep:true, need:gi.n}; if(gi.pw) c.pw = true;
+      D.cats.push(c); map[m.lab] = id; (D.settings.xlMap ??= {})[m.lab] = id; } }catch(e){ console.warn(e); }
   S._xlMapRef = map; S._xlAboLab = (mapping||[]).find(m=>/(^|[\s,(])abos?\b|abonnement/i.test(m.lab) && map[m.lab]!=='_skip')?.lab || null;
   try{ msg = xlApplyExtras(); }catch(e){ console.warn(e); }
   let r;
