@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Konsistenz- und Regressionstests für den zentralen Kern (ab 1.97).
+
+Nur ERFUNDENE Testdaten mit bekanntem Soll-Ergebnis. Geprüft wird, dass dieselbe Kennzahl
+auf allen Seiten gleich ist und an der richtigen Stelle (echter Kontostand) berechnet wird.
+Aufruf: python3 tests/kern_test.py www   → Exit-Code 0 = alles in Ordnung
+"""
+import os, sys, threading, functools, http.server, socketserver, json, pathlib
+from playwright.sync_api import sync_playwright
+
+root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'www').resolve()
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root))); port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+# Erfundene Ausgangslage. Alle Stände sind «heute» aus Wallet gemeldet.
+SEED = r"""(o) => {
+  D = blank(); const today = todayIso(), T = TODAY, pm = ymAdd(T,-1), at = new Date(Date.now()-3600e3).toISOString();
+  const acc = x => D.accounts.push(Object.assign({kind:'asset',rate:0,startYm:ymAdd(T,-3),start:0,out:0,outM:{},abos:false}, x));
+  D.accounts.forEach(a=>a.startYm = ymAdd(T,-3));
+  acc({id:'eig', name:'Testkonto Eigenheim', grp:'sparen'});
+  acc({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, billDay:+o.billDay, dueDay:+o.dueDay});
+  acc({id:'kr', name:'Test Privatkredit', kind:'debt', grp:'karte', rate:8});
+  D.bal = {pf:{v:o.pf, d:today, at, src:'wallet'}, spar:{v:o.spar, d:today, at, src:'wallet'}, eig:{v:o.eig, d:today, at, src:'wallet'},
+           kk:{v:o.kk, d:today, at, src:'wallet'}, kr:{v:o.kr, d:today, at, src:'wallet'}};
+  let n = 0; const tx = (d, acc, c, a, x={}) => D.tx.push(Object.assign({id:'t'+(n++), d, acc, c, a, n:'Test', created:at.replace(/T.*/,'T00:00:00Z')}, x));
+  for(const t of o.tx) tx(t[0], t[1], t[2], t[3], t[4]||{});
+  for(let i=-3;i<=6;i++){ const ym = ymAdd(T,i); D.income[ym] = 5000; (D.plan.miete ??= {})[ym] = 1500; (D.plan.lebensmittel ??= {})[ym] = 500; (D.plan.sparen ??= {})[ym] = 400; }
+  if(o.rueck){ D.yearly.push({id:'y1', name:'Testversicherung', amount:1200, month:+ymAdd(T,6).slice(5), mode:'verteilt', from:ymAdd(T,-5), cat:'rueck'}); D.settings.rueckAcc = 'spar'; }
+  _ntgC.k = null; calc(); render(); return true;
+}"""
+
+CHECK = r"""() => {
+  const T = TODAY, today = todayIso(), m = C.m[T], pm = ymAdd(T,-1), n = ntgCore(), K = debtCore();
+  const lastPm = mEnd(pm);
+  return {
+    T, pm,
+    bal: Object.fromEntries(D.accounts.map(a=>[a.id, balNow(a.id)])),
+    accBal: Object.fromEntries(D.accounts.map(a=>[a.id, r2(accBal(a))])),
+    accVal: Object.fromEntries(D.accounts.map(a=>[a.id, r2(accVal(a))])),
+    balPmEnd: Object.fromEntries(D.accounts.map(a=>[a.id, balAt(a.id, lastPm)])),
+    simPmEnd: Object.fromEntries(D.accounts.map(a=>[a.id, r2(C.m[pm]?.acc[a.id]?.end ?? NaN)])),
+    simTStart: Object.fromEntries(D.accounts.map(a=>[a.id, r2(m.acc[a.id]?.start ?? NaN)])),
+    monthFlow: Object.fromEntries(D.accounts.map(a=>[a.id, r2((kernFlows(a.id)||{})[T]||0)])),
+    schulden: r2(m.schulden), kkTot: kkTot(), debtTotal: K.total, cardOpen: K.cardOpen,
+    ntg: {held:n.held, eig:n.eigenheim, rueckDarauf:n.rueckDarauf, target:n.target, basis:n.basis},
+    reserve: reserveInfo().amt, ntgInfo: ntgInfo().cur, coach: coachState().reserve,
+    nextEnd: r2(C.m[ymAdd(T,1)].acc.pf.end), nextPlanMiete: C.m[ymAdd(T,1)].plan.miete,
+  };
+}"""
+
+fails = []; passed = 0
+def check(name, cond, detail=''):
+    global passed
+    if cond: passed += 1; print('  ok  ', name)
+    else: fails.append(name); print('FEHLER', name, detail)
+def near(a, b, tol=0.6):
+    try: return abs(float(a) - float(b)) <= tol
+    except Exception: return False
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block')
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
+    p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+    p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(1500)
+    today = p.evaluate("todayIso()"); T = p.evaluate("TODAY"); pm = p.evaluate("ymAdd(TODAY,-1)")
+    d = lambda k: p.evaluate(f"dAdd(todayIso(), {k})")
+    pm10 = pm + '-10'
+
+    # Fall A: Karte wird jeden Monat ganz bezahlt; offen ist nur, was seit der letzten Abrechnung gekauft wurde.
+    print('A – Kreditkarte ganz bezahlt, Überträge, Rückerstattung, Einnahme, Sparen')
+    bill = int(p.evaluate("+dAdd(todayIso(),-12).slice(8)")); due = int(p.evaluate("+dAdd(todayIso(),-2).slice(8)"))
+    txA = [
+        [d(-11), 'kk', 'lebensmittel', 180], [d(-5), 'kk', 'restaurant', 70],            # Käufe seit der Abrechnung = 250
+        [d(-3), 'pf', None, 0, {'c': p.evaluate('BK_TRANSFER'), 'ta': 900, 'toAcc': 'kk'}],   # Abrechnung bezahlt (Übertrag)
+        [d(-4), 'pf', '_inc', 5000],                                                      # Einnahme (Lohn)
+        [d(-2), 'pf', None, 0, {'c': p.evaluate('BK_TRANSFER'), 'ta': 400, 'toAcc': 'spar'}],  # Einzahlung Sparkonto
+        [d(-1), 'pf', 'lebensmittel', -25],                                               # Rückerstattung
+        [pm10, 'pf', 'miete', 1500],
+    ]
+    p.evaluate(SEED, {'pf': 3200, 'spar': 6000, 'eig': 20000, 'kk': -250, 'kr': -4000, 'billDay': bill, 'dueDay': due, 'tx': txA, 'rueck': True})
+    r = p.evaluate(CHECK)
+    check('A1 Karte ganz bezahlt: keine Kartenschuld (kkTot = 0)', near(r['kkTot'], 0), r['kkTot'])
+    check('A2 Offene Abrechnung wird als «offen» erkannt (250)', near(r['cardOpen'], 250), r['cardOpen'])
+    check('A3 Schulden = nur Privatkredit 4000 (Dashboard/Prognose)', near(r['schulden'], -4000), r['schulden'])
+    check('A4 Schulden-Übersicht gleich (debtCore)', near(r['debtTotal'], 4000), r['debtTotal'])
+    for a in ['pf', 'spar', 'eig', 'kk', 'kr']:
+        check(f'A5 {a}: accBal = accVal = echter Stand', near(r['accBal'][a], r['bal'][a]) and near(r['accVal'][a], r['bal'][a]), (r['bal'][a], r['accBal'][a], r['accVal'][a]))
+        check(f'A6 {a}: Prognose startet am echten Monatsanfang', near(r['simTStart'][a], r['bal'][a] - r['monthFlow'][a]), (r['simTStart'][a], r['bal'][a], r['monthFlow'][a]))
+        check(f'A7 {a}: Vormonat-Ende = echter Stand am Monatsende', near(r['simPmEnd'][a], r['balPmEnd'][a]), (r['simPmEnd'][a], r['balPmEnd'][a]))
+    # Übertrag pf→spar 400 und Zahlung pf→kk 900 dürfen das Nettovermögen nicht verändern:
+    flows = r['monthFlow']; net_tr = flows['pf'] + flows['spar'] + flows['kk']
+    exp = sum((x[3] if x[2] == '_inc' else -x[3]) for x in txA if x[0].startswith(T) and x[2])   # nur echte Einnahmen/Ausgaben; Überträge zählen nicht
+    check('A8 Überträge ändern das Nettovermögen nicht (nur echte Ein-/Ausgaben zählen)', near(net_tr, exp), (net_tr, exp))
+    check('A9 Rückerstattung erhöht den Kontostand', p.evaluate("txDelta({acc:'pf',c:'lebensmittel',a:-25,d:todayIso()},'pf','wallet')") == 25)
+    # Notgroschen: Sparkonto 6000 minus Rückstellung darauf, Eigenheim getrennt, überall gleich
+    check('A10 Eigenheim getrennt vom Notgroschen (20000)', near(r['ntg']['eig'], 20000), r['ntg'])
+    check('A11 Rückstellung wird vom Notgroschen abgezogen', r['ntg']['rueckDarauf'] > 0 and near(r['ntg']['held'], 6000 - r['ntg']['rueckDarauf']), r['ntg'])
+    check('A12 Notgroschen identisch: Startseite/Berater, Mein Plan, Finanz-Coach', near(r['reserve'], r['ntg']['held']) and near(r['ntgInfo'], r['ntg']['held']) and near(r['coach'], r['ntg']['held']), (r['reserve'], r['ntgInfo'], r['coach']))
+    check('A13 Notgroschen-Ziel aus nachvollziehbarer Grundlage', r['ntg']['target'] > 0 and r['ntg']['basis'] > 0, r['ntg'])
+    # Budgetänderung wirkt automatisch auf Planung und Prognose
+    p.evaluate("()=>{ D.plan.miete[ymAdd(TODAY,1)] += 100; calc(); }")
+    r2 = p.evaluate(CHECK)
+    check('A14 Budgetänderung: Plan nächster Monat +100', near(r2['nextPlanMiete'], r['nextPlanMiete'] + 100), (r['nextPlanMiete'], r2['nextPlanMiete']))
+    check('A15 Budgetänderung: Kontostand-Prognose −100', near(r2['nextEnd'], r['nextEnd'] - 100), (r['nextEnd'], r2['nextEnd']))
+    # Kontostand ändert sich → alles Abhängige folgt
+    p.evaluate("()=>{ D.bal.spar.v += 1000; _ntgC.k=null; calc(); }")
+    r3 = p.evaluate(CHECK)
+    check('A16 Neuer Kontostand: Notgroschen +1000 überall', near(r3['reserve'], r['reserve'] + 1000) and near(r3['ntgInfo'], r3['reserve']) and near(r3['coach'], r3['reserve']), (r['reserve'], r3['reserve'], r3['ntgInfo'], r3['coach']))
+    # Zweck ändern: Sparkonto als Eigenheim → nicht mehr Notgroschen (keine Doppelzählung)
+    p.evaluate("()=>{ D.accounts.find(a=>a.id==='spar').zweck='eigenheim'; _ntgC.k=null; calc(); }")
+    r4 = p.evaluate(CHECK)
+    check('A17 Zweck «Eigenheim»: zählt nicht mehr als Notgroschen, nicht doppelt', near(r4['ntg']['held'], 0) and near(r4['ntg']['eig'], 20000 + r3['bal']['spar']), r4['ntg'])
+    # Seiten öffnen ohne Programmfehler
+    for v in ['home', 'konten', 'plan', 'berater', 'budget', 'prognose', 'daten']:
+        e0 = len(errs); p.evaluate("v=>{ if($('#dlg').open) $('#dlg').close(); S.view=v; render(); }", v); p.wait_for_timeout(80)
+        check(f'A18 Seite «{v}» ohne Fehler', len(errs) == e0, errs[-1:] )
+    html = p.evaluate("()=>{ S.view='konten'; render(); return $('#main').innerText; }")
+    check('A19 Konten: Karte als «keine Schuld» statt Schuld angezeigt', 'keine Schuld' in html, '')
+    check('A20 Version nicht im Menü sichtbar', p.evaluate("()=>[...document.querySelectorAll('.ver')].every(e=>getComputedStyle(e).display==='none')"))
+    check('A21 Version unter Daten & Sicherheit', p.evaluate("()=>{ S.view='daten'; render(); return $('#main').innerText.includes('Version'); }"))
+
+    # Fall B: Abrechnung nach der Fälligkeit nicht ganz bezahlt → echte Kartenschuld
+    print('B – Kreditkarte mit Rest nach der Fälligkeit')
+    txB = [[d(-11), 'kk', 'lebensmittel', 300]]
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': -2000, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': txB, 'rueck': False})
+    r = p.evaluate(CHECK)
+    check('B1 Kartenschuld = 2000 − 300 (Rest der Abrechnung)', near(r['kkTot'], 1700), r['kkTot'])
+    check('B2 Schulden überall gleich (Dashboard = Übersicht = Karte)', near(r['schulden'], -1700) and near(r['debtTotal'], 1700), (r['schulden'], r['debtTotal']))
+
+    # Fall C: Karte und Kredit vollständig beglichen
+    print('C – alles beglichen')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    r = p.evaluate(CHECK)
+    check('C1 Beglichene Karte: keine Schuld', near(r['kkTot'], 0) and near(r['schulden'], 0) and near(r['debtTotal'], 0), (r['kkTot'], r['schulden'], r['debtTotal']))
+    check('C2 Mein Plan: «Keine offene Kreditkarte»', p.evaluate("()=>{ S.view='plan'; render(); return /Keine offene Kreditkarte/.test($('#main').innerText); }"))
+
+    # Fall D: fehlende Daten → keine erfundenen Werte
+    print('D – fehlende Daten')
+    p.evaluate("()=>{ D = blank(); D.income = {}; _ntgC.k=null; calc(); render(); }")
+    n = p.evaluate("()=>ntgCore()")
+    check('D1 Ohne Ausgaben und Budget: Ziel nicht berechnet (kein erfundener Wert)', n['target'] == 0 and not n['known'], n)
+    check('D2 Konten-Seite sagt, warum das Ziel fehlt', p.evaluate("()=>{ S.view='konten'; render(); return /Ziel nicht berechenbar/.test($('#main').innerText); }"))
+    y = p.evaluate("()=>({y:D.yearly.map(x=>x.name), s:(D.yearlySug||[]).map(x=>x.id)})")
+    check('D3 Neue Daten: keine geschätzten Kosten im Budget, nur als Vorschlag', not any('Schätzung' in n for n in y['y']) and 'y_velo' in y['s'], y)
+    p.evaluate("()=>{ D.yearly.push({id:'y_velo',name:'Velo-/E-Bike-Service (Schätzung)',amount:150,month:3,cat:'',mode:'verteilt',from:TODAY}); D.flags.kern197=false; calc(); }")
+    y = p.evaluate("()=>({y:D.yearly.map(x=>x.id), s:(D.yearlySug||[]).map(x=>x.id)})")
+    check('D4 Bestehende Daten: unveränderte Schätzung wird Vorschlag, nichts gelöscht', 'y_velo' not in y['y'] and 'y_velo' in y['s'], y)
+    check('D5 Vorschlagskarte unter Jahreskosten sichtbar', p.evaluate("()=>/noch nicht im Budget/.test(rkTopfHtml(false))"))
+    check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
+    b.close()
+
+print(f'\n{passed} bestanden, {len(fails)} fehlgeschlagen')
+sys.exit(1 if fails else 0)

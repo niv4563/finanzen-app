@@ -10,6 +10,7 @@ Geprüft wird:
   3. Jeder Link/Knopf mit Ziel (data-go) führt auf eine existierende Seite und nicht auf
      die Seite, auf der er steht (Fehler aus 1.56.0).
   4. Jeder Knopf (data-act) lässt sich antippen, ohne dass ein Programmfehler entsteht.
+  5. Kern (tests/kern_test.py): gleiche Kennzahlen auf allen Seiten, echte Kontostände, Schulden, Reserven.
 Aufruf: python3 tests/e2e_test.py www   → Exit-Code 0 = alles in Ordnung
 """
 import os, sys, threading, functools, http.server, socketserver, json, pathlib
@@ -128,6 +129,13 @@ with sync_playwright() as pw:
             if len(errs) > e0: fail(f'Seite «{v}», Knopf «{act or el[i].get_attribute("data-go")}»: {errs[-1][:160]}')
     print(f'{len(views)} Seiten und {total} Knöpfe geprüft')
     b.close()
+
+# Kern: Konsistenz- und Regressionstests (ab 1.97) – laufen bei jedem Build mit
+import subprocess
+if not NATIVE:
+    k = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('kern_test.py')), str(root)], capture_output=True, text=True)
+    print(k.stdout[-3000:])
+    if k.returncode != 0: fail('Kerntests fehlgeschlagen (siehe oben)')
 
 if fails:
     print(f'\n{len(fails)} Fehler'); sys.exit(1)
