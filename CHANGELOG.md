@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.7
+
+- **«bis Lohn» zählt nur dein Alltagskonto.** Bisher wurden alle Konten zusammengezählt, die als Zahlungskonto galten – je nach Angaben aus Wallet auch Haushalt-, Bargeld- oder Sparkonten. Jetzt zählt standardmässig nur das Hauptkonto, mit dem du den Alltag bezahlst. Sparkonten, Notgroschen und Säule 3a zählen nie.
+- Die Heute-Karte zeigt, welches Konto mit welchem Stand gezählt wird. «Konten wählen» ändert die Auswahl.
+- Daueraufträge und geplante Einnahmen eines anderen Kontos zählen nicht mehr mit.
+- 72 Kern-Tests, alle bestanden.
+
 ## 1.97.6
 
 - **Erwartete Einnahmen richtig gerechnet.** In 1.97.5 zählte die Heute-Karte oft das ganze Budget-Einkommen des Monats als «erwartet», obwohl der Lohn schon da war. Zwei Gründe: Verglichen wurde nur mit Buchungen der Kategorie «Einkommen» der App – ein Lohn mit der Wallet-Kategorie «Lohn» zählte nicht als eingegangen. Und gerechnet wurde nach Kalendermonat statt nach Lohnzyklus.
