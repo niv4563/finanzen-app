@@ -152,6 +152,21 @@ with sync_playwright() as pw:
     xp = p.evaluate("()=>[xlPartOf('Mobile','Testanbieter (Internet, TV & Mobile)'), xlPartOf('Internet,& TV','Testanbieter (Internet, TV & Mobile)'), xlPartOf('Fitness','Teststudio (Fitness)'), xlPartOf('Testanbieter','Testanbieter (Internet, TV & Mobile)')]")
     check('E1 «Mobile» kommt nicht in die Sammelkategorie «… (Internet, TV & Mobile)»', xp[0] is True and xp[1] is True, xp)
     check('E2 «Fitness» darf zu «Teststudio (Fitness)», der Anbietername zur Sammelkategorie', xp[2] is False and xp[3] is False, xp)
+    # Fall F: alte Schulden aus einer Excel-Liste (ohne Buchungen) und eine selbst eingeplante Abzahlung
+    print('F – nichts Altes aufwärmen')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    f = p.evaluate("""()=>{ D.accounts.push({id:'kx1', name:'Testschuld Familie', kind:'debt', grp:'karte', rate:0, startYm:TODAY, start:-1000, out:0, outM:{}, abos:false, liquid:false});
+      D.accounts.push({id:'kx2', name:'Testkredit Anschaffung', kind:'debt', grp:'karte', rate:0, startYm:TODAY, start:-1750, out:0, outM:{}, abos:false, liquid:false});
+      const K = PL(); K.kkAmt = 1150; K.kkAutoAt = todayIso(); D.flags.kern1972 = false; _ntgC.k=null; calc(); render();
+      const g = typeof kkGuard==='function' ? kkGuard() : null;
+      return {arch: D.accounts.filter(a=>a.id.startsWith('kx')).map(a=>!!a.archived), kkAmt: +PL().kkAmt||0, cards: kkAccs().map(a=>a.id), debt: debtCore().total, schulden: C.m[TODAY].schulden,
+        auto: kkAutoRepay({rest:500, cover:0, open:500}), guardNames: g ? JSON.stringify(g).includes('Testschuld') : false }; }""")
+    check('F1 Alte Schulden ohne Buchungen werden als abbezahlt archiviert (nicht gelöscht)', f['arch'] == [True, True], f)
+    check('F2 Selbst eingeplante Abzahlung wird zurückgenommen', f['kkAmt'] == 0, f)
+    check('F3 Kreditkarten-Wächter prüft nur echte Karten (keine Kredite, keine privaten Schulden)', f['cards'] == ['kk'] and not f['guardNames'], f)
+    check('F4 Keine Schulden mehr angezeigt', near(f['debt'], 0) and near(f['schulden'], 0), f)
+    check('F5 App plant keine Abzahlung mehr selbst ein', f['auto'] is False, f)
+    check('F6 Alte Schulden komplett ausgeblendet (Konten, Startseite, Mein Plan)', p.evaluate("()=>['konten','home','plan'].every(v=>{ S.view=v; render(); return !/Testschuld|Testkredit Anschaffung/.test($('#main').innerText); })"))
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
