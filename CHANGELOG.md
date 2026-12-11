@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.0
+
+Stabilisierung, Etappe 1: Die wichtigsten Zahlen werden jetzt an einer einzigen Stelle berechnet und sind überall gleich.
+- **Echte Kontostände als Grundlage:** Bisher rechnete die zentrale Rechnung Kontostände aus einem alten Startwert und dem Budget hoch, während andere Seiten den echten Stand aus Wallet oder der Bankdatei zeigten. Darum zeigten Startseite, Prognose, Berater und «frei für Wünsche» verschiedene Werte. Jetzt gilt: Vergangene Monate = echte Monatsendstände, laufender Monat = echter Stand am Monatsanfang plus erwarteter Fluss, Zukunft rechnet von dort weiter.
+- **Eine Regel für jede Buchungsart:** Einnahme, Ausgabe, Rückerstattung, Übertrag zwischen eigenen Konten und Bankimport verändern den Kontostand überall gleich. Überträge verändern das Vermögen nicht.
+- **Kreditkarte: keine falsche Schuld mehr.** Eine Abrechnung, die bezahlt wird, ist keine Schuld. Als Schuld zählt nur, was nach der Fälligkeit noch offen ist. Käufe aus Wallet werden jetzt richtig als «seit der Abrechnung gekauft» erkannt. Ohne Schuld rechnet die Prognose auch keinen Kartenzins mehr. Gilt einheitlich für Startseite, Konten, Mein Plan, Berater, Geldfluss und Prognose.
+- **Ein Notgroschen statt drei verschiedener:** Bisher rechneten Startseite, Mein Plan und Finanz-Coach den Notgroschen je anders. Jetzt gibt es eine Rechnung: Notgroschen = Sparkonten mit Zweck «Notgroschen» minus die Rückstellung, die darauf liegt. Eigenheim, Rückstellungen und andere Sparziele werden getrennt ausgewiesen, nichts zählt doppelt. Ziel = 3 × Ø echte Ausgaben der letzten 6 Lohnmonate; fehlen die Daten, sagt die App das, statt einen Wert zu erfinden.
+- **Neu unter Konten & Schulden: «Reserven & Sparziele»** mit Notgroschen, Eigenheim, Rückstellungen und Fortschritt. Bei jedem Sparkonto legst du den Zweck selbst fest.
+- **Keine erfundenen Kosten im Budget:** Geschätzte Jahreskosten (Haftpflicht/Hausrat, Velo-Service), die die App früher selbst eingetragen hatte, zählen nicht mehr. Sie stehen unter Jahreskosten als Vorschlag zum Übernehmen oder Verwerfen. Nichts wurde gelöscht.
+- **Versionsnummer** steht nur noch unter Einstellungen › Daten & Sicherheit.
+- **Neue automatische Prüfung bei jeder Version:** 49 Tests mit erfundenen Daten (Karte bezahlt/offen/beglichen, Überträge, Rückerstattung, Sparen, Budgetänderung, Kontostandänderung, fehlende Daten, Seiten ohne Fehler). Schlägt einer fehl, wird die Version nicht veröffentlicht.
+
 ## 1.96.0
 
 - Excel-Import: Alle Positionen einer Budgettabelle werden übernommen – auch wenn die Datei mehrere Jahresblätter hat (z. B. 2025, 2026, 2027) und Positionen von Jahr zu Jahr umbenannt oder aufgeteilt wurden.
