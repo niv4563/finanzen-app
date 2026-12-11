@@ -142,3 +142,51 @@ document.addEventListener('click', e=>{ const b = e.target.closest?.('[data-act=
   for(const id in L) for(const m in L[id]){ if(!m.startsWith(y)) continue; const now = +(D.plan?.[id]?.[m]) || 0; if(Math.abs(now - L[id][m]) <= 0.5) continue;
     (D.plan[id] ??= {}); if(L[id][m]) D.plan[id][m] = L[id][m]; else delete D.plan[id][m]; n++; }
   S.undo = {snap, label:`Budget ${y} wie in der Excel`}; calc(); save(); render(); toastMsg(`${n} Betr${n===1?'ag':'äge'} wie in der Excel`); }, true);
+
+/* ---------- 1.97.4: Zwei Zeilen nie in dieselbe Kategorie ----------
+   Ursache: Eine gelernte Zuordnung legte «Internet & TV» in die Kategorie «Mobile» – beide gehören
+   zur selben Gruppe (Telefon & Internet), darum galt sie als passend. Folge: Mobile hatte beide Beträge,
+   Internet & TV fehlte. Jetzt: Gehört eine Kategorie schon einer anderen Zeile desselben Blatts (oder trägt
+   sie genau deren Namen), sucht die App für diese Zeile neu. */
+xlDialog3 = (prev => function(plans){ S._xlTaken = {}; return prev(plans); })(xlDialog3);
+xlAuto3 = (prev => function(lab, sec){
+  let r = prev(lab, sec);
+  try{
+    const T = (S._xlTaken ??= {}), mine = S._xlSh?.[lab] || new Set(['?']);
+    const clash = id => { if(!id || String(id).startsWith('_')) return false;
+      const pre = S._xlPre?.[id]; if(pre && pre!==lab) return true;
+      return (T[id]||[]).some(o=>o!==lab && [...(S._xlSh?.[o]||['?'])].some(s=>mine.has(s))); };
+    if(clash(r)){
+      const M = D.settings?.xlMap || {}, keep = M[lab]; delete M[lab]; S._xlUsed?.own?.[r]?.delete(lab);
+      let r2; try{ r2 = prev(lab, sec); } finally { if(keep!==undefined) M[lab] = keep; }
+      r = (r2 && !clash(r2) && (String(r2).startsWith('_') || xlNameFits(lab, D.cats.find(c=>c.id===r2)))) ? r2 : '_new';
+    }
+    if(r && !String(r).startsWith('_')) (T[r] ??= []).push(lab);
+  }catch(e){ console.warn(e); }
+  return r;
+})(xlAuto3);
+
+/* ---------- 1.97.4: «Internet & TV» und «Mobile» immer als eigene Budget-Zeilen ---------- */
+var TEL_NET = /internet|\btv\b|fernseh/i, TEL_MOB = /mobile|handy|natel|mobilfunk/i;
+var telCombined = c => TEL_NET.test(c.name||'') && TEL_MOB.test(c.name||'');
+function ensureTelco(){
+  const own = D.cats.filter(c=>!c.deleted && !c.wid && c.group!=='inc'), vis = own.filter(c=>!c.archived), pin = new Set(D.settings.bdPin || []); let ch = false;
+  const pick = (rx, name) => {
+    let c = vis.find(x=>rx.test(x.name||'') && !telCombined(x));
+    if(!c){ c = own.find(x=>x.archived && rx.test(x.name||'') && !telCombined(x)); if(c){ c.archived = false; delete c.paidOff; ch = true; } }
+    if(!c){ c = {id:'c'+uid(), name, group:'fix', acc:null, keep:true, need:'muss'}; D.cats.push(c); ch = true; }
+    if(!c.xsec){ c.xsec = 'fix'; ch = true; }
+    if(!pin.has(c.id)){ pin.add(c.id); ch = true; }
+  };
+  pick(/internet|\btv\b|fernseh|internet und tv/i, 'Internet & TV'); pick(TEL_MOB, 'Mobile');
+  D.settings.bdPin = [...pin]; return ch;
+}
+calc = (prev => function(){ try{ if(D && !D.flags?.tel1974){ ensureTelco(); D.flags = {...(D.flags||{}), tel1974:true}; } }catch(e){} return prev(); })(calc);
+// Angeheftete Zeilen stehen in der Jahrestabelle auch ohne Betrag (antippen = Betrag eintragen)
+bdNums = (prev => function(ym){ const R = prev(ym);
+  try{ const y = String(ym).slice(0,4), XR = D.settings?.xlRowsY?.[y] || [];
+    const other = (c, rx) => D.cats.some(o=>o.id!==c.id && !o.archived && !o.deleted && !o.wid && rx.test(o.name||'') && !telCombined(o) &&
+      (XR.some(r=>r.c===o.id) || Object.entries(D.plan?.[o.id]||{}).some(([m,v])=>m.startsWith(y) && +v)));
+    for(const id of D.settings?.bdPin||[]){ if(R.rows.some(r=>r.c.id===id)) continue; const c = D.cats.find(x=>x.id===id && !x.archived && !x.deleted); if(!c) continue;
+      const rx = TEL_MOB.test(c.name||'') ? TEL_MOB : TEL_NET; if(other(c, rx)) continue; R.rows.push({c, v:0, s:bdSec(c), add:0}); } }catch(e){}
+  return R; })(bdNums);

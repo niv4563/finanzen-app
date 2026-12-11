@@ -192,8 +192,25 @@ with sync_playwright() as pw:
     check('G2 Archivierte Kategorie mit Betrag in der Excel kommt zurück ins Budget', not g['studioArch'] and near(g['studioPlan'], 122), g)
     check('G3 Kategorien, die nicht in der Excel sind, stehen im Zeitraum auf 0', near(g['topf'], 0) and near(g['geb'], 0), g)
     check('G4 Doppelte Kategorie «Übertrag …» neben der Spar-Kategorie wird archiviert', g['dup'], g)
-    check('G5 Tabelle: Zeilen und Namen wie in der Excel, Rappen sichtbar', [x for x in g['rows'] if not x.startswith('Rückstellung')][:4] == ['Miete', 'Fitness', 'Mobile', 'Lebensmittel'] and g['mob'] == '101.90', g)
+    check('G5 Tabelle: Zeilen und Namen wie in der Excel, Rappen sichtbar', [x for x in g['rows'] if not x.startswith('Rückstellung') and x != 'Internet & TV'][:4] == ['Miete', 'Fitness', 'Mobile', 'Lebensmittel'] and g['mob'] == '101.90', g)
     check('G6 Spätere Änderung ist markiert und lässt sich zurücksetzen', g['diff'] == 1 and g['hint'] and near(g['back'], 1500) and g['diff2'] == 0, g)
+    # Fall H: «Internet & TV» und «Mobile» als eigene Zeilen
+    print('H – Internet & TV und Mobile getrennt')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    h = p.evaluate("""()=>{ D.cats = D.cats.filter(c=>!/internet|mobile|handy|\\btv\\b/i.test(c.name)); D.flags.tel1974 = false; D.settings.bdPin = []; calc();
+      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budget'; S.ym=Y+'-01'; render();
+      const rows0=[...document.querySelectorAll('#bdxl tbody th .bdcn')].map(e=>e.innerText);
+      const net=D.cats.find(c=>c.name==='Internet & TV'), mob=D.cats.find(c=>c.name==='Mobile');
+      // falsch gelernte Zuordnung: Internet & TV → Mobile
+      (D.settings.xlMap ??= {})['Internet,& TV'] = mob.id; D.settings.xlMap['Mobile'] = mob.id;
+      const ms=Array.from({length:12},(_,i)=>Y+'-'+String(i+1).padStart(2,'0')), all=v=>Object.fromEntries(ms.map(m=>[m,v]));
+      const pos=[{lab:'Mobile',sec:'Fixe Ausgaben',vals:all(34.9)},{lab:'Internet,& TV',sec:'Fixe Ausgaben',vals:all(44.9)}], sel=[{sheet:Y,year:+Y,months:ms,pos}];
+      S._xlSh={'Mobile':new Set([Y]),'Internet,& TV':new Set([Y])}; S._xlPre={[mob.id]:'Mobile',[net.id]:'Internet,& TV'}; S._xlTaken={}; S._xlUsed=null;
+      const mapping=pos.map(x=>({lab:x.lab,sec:x.sec,id:xlAuto3(x.lab,x.sec)})), map={}; mapping.forEach(m=>map[m.lab]=m.id);
+      xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:false}); if($('#dlg').open) $('#dlg').close();
+      return {rows0, net:!!net, mob:!!mob, mapNet:map['Internet,& TV']===net.id, mapMob:map['Mobile']===mob.id, pNet:+(D.plan[net.id]?.[ms[2]]||0), pMob:+(D.plan[mob.id]?.[ms[2]]||0)}; }""")
+    check('H1 Budget hat immer eine Zeile «Internet & TV» und eine Zeile «Mobile» (Fixe Ausgaben)', h['net'] and h['mob'] and 'Internet & TV' in h['rows0'] and 'Mobile' in h['rows0'], h)
+    check('H2 Falsch gelernte Zuordnung: Internet & TV landet nicht mehr bei Mobile', h['mapNet'] and h['mapMob'] and near(h['pNet'], 44.9) and near(h['pMob'], 34.9), h)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
