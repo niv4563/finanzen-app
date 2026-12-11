@@ -233,6 +233,17 @@ with sync_playwright() as pw:
       calc(); const b = payCycle().sumInc; return {a, b}; }""")
     check('I4 Lohn mit Wallet-Kategorie «Einkommen» zählt als eingegangen (keine doppelte Erwartung)', near(j['a'], 5000), j)
     check('I5 Budget-Einkommen ganz eingegangen: nichts mehr erwartet', near(j['b'], 0), j)
+    # Fall J: nur das Alltagskonto zählt
+    print('J – nur das Alltagskonto')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    k = p.evaluate("""()=>{ const at=new Date(Date.now()-3600e3).toISOString();
+      D.accounts.push({id:'hh', name:'Testkonto Haushalt', kind:'asset', rate:0, startYm:ymAdd(TODAY,-3), start:0, out:0, outM:{}, abos:false, liquid:true});
+      D.bal.hh = {v:5000, d:todayIso(), at, src:'wallet'}; D.accounts.find(a=>a.id==='spar').liquid = true; calc();
+      const a = payCycle(); S.view='start'; render(); const note = /Gezählt: .*Konten wählen/.test($('#main').innerText);
+      D.settings.dayAccs = [mainAcc().id, 'hh']; calc(); const b = payCycle();
+      return {main: r2(accVal(mainAcc())), a: a.liquidReal, b: b.liquidReal, note}; }""")
+    check('J1 «bis Lohn» zählt nur das Alltagskonto (kein Sparkonto, kein Haushaltkonto)', near(k['a'], k['main']), k)
+    check('J2 Gewählte Konten zählen, Auswahl ist in der Heute-Karte sichtbar', near(k['b'], k['main'] + 5000) and k['note'], k)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
