@@ -12,12 +12,17 @@ function isSaveTr(x, ids){
 function expIncome(P){
   const today = P.today, until = P.until, out = [];
   for(const x of upcoming(P.days+1)) if(x.v < 0 && x.d >= today && x.d < until) out.push({d:x.d, n:x.n, v:r2(-x.v), sub:x.sub||'Einnahme'});
-  // Budget: im laufenden Monat geplant, aber noch nicht eingegangen (z. B. 13. Monatslohn)
-  const ym = TODAY, planned = +(C.m[ym]?.inc ?? D.income?.[ym] ?? 0);
-  const got = D.tx.filter(t=>t.d.startsWith(ym) && t.d<=today && t.c==='_inc').reduce((s,t)=>s+(+sv(t)||0),0);
-  const onPay = P.pd && P.pd.d.slice(0,7)===ym ? (+P.ls?.v || 0) : 0, listed = out.filter(x=>x.d.startsWith(ym)).reduce((s,x)=>s+x.v,0);
-  const rest = r2(planned - got - onPay - listed);
-  if(planned > 0 && rest > 100) out.push({d:mEnd(ym), n:'Erwartete Einnahme laut Budget', v:rest, sub:`${ymLabel(ym)}: geplant CHF ${chf0(planned)}, eingegangen CHF ${chf0(got)}${onPay?`, am Lohntag CHF ${chf0(onPay)}`:''}`, budget:true});
+  // 1.97.6: Budget pro Lohnzyklus statt pro Kalendermonat. Der Zyklus geht vom letzten bis zum nächsten Lohntag
+  // (gleicher Tag einen Monat vorher). Er gehört zum Budgetmonat, in dem seine Mitte liegt – so zählt ein Lohn vom
+  // 25. Nov. für den Dezember und ein Lohn vom 4. Dez. ebenfalls. Eingegangen = jede Einnahme (auch mit
+  // Wallet-Kategorie «Einkommen»), keine Überträge.
+  const day = +until.slice(8), pm = ymAdd(until.slice(0,7), -1);
+  const from = pm+'-'+String(Math.min(day, +mEnd(pm).slice(8))).padStart(2,'0');
+  const bm = dAdd(from, Math.round(dDiff(from, until)/2)).slice(0,7), planned = +(C.m[bm]?.inc ?? D.income?.[bm] ?? 0);
+  const got = r2(D.tx.filter(t=>t.d>=from && t.d<=today && !isTr(t) && brIsInc(t) && sv(t)>0).reduce((s,t)=>s+(+sv(t)||0),0));
+  const listed = out.reduce((s,x)=>s+x.v,0), rest = r2(planned - got - listed);
+  P.incBase = {from, bm, planned, got};
+  if(planned > 0 && rest > 100) out.push({d:dAdd(until,-1), n:'Erwartete Einnahme laut Budget', v:rest, sub:`Budget ${ymLabel(bm)}: geplant CHF ${chf0(planned)}, seit ${dShort(from)} eingegangen CHF ${chf0(got)}`, budget:true});
   return out;
 }
 payCycle = (prev => function(){
@@ -34,7 +39,7 @@ payCycle = (prev => function(){
   }catch(e){ console.warn(e); }
   return P;
 })(payCycle);
-var incNote = P => P.sumInc > 0.5 ? `inkl. erwartet bis zum Lohn CHF ${chf0(P.sumInc)} (${P.inc.map(x=>esc(x.n)).join(', ')}) – zählt erst, wenn es eingeht. Ohne: CHF ${chf0(r2(P.liquidReal - P.sumPay - P.food.v))}.` : '';
+var incNote = P => P.sumInc > 0.5 ? `inkl. erwartet bis zum Lohn CHF ${chf0(P.sumInc)} (${P.inc.map(x=>esc(x.budget ? x.n+': '+x.sub : x.n)).join(', ')}) – zählt erst, wenn es eingeht. Ohne: CHF ${chf0(r2(P.liquidReal - P.sumPay - P.food.v))}.` : '';
 ltCard = (prev => function(onStart){ const h = prev(onStart); if(!h) return h;
   try{ const P = payCycle();
     const rows = P.inc.map(x=>`<div class="ltrow"><span class="sp"><b>${esc(x.n)}</b><em>${esc(x.sub)}${x.budget?' · noch nicht eingegangen':' · '+dShort(x.d)}</em></span><b class="num in">+ CHF ${chf0(x.v)}</b></div>`).join('');

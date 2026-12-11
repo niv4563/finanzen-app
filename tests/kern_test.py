@@ -215,15 +215,24 @@ with sync_playwright() as pw:
     print('I – Bis zum Lohn')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     i = p.evaluate("""()=>{ const T=TODAY, today=todayIso(), dd=today.slice(8), tm=dAdd(today,1);
-      D.tx.push({id:'lohn1', d:ymAdd(T,-1)+'-'+dd, acc:'pf', c:'_inc', a:5000, n:'Testlohn'});
-      D.income[T] = 10000;
+      D.tx.push({id:'lohn1', d:dAdd(today,-5), acc:'pf', c:'_inc', a:5000, n:'Testlohn'});
+      for(const k of [-1,0,1]) D.income[ymAdd(T,k)] = 10000;
       D.plans = [{id:'pTr', name:'Testübertrag Sparen', type:'tr', acc:'pf', to:'spar', amount:3000, freq:'M', start:tm, day:+tm.slice(8)},
                  {id:'pMi', name:'Testmiete', type:'out', acc:'pf', cat:'miete', amount:500, freq:'M', start:tm, day:+tm.slice(8)}];
       calc(); const P = payCycle(); S.view='start'; render();
       return {pd:P.pd?.d, inc:P.sumInc, real:P.liquidReal, liq:P.liquid, pay:P.pay.map(x=>x.n), save:(P.saveTr||[]).map(x=>x.n), note:/erwartet bis zum Lohn/.test($('#main').innerText)}; }""")
-    check('I1 Im Budget geplante, noch nicht eingegangene Einnahme zählt bis zum Lohn', near(i['inc'], 10000) and near(i['liq'], i['real'] + 10000), i)
+    check('I1 Im Budget geplant, im Lohnzyklus erst teilweise eingegangen: nur der Rest zählt', near(i['inc'], 5000) and near(i['liq'], i['real'] + 5000), i)
     check('I2 Übertrag aufs eigene Sparkonto zählt nicht als Rechnung, Miete schon', 'Testübertrag Sparen' not in i['pay'] and 'Testübertrag Sparen' in i['save'] and 'Testmiete' in i['pay'], i)
     check('I3 Heute-Karte sagt, dass Erwartetes erst zählt, wenn es eingeht', i['note'], i)
+    j = p.evaluate("""()=>{ const T=TODAY, today=todayIso(), pay=dAdd(today,20);
+      D.tx = D.tx.filter(t=>t.id!=='lohn1'); D.cats.push({...D.cats.find(c=>c.id==='miete'), id:'wlohn', name:'Lohn', wparent:'Einkommen', archived:true});
+      D.plans = [{id:'pIn', name:'Testlohn', type:'in', acc:'pf', amount:5000, freq:'M', start:pay, day:+pay.slice(8)}];
+      D.tx.push({id:'lohn2', d:dAdd(today,-3), acc:'pf', c:'wlohn', imp:true, sa:5000, a:5000, n:'Lohn'});
+      calc(); const a = payCycle().sumInc;
+      D.tx.push({id:'lohn13', d:dAdd(today,-1), acc:'pf', c:'wlohn', imp:true, sa:5000, a:5000, n:'13. Monatslohn'});
+      calc(); const b = payCycle().sumInc; return {a, b}; }""")
+    check('I4 Lohn mit Wallet-Kategorie «Einkommen» zählt als eingegangen (keine doppelte Erwartung)', near(j['a'], 5000), j)
+    check('I5 Budget-Einkommen ganz eingegangen: nichts mehr erwartet', near(j['b'], 0), j)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
