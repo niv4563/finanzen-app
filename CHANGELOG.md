@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.6
+
+- **Erwartete Einnahmen richtig gerechnet.** In 1.97.5 zählte die Heute-Karte oft das ganze Budget-Einkommen des Monats als «erwartet», obwohl der Lohn schon da war. Zwei Gründe: Verglichen wurde nur mit Buchungen der Kategorie «Einkommen» der App – ein Lohn mit der Wallet-Kategorie «Lohn» zählte nicht als eingegangen. Und gerechnet wurde nach Kalendermonat statt nach Lohnzyklus.
+- Jetzt gilt der **Lohnzyklus** (vom letzten bis zum nächsten Lohntag): Erwartet ist nur, was das Budget für diesen Zyklus vorsieht und seit dem letzten Lohntag noch nicht eingegangen ist. Jede Einnahme zählt, Überträge nicht.
+- Die Heute-Karte zeigt dazu, wie viel geplant und wie viel seit dem letzten Lohntag eingegangen ist.
+- 70 Kern-Tests, alle bestanden.
+
 ## 1.97.5
 
 - **«Bis zum Lohn» zählt erwartete Einnahmen.** Was im Budget für diesen Monat als Einkommen geplant, aber noch nicht eingegangen ist (z. B. der 13. Monatslohn), und geplante Einnahmen bis zum nächsten Lohn werden jetzt mitgerechnet. Die Heute-Karte sagt dazu, wie viel davon erwartet ist und wie es ohne aussähe – es zählt erst wirklich, wenn es eingeht.
