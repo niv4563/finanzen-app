@@ -113,10 +113,11 @@ function kernAnchor(res){
       const flow = x.end - x.start + (x.interest||0); x.start = r2(carry); x.interest = kernInt(a, x.start); x.end = r2(x.start + flow - x.interest); carry = x.end; }
     res.anchored[a.id] = true;
   }
+  const live = D.accounts.filter(a=>!a.archived);                // archivierte (z. B. abbezahlte) Konten zählen nicht mehr
   for(const ym of res.months){ const m = res.m[ym];
-    m.netto = D.accounts.reduce((s,a)=>s+(m.acc[a.id]?.end||0),0);
-    m.liquid = D.accounts.filter(a=>a.liquid).reduce((s,a)=>s+(m.acc[a.id]?.end||0),0);
-    m.schulden = D.accounts.filter(a=>a.kind==='debt').reduce((s,a)=>{
+    m.netto = live.reduce((s,a)=>s+(m.acc[a.id]?.end||0),0);
+    m.liquid = live.filter(a=>a.liquid).reduce((s,a)=>s+(m.acc[a.id]?.end||0),0);
+    m.schulden = live.filter(a=>a.kind==='debt').reduce((s,a)=>{
       if(isCardAcc(a)) return s - (ym<=T ? (ym===T ? kkDebtOf(a) : 0) : (kkDebtOf(a) > 0.5 ? Math.max(0, -(m.acc[a.id]?.end||0)) : 0));
       if(ym===T && res.anchored[a.id]) return s + Math.min(0, balNow(a.id) || 0);   // heute: echter Stand, ohne Zins bis Monatsende
       return s + Math.min(0, m.acc[a.id]?.end||0); }, 0);
@@ -197,3 +198,34 @@ document.addEventListener('click', e=>{ const b = e.target.closest?.('[data-act=
   if(b.dataset.do==='ok'){ x.name = x.name.replace(/\s*\(Schätzung[^)]*\)/i,'').trim(); x.from = ymAdd(TODAY,1); D.yearly.push(x); toastMsg(`${x.name}: ab ${ymLabel(x.from)} im Budget`); }
   else toastMsg(`${x.name} verworfen`);
   save(); calc(); render(); }, true);
+
+/* ---------- 1.97.2: Nichts Altes aufwärmen ----------
+   Ursachen: (a) Der Excel-Import (1.96) übernahm standardmässig eine Schuldenliste aus einem versteckten,
+   veralteten Blatt und legte daraus Schulden-Konten an. (b) Der Kreditkarten-Wächter behandelte alle Konten
+   der Art «Kreditkarten & Kredite» als Kreditkarte – auch Kredite und private Schulden. (c) Er plante bei einem
+   «Rest» selbst eine Abzahlung ins Budget ein, ohne zu fragen.
+   Korrektur: Solche Konten ohne jede Buchung und ohne Bankstand werden als abbezahlt archiviert und ausgeblendet
+   (nicht gelöscht); der Wächter prüft nur echte Karten; Abzahlungen werden nur noch vorgeschlagen. */
+var CARD_NAME = /karte|card|visa|master|amex|american express|cumulus|supercard|maestro|kreditk/i;
+var accHasData = a => !!D.bal?.[a.id] || D.tx.some(t=>t.acc===a.id || t.bacc===a.id || t.toAcc===a.id);
+isCardAcc = a => !!a && a.kind==='debt' && accGrp(a)==='karte' && !(typeof isLoanAcc==='function' && isLoanAcc(a)) && (CARD_NAME.test(a.name||'') || accHasData(a) || a.billDay || a.dueDay);
+kkAccs = () => D.accounts.filter(a=>!a.archived && isCardAcc(a));
+var isStaleImportDebt = a => a && a.kind==='debt' && !a.archived && !accHasData(a) && (a.xl96 || (/^k/.test(a.id) && !(+a.rate) && !(+a.out) && !a.abos && a.liquid===false && !Object.keys(a.outM||{}).length && (+a.start||0) < 0));
+function kernMigrate2(){
+  if(!D || D.flags?.kern1972) return;
+  const done = [];
+  for(const a of D.accounts) if(isStaleImportDebt(a)){ a.archived = true; a.paidOff = todayIso(); done.push(a.name); }
+  const K = PL(); if(K.kkAutoAt){ delete K.kkAutoAt; delete K.kkAutoRest; K.kkAmt = 0; K.kkAutoUndone = todayIso(); }
+  D.flags = {...(D.flags||{}), kern1972:true};
+  try{ if(K.kkAutoUndone && typeof flSync==='function' && FL().nodes.length) flSync(); }catch(e){}
+}
+calc = (prev => function(){ try{ kernMigrate2(); }catch(e){} return prev(); })(calc);
+kkAutoRepay = function(){ return false; };   // keine Budgetänderung ohne Zustimmung
+// Komplett ausgeblendet: kein Hinweis, die archivierten Konten erscheinen nirgends mehr (Daten bleiben gespeichert).
+// Excel-Import: Schuldenliste nur auf ausdrücklichen Wunsch, Abos mit Preis 0 nicht übernehmen
+xlsxPlans3 = (prev => function(sheets){ const r = prev(sheets); try{ if(S._xlX){ S._xlX.debtsOn = false; S._xlX.abos = S._xlX.abos.filter(a=>a.price > 0);
+  const hid = new Set((sheets||[]).filter(s=>s.hidden).map(s=>s.name)); S._xlX.debtsHidden = S._xlX.debts.some(d=>hid.has(d.sheet)); } }catch(e){} return r; })(xlsxPlans3);
+xlDialog3 = (prev => function(plans){ const r = prev(plans); try{ const c = $('#x96d'); if(c){ c.checked = false;
+  const t = c.closest('label')?.querySelector('.small.muted'); if(t) t.insertAdjacentHTML('afterbegin', `<b class="neg">Möglicherweise veraltet${S._xlX?.debtsHidden?' (aus einem ausgeblendeten Blatt)':''} – nur einschalten, wenn diese Schulden heute noch offen sind.</b> `); }
+  const ab = $('#x96a')?.closest('label')?.querySelector('.small.muted'); if(ab) ab.innerHTML = ab.innerHTML.replace(' Abos mit Preis 0 werden pausiert übernommen.', ' Abos mit Preis 0 werden nicht übernommen.'); }catch(e){} return r; })(xlDialog3);
+xlApplyExtras = (prev => function(){ const X = S._xlX; const m = prev(); try{ for(const a of D.accounts) if(a.kind==='debt' && a.startYm===TODAY && !a.xl96 && /^k/.test(a.id) && !accHasData(a) && X?.debts?.some(d=>d.name===a.name)) a.xl96 = 1; }catch(e){} return m; })(xlApplyExtras);
