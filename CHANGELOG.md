@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.3
+
+- **Budget genau wie deine Excel-Tabelle.** Nach dem Hochladen steht jede Zeile der Excel mit ihrem Betrag im Budget, auch wenn eine passende Kategorie früher archiviert wurde. Kategorien, die nicht in der Excel stehen, gehen im gewählten Zeitraum auf 0. Jahreskosten (Rückstellung) und die echten Abo-Kosten bleiben erfasst und sind als «nicht in der Excel-Tabelle» bzw. grün markiert.
+- **Keine falsche Zuordnung mehr aus früheren Importen.** Eine gelernte Zuordnung, deren Name gar nicht zur Zeile passt, wird nicht mehr blind verwendet. Die App sucht dann die passende Kategorie neu.
+- **Kein doppeltes Sparen mehr.** Beim Abgleich mit dem Geldfluss entstand eine zusätzliche Kategorie «Übertrag …» neben der Spar-Zeile (z. B. Säule 3a). Der Draht nutzt jetzt die vorhandene Spar-Kategorie, bestehende Doppel werden archiviert (nicht gelöscht).
+- **Jahrestabelle wie die Excel:** gleiche Zeilen, Namen, Reihenfolge und Bereiche wie im Jahresblatt, Rappen wie in der Datei (z. B. 34.90). Lange Namen brechen um und überdecken keine Zahlen mehr.
+- **Abweichungen sichtbar:** Ändert sich ein Betrag nach dem Import, ist die Zelle orange umrandet. «Wie in der Excel» setzt das Budget mit einem Tipp zurück.
+- 63 Kern-Tests, alle bestanden.
+
 ## 1.97.2
 
 - **Nichts Altes mehr aufgewärmt.** Der Excel-Import hatte eine Schuldenliste aus einem versteckten, veralteten Blatt übernommen und daraus Schulden-Konten angelegt – obwohl diese Schulden längst bezahlt sind. Solche Konten (ohne eine einzige Buchung und ohne Kontostand) werden jetzt als abbezahlt archiviert und komplett ausgeblendet: Sie erscheinen nicht mehr bei den Konten, auf der Startseite, in Mein Plan, im Kreditkarten-Wächter oder in den Schulden. Gelöscht wird nichts.
