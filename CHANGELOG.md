@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.2
+
+- **Nichts Altes mehr aufgewärmt.** Der Excel-Import hatte eine Schuldenliste aus einem versteckten, veralteten Blatt übernommen und daraus Schulden-Konten angelegt – obwohl diese Schulden längst bezahlt sind. Solche Konten (ohne eine einzige Buchung und ohne Kontostand) werden jetzt als abbezahlt archiviert und komplett ausgeblendet: Sie erscheinen nicht mehr bei den Konten, auf der Startseite, in Mein Plan, im Kreditkarten-Wächter oder in den Schulden. Gelöscht wird nichts.
+- **Kreditkarten-Wächter prüft nur echte Kreditkarten.** Kredite und private Schulden werden dort nicht mehr als Karte mit «Rest aus letzter Abrechnung» behandelt.
+- **Keine Abzahlung mehr ohne deine Zustimmung.** Die App hatte bei einem vermeintlichen Kartenrest selbst eine monatliche Abzahlung ins Budget eingeplant. Diese automatische Einplanung ist zurückgenommen und entfernt.
+- **Archivierte Konten zählen nirgends mehr** – nicht bei Schulden, Nettovermögen oder Liquidität.
+- **Excel-Import:** Eine Schuldenliste wird nur noch übernommen, wenn du sie ausdrücklich einschaltest (mit Hinweis, dass sie veraltet sein kann). Abos mit Preis 0 werden nicht übernommen.
+- 57 Kern-Tests, alle bestanden.
+
 ## 1.97.1
 
 - **Excel-Import: Jede Budgetposition bleibt eine eigene Position.** Eine einzelne Zeile wie «Mobile» wurde bisher in eine bestehende Sammelkategorie wie «Anbieter (Internet, TV & Mobile)» gelegt und fehlte darum im Budget, in der Budgettabelle und im Geldfluss. Jetzt bekommt sie ihre eigene Kategorie – auch wenn der Import die alte Zuordnung schon gelernt hatte. Eine Kategorie wie «Studio (Fitness)» wird weiterhin für «Fitness» genommen.
