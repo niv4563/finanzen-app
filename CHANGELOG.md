@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.1
+
+- **Excel-Import: Jede Budgetposition bleibt eine eigene Position.** Eine einzelne Zeile wie «Mobile» wurde bisher in eine bestehende Sammelkategorie wie «Anbieter (Internet, TV & Mobile)» gelegt und fehlte darum im Budget, in der Budgettabelle und im Geldfluss. Jetzt bekommt sie ihre eigene Kategorie – auch wenn der Import die alte Zuordnung schon gelernt hatte. Eine Kategorie wie «Studio (Fitness)» wird weiterhin für «Fitness» genommen.
+- Über mehrere Jahresblätter werden Zeilen nur noch zusammengelegt, wenn ihre Namen ähnlich sind – nicht mehr nur, weil sie in dieselbe Budget-Vorlage passen (z. B. wenn ein Vertrag im neuen Jahr in zwei Positionen aufgeteilt ist).
+- Auch Positionen ohne Betrag im gewählten Zeitraum werden übernommen (mit Budget 0). Eine archivierte, abbezahlte Kategorie wird zugeordnet, aber nicht wieder ins Budget geholt.
+- Abgleich mit der eigenen Finanztabelle geprüft: Jede Budgetposition hat ihre Kategorie, denselben Betrag, ihre Zeile in der Budgettabelle und ihr Kästchen im Geldfluss. 2 neue automatische Tests.
+
 ## 1.97.0
 
 Stabilisierung, Etappe 1: Die wichtigsten Zahlen werden jetzt an einer einzigen Stelle berechnet und sind überall gleich.
