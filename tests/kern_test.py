@@ -167,6 +167,33 @@ with sync_playwright() as pw:
     check('F4 Keine Schulden mehr angezeigt', near(f['debt'], 0) and near(f['schulden'], 0), f)
     check('F5 App plant keine Abzahlung mehr selbst ein', f['auto'] is False, f)
     check('F6 Alte Schulden komplett ausgeblendet (Konten, Startseite, Mein Plan)', p.evaluate("()=>['konten','home','plan'].every(v=>{ S.view=v; render(); return !/Testschuld|Testkredit Anschaffung/.test($('#main').innerText); })"))
+    # Fall G: Budget genau wie die Excel-Tabelle (erfundene Tabelle)
+    print('G – Budget wie die Excel-Tabelle')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    g = p.evaluate("""()=>{ const Y=ymAdd(TODAY,1).slice(0,4), ms=Array.from({length:12},(_,i)=>Y+'-'+String(i+1).padStart(2,'0')), all=v=>Object.fromEntries(ms.map(m=>[m,v]));
+      const add=(id,name,group,x={})=>{ if(!D.cats.some(c=>c.id===id)) D.cats.push(Object.assign({id,name,group,acc:null},x)); return id; };
+      add('tstudio','Teststudio (Fitness)','fix',{archived:true}); add('tgeb','Testgebühren Konto','fix'); add('ttopf','Testtopf Treffen','freizeit');
+      D.plan.tgeb = all(122); D.plan.ttopf = all(100); (D.settings.xlMap ??= {})['Fitness'] = 'tgeb';
+      const acc = D.accounts.find(a=>a.id==='spar'); add('t3a','Testvorsorge Säule 3a','spar',{acc:'spar'}); add('tdup','Übertrag '+acc.name,'spar'); D.plan.tdup = all(500);
+      const pos = [{lab:'Miete',sec:'Fixe Ausgaben',vals:all(1500)},{lab:'Fitness',sec:'Fixe Ausgaben',vals:all(122)},{lab:'Mobile',sec:'Fixe Ausgaben',vals:Object.assign(all(34.9),{[ms[0]]:101.9})},
+        {lab:'Lebensmittel',sec:'Persönliche Ausgaben',vals:all(600)},{lab:'Testvorsorge Säule 3a',sec:'Sparen / Anlegen',vals:all(0)}];
+      const sel = [{sheet:Y, year:+Y, months:ms, pos}], mapping = pos.map(x=>({lab:x.lab, sec:x.sec, id:xlAuto3(x.lab, x.sec)})), map = {}; mapping.forEach(m=>map[m.lab]=m.id);
+      const fit = map['Fitness']; D.flags.kern1973 = false;
+      xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:true});
+      if($('#dlg').open) $('#dlg').close(); S.view='budget'; S.ym=ms[0]; render();
+      const rows=[...document.querySelectorAll('#bdxl tbody tr:not(.bdsec)')].map(r=>r.querySelector('th .bdcn')?.innerText).filter(Boolean);
+      const mob=[...document.querySelectorAll('#bdxl tbody tr')].find(r=>/Mobile/.test(r.innerText))?.children[1]?.innerText;
+      const r1 = {fit, fitName:D.cats.find(c=>c.id===fit)?.name, studioArch:!!D.cats.find(c=>c.id==='tstudio').archived, studioPlan:+(D.plan.tstudio?.[ms[3]]||0),
+        topf:+(D.plan.ttopf?.[ms[3]]||0), geb:+(D.plan.tgeb?.[ms[3]]||0), dup:!!D.cats.find(c=>c.id==='tdup').archived, rows, mob};
+      D.plan.miete[ms[2]] = 1600; calc(); render(); r1.diff = document.querySelectorAll('#bdxl td.xdiff').length; r1.hint = !!document.querySelector('[data-act="bdxlreset"]');
+      document.querySelector('[data-act="bdxlreset"]')?.click(); r1.back = +D.plan.miete[ms[2]]; r1.diff2 = document.querySelectorAll('#bdxl td.xdiff').length;
+      return r1; }""")
+    check('G1 Veraltete gelernte Zuordnung wird nicht blind verwendet (Fitness → Fitness-Kategorie)', g['fit'] == 'tstudio', g)
+    check('G2 Archivierte Kategorie mit Betrag in der Excel kommt zurück ins Budget', not g['studioArch'] and near(g['studioPlan'], 122), g)
+    check('G3 Kategorien, die nicht in der Excel sind, stehen im Zeitraum auf 0', near(g['topf'], 0) and near(g['geb'], 0), g)
+    check('G4 Doppelte Kategorie «Übertrag …» neben der Spar-Kategorie wird archiviert', g['dup'], g)
+    check('G5 Tabelle: Zeilen und Namen wie in der Excel, Rappen sichtbar', [x for x in g['rows'] if not x.startswith('Rückstellung')][:4] == ['Miete', 'Fitness', 'Mobile', 'Lebensmittel'] and g['mob'] == '101.90', g)
+    check('G6 Spätere Änderung ist markiert und lässt sich zurücksetzen', g['diff'] == 1 and g['hint'] and near(g['back'], 1500) and g['diff2'] == 0, g)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
