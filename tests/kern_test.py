@@ -280,8 +280,8 @@ with sync_playwright() as pw:
       return {ks, plan:+out.plan.miete[ym], fresh:(out2.syncConf||[]).length}; }""")
     check('K6 Erster Abgleich ohne gemeinsamen Stand: abweichende Finanzwerte werden gemeldet', 'plan/miete/' + p.evaluate('ymAdd(TODAY,1)') in k6['ks'] and any(k.startswith('tx/#') for k in k6['ks']) and near(k6['plan'], 1700), k6)
     check('K7 Frisch eingerichtetes Gerät ohne Buchungen: keine Scheinkonflikte', k6['fresh'] == 0, k6)
-    # Fall I: Datei-Import Einkaufskosten aus MenuPilot (kostenlose Verbindung ohne Server)
-    print('I – Datei-Import aus MenuPilot')
+    # Fall P: Datei-Import Einkaufskosten aus MenuPilot (kostenlose Verbindung ohne Server)
+    print('P – Datei-Import aus MenuPilot')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     ll = p.evaluate("""()=>{ const d=todayIso(), u=()=>crypto.randomUUID(), A=u(), B=u(), C=u();
       const file=(asOf, entries)=>JSON.stringify({totals:{}, lifepilot:{schema:'menu.food-costs.v1', as_of:asOf, period:{}, entries}});
@@ -299,13 +299,13 @@ with sync_playwright() as pw:
       if($('#dlg').open) $('#dlg').close(); S.view='daten'; render(); const card=document.getElementById('lpcard')?.innerText||'';
       return {r1, r2, bad, older, amtOld, newer, amtNew, notMp:notMp.ok, notJson:notJson.ok, n:Object.keys(D.lpCosts).length, txAdded:D.tx.length-n0-1, m,
               card:/Datei von MenuPilot einlesen/.test(card) && /vorgemerkt, nicht gebucht/.test(card) && /mit Bankbuchung abgeglichen/.test(card)}; }""")
-    check('I1 Import legt Vormerkungen an, bucht nichts', ll['r1']['added'] == 2 and ll['txAdded'] == 0, ll)
-    check('I2 Gleiche Datei nochmals: keine Wirkung', ll['r2']['added'] == 0 and ll['r2']['same'] == 2, ll['r2'])
-    check('I3 Manipulierte Einträge (Gleitkomma, Finanzfeld, falsches Datum, falsche Referenz) werden verworfen', ll['bad']['invalid'] == 4 and ll['bad']['added'] == 0 and ll['n'] == 3, ll['bad'])
-    check('I4 Älterer Export überschreibt nicht, neuerer aktualisiert', ll['amtOld'] == 4785 and ll['amtNew'] == 4790, ll)
-    check('I5 Keine MenuPilot-Datei / kein JSON wird abgelehnt', not ll['notMp'] and not ll['notJson'], ll)
-    check('I6 Bank hat schon gebucht → abgeglichen', ll['m'] == 'matched_bank', ll['m'])
-    check('I7 Karte mit Import-Knopf sichtbar, auch ohne LifePilot-Server', ll['card'], ll)
+    check('P1 Import legt Vormerkungen an, bucht nichts', ll['r1']['added'] == 2 and ll['txAdded'] == 0, ll)
+    check('P2 Gleiche Datei nochmals: keine Wirkung', ll['r2']['added'] == 0 and ll['r2']['same'] == 2, ll['r2'])
+    check('P3 Manipulierte Einträge (Gleitkomma, Finanzfeld, falsches Datum, falsche Referenz) werden verworfen', ll['bad']['invalid'] == 4 and ll['bad']['added'] == 0 and ll['n'] == 3, ll['bad'])
+    check('P4 Älterer Export überschreibt nicht, neuerer aktualisiert', ll['amtOld'] == 4785 and ll['amtNew'] == 4790, ll)
+    check('P5 Keine MenuPilot-Datei / kein JSON wird abgelehnt', not ll['notMp'] and not ll['notJson'], ll)
+    check('P6 Bank hat schon gebucht → abgeglichen', ll['m'] == 'matched_bank', ll['m'])
+    check('P7 Karte mit Import-Knopf sichtbar, auch ohne LifePilot-Server', ll['card'], ll)
     # Fall M: Geld in Rappen (KI-003, Etappe 1)
     print('M – Geld in Rappen')
     mm = p.evaluate("""()=>({
