@@ -62,6 +62,36 @@ function lpReceive(m){
   return true;
 }
 
+/** Datei-Import (kostenlos, ohne Server): Finanzexport von MenuPilot, Abschnitt «lifepilot» (menu.food-costs.v1).
+    Die Datei gilt als nicht vertrauenswürdig: Grösse, Format und jedes Feld werden geprüft (§50, Kontrollstufe 3).
+    Ergebnis: Vormerkungen (nie automatisch gebucht); derselbe Import zweimal hat keine Wirkung. */
+function lpImport(text){
+  if(typeof text !== 'string' || text.length > 1024 * 1024) return { ok: false, reason: 'Datei zu gross oder ungültig' };
+  let o; try{ o = JSON.parse(text); }catch(e){ return { ok: false, reason: 'Keine gültige JSON-Datei' }; }
+  const lp = o && (o.schema === 'menu.food-costs.v1' ? o : o.lifepilot);
+  if(!lp || lp.schema !== 'menu.food-costs.v1' || !Array.isArray(lp.entries)) return { ok: false, reason: 'Kein MenuPilot-Finanzexport (Abschnitt «lifepilot» fehlt – MenuPilot ab Version 2.8.1)' };
+  if(lp.entries.length > 500) return { ok: false, reason: 'Zu viele Einträge' };
+  const asOf = typeof lp.as_of === 'string' && /Z$/.test(lp.as_of) && !isNaN(Date.parse(lp.as_of)) ? lp.as_of : null;
+  if(!asOf) return { ok: false, reason: 'Exportzeitpunkt fehlt' };
+  const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+  let added = 0, updated = 0, same = 0, skipped = 0, invalid = 0;
+  D.lpCosts ||= {};
+  for(const e of lp.entries){
+    const ok = e && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.purchase_ref) && ['planned', 'actual'].includes(e.kind) && isDate(e.date) &&
+      Number.isSafeInteger(e.amount_minor) && e.amount_minor >= 0 && e.amount_minor <= 200000 && e.currency === 'CHF' &&
+      ['lebensmittel', 'auswaerts'].includes(e.budget_category ?? 'lebensmittel') && Object.keys(e).every(k => ['purchase_ref', 'trip_ref', 'kind', 'date', 'amount_minor', 'currency', 'budget_category', 'merchant', 'rev'].includes(k));
+    if(!ok){ invalid++; continue; }
+    const cur = D.lpCosts[e.purchase_ref];
+    if(D.tx.some(t => t.lpRef === e.purchase_ref)){ skipped++; continue; }                 // schon gebucht → nur manuell änderbar
+    if(cur && cur.amount_minor === e.amount_minor && cur.date === e.date){ same++; continue; }
+    if(cur && cur.as_of && cur.as_of >= asOf){ skipped++; continue; }                         // älterer Export überschreibt nicht
+    D.lpCosts[e.purchase_ref] = { purchase_ref: e.purchase_ref, kind: e.kind, date: e.date, amount_minor: e.amount_minor,
+      merchant: String(e.merchant || '').slice(0, 60), rev: (cur?.rev || 0) + 1, as_of: asOf, source: 'datei', received_at: new Date().toISOString() };
+    cur ? updated++ : added++;
+  }
+  return { ok: true, added, updated, same, skipped, invalid };
+}
+
 var lpBusy = false;
 async function lpTick(){
   if(!lpClient || !lpClient.enabled() || lpBusy) return;
@@ -85,21 +115,24 @@ async function lpTick(){
 
 function lpCard(){
   if(!lpClient) return '';
-  const c = lpClient.cfg(), st = lpClient.status();
-  if(!LP_ORIGINS.length) return `<div class="card"><h3>LifePilot <span class="tag w">nicht verfügbar</span></h3><p class="small muted">Diese App-Version wurde ohne LifePilot-Server gebaut. Sobald ein Server eingerichtet ist, wird die Adresse beim Bauen eingetragen.</p></div>`;
+  const c = lpClient.cfg(), st = lpClient.status(), srv = LP_ORIGINS.length > 0;
   const ym = TODAY, list = Object.values(D.lpCosts || {}).filter(x => x.date.slice(0, 7) === ym).sort((a, b) => a.date.localeCompare(b.date));
   const planned = list.filter(x => x.kind === 'planned').reduce((s, x) => s + x.amount_minor, 0);
   const rows = list.filter(x => x.kind === 'actual').map(x => { const m = lpMatch(x);
     const lab = { matched_bank: 'mit Bankbuchung abgeglichen', manual: 'gebucht', needs_review: 'mehrere passende Buchungen – bitte prüfen', pending: 'vorgemerkt, nicht gebucht' }[m.status];
     return `<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(x.date)} · ${esc(x.merchant || 'Einkauf')} · CHF ${chf(x.amount_minor / 100)}<br><span class="small muted">${lab}</span></span>${m.status === 'pending' ? `<button class="btn sm" data-act="lpbook" data-ref="${esc(x.purchase_ref)}">Als Ausgabe buchen</button>` : ''}</div>`; }).join('');
-  return `<div class="card" id="lpcard"><h3>LifePilot ${c.enabled ? '<span class="tag">ein</span>' : '<span class="tag w">aus</span>'}</h3>
-    <p class="small muted">Verbindet «Finanzen» über den LifePilot-Hub mit MenuPilot. Gesendet wird nur dein Lebensmittelbudget (Plan, Rest, Status). Einkäufe aus MenuPilot werden nur vorgemerkt – gebucht wird erst, wenn die Bank sie meldet oder du bestätigst.</p>
+  return `<div class="card" id="lpcard"><h3>Einkäufe aus MenuPilot ${srv ? (c.enabled ? '<span class="tag">LifePilot ein</span>' : '<span class="tag w">LifePilot aus</span>') : ''}</h3>
+    <p class="small muted">Einkäufe aus MenuPilot werden hier nur vorgemerkt – gebucht wird erst, wenn die Bank sie meldet oder du bestätigst. So entsteht keine Doppelbuchung.</p>
+    <p class="small"><b>Kostenlos per Datei:</b> In MenuPilot unter Einkauf den Finanzexport (JSON) speichern und hier einlesen.</p>
+    <label class="btn">Datei von MenuPilot einlesen<input type="file" id="lpfile" accept=".json,application/json" hidden></label>
+    ${srv ? `<details class="mt"><summary class="small">Automatisch über den LifePilot-Server</summary>
+    <p class="small muted">Sendet nur dein Lebensmittelbudget (Plan, Rest, Status) an MenuPilot und holt Einkäufe automatisch ab.</p>
     ${c.enabled ? `<p class="small">Sicherheitsstatus: ${esc(st.state || 'noch nicht geprüft')} · Generation ${esc(st.epoch)}</p>` : ''}
     <label class="f">Hub-Adresse<input class="in" id="lphub" value="${esc(c.hub || LP_ORIGINS[0] || '')}"></label>
     <label class="f">Security-Center-Adresse<input class="in" id="lpsc" value="${esc(c.sc || LP_ORIGINS[1] || '')}"></label>
     <label class="f">Schlüssel-ID dieses Geräts<input class="in" id="lpkey" value="${esc(c.keyId || '')}" placeholder="z. B. fin-s24"></label>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="lpsave" data-on="${c.enabled ? 0 : 1}">${c.enabled ? 'Ausschalten' : 'Einschalten'}</button><button class="btn" data-act="lppub">Öffentlichen Schlüssel anzeigen</button></div>
-    <pre id="lppubout" class="small" style="white-space:pre-wrap;word-break:break-all"></pre>
+    <pre id="lppubout" class="small" style="white-space:pre-wrap;word-break:break-all"></pre></details>` : ''}
     ${list.length ? `<h4>Einkäufe aus MenuPilot (${esc(ymLabel(ym))})</h4><p class="small muted">Geplant: CHF ${chf(planned / 100)}</p>${rows}` : ''}
   </div>`;
 }
@@ -121,6 +154,16 @@ document.addEventListener('click', async e => {
       calc(); save(); render(); toastMsg('Als Ausgabe gebucht');
     }
   }catch(err){ toastMsg(err.code === 'origin_not_allowed' ? 'Diese Adresse ist in dieser App-Version nicht erlaubt' : err.code === 'invalid_key_id' ? 'Schlüssel-ID: 3–64 Zeichen a–z, 0–9, -' : 'Fehler: ' + (err.code || 'unbekannt')); }
+}, true);
+
+document.addEventListener('change', async e => {
+  if(e.target?.id !== 'lpfile' || !e.target.files?.[0]) return;
+  const f = e.target.files[0]; e.target.value = '';
+  if(f.size > 1024 * 1024){ toastMsg('Datei zu gross'); return; }
+  const r = lpImport(await f.text());
+  if(!r.ok){ toastMsg(r.reason); return; }
+  save(); render();
+  toastMsg(`${r.added} neu, ${r.updated} aktualisiert, ${r.same} schon vorhanden` + (r.invalid ? `, ${r.invalid} ungültig übersprungen` : ''));
 }, true);
 
 window.addEventListener('load', () => {

@@ -39,7 +39,12 @@ const uid = () => { const c = globalThis.crypto; if(c?.randomUUID) return c.rand
   const h = [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; };
 const TODAY = ymOf(new Date());
 const todayIso = () => new Date().toISOString().slice(0,10);
-const r2 = v => Math.round(v*100)/100;
+// Geld (LifePilot KI-003, Etappe 1): Rappen als Ganzzahl. Kaufmännisch und symmetrisch gerundet (−2.345 → −2.35),
+// unempfindlich gegen Gleitkomma-Reste (47.85*100 = 4784.999… → 4785). Neue Summen in Rappen bilden, erst zur Anzeige teilen.
+const rp = v => { const x = (+v || 0) * 100; return Math.sign(x) * Math.round(Math.abs(x) + 1e-7) || 0; };
+const fromRp = r => r / 100;
+const sumRp = (list, f = x => x) => { let s = 0; for(const x of list) s += rp(f(x)); return s; };
+const r2 = v => fromRp(rp(v));
 const DEBT_TOL = 50;   // Restschulden unter CHF 50 gelten als getilgt
 const $ = s => document.querySelector(s);
 
@@ -280,10 +285,13 @@ function aboMonthly(acc){ return D.abos.filter(a=>a.active!==false && (acc==null
 let C = null;
 function calc(){
   const months = allMonths(), mainId = mainAcc()?.id;
-  const ist = {}, moves = {};
+  const ist = {}, moves = {}, istRp = {}, movesRp = {};
+  // Summen ganzzahlig in Rappen (vorher: Umbuchungen ohne Rundung als Gleitkommazahl aufsummiert)
   for(const t of D.tx){ const ym=t.d.slice(0,7);
-    if(isMove(t)){ (moves[t.acc]??={}); moves[t.acc][ym]=(moves[t.acc][ym]||0)+t.a; }
-    else { (ist[t.c]??={}); ist[t.c][ym]=r2((ist[t.c][ym]||0)+t.a); } }
+    if(isMove(t)){ (movesRp[t.acc]??={}); movesRp[t.acc][ym]=(movesRp[t.acc][ym]||0)+rp(t.a); }
+    else { (istRp[t.c]??={}); istRp[t.c][ym]=(istRp[t.c][ym]||0)+rp(t.a); } }
+  for(const a in movesRp){ moves[a]={}; for(const ym in movesRp[a]) moves[a][ym]=fromRp(movesRp[a][ym]); }
+  for(const c in istRp){ ist[c]={}; for(const ym in istRp[c]) ist[c][ym]=fromRp(istRp[c][ym]); }
   const res = {months, ist, moves, m:{}};
   const prev = {};
   for(const ym of months){

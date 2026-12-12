@@ -280,6 +280,43 @@ with sync_playwright() as pw:
       return {ks, plan:+out.plan.miete[ym], fresh:(out2.syncConf||[]).length}; }""")
     check('K6 Erster Abgleich ohne gemeinsamen Stand: abweichende Finanzwerte werden gemeldet', 'plan/miete/' + p.evaluate('ymAdd(TODAY,1)') in k6['ks'] and any(k.startswith('tx/#') for k in k6['ks']) and near(k6['plan'], 1700), k6)
     check('K7 Frisch eingerichtetes Gerät ohne Buchungen: keine Scheinkonflikte', k6['fresh'] == 0, k6)
+    # Fall L: Datei-Import Einkaufskosten aus MenuPilot (kostenlose Verbindung ohne Server)
+    print('L – Datei-Import aus MenuPilot')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    ll = p.evaluate("""()=>{ const d=todayIso(), u=()=>crypto.randomUUID(), A=u(), B=u(), C=u();
+      const file=(asOf, entries)=>JSON.stringify({totals:{}, lifepilot:{schema:'menu.food-costs.v1', as_of:asOf, period:{}, entries}});
+      const e1={purchase_ref:A, kind:'planned', date:d, amount_minor:5200, currency:'CHF', budget_category:'lebensmittel', merchant:'Coop'};
+      const e2={purchase_ref:B, kind:'actual', date:d, amount_minor:4785, currency:'CHF', budget_category:'lebensmittel', merchant:'Migros'};
+      const n0=D.tx.length;
+      const r1=lpImport(file('2027-01-10T10:00:00Z',[e1,e2])), r2=lpImport(file('2027-01-10T10:00:00Z',[e1,e2]));
+      const bad=lpImport(file('2027-01-10T11:00:00Z',[{...e2,purchase_ref:u(),amount_minor:47.85},{...e2,purchase_ref:u(),kontostand:1},{...e2,purchase_ref:u(),date:'2027-02-30'},{...e2,purchase_ref:'x'}]));
+      const older=lpImport(file('2027-01-09T10:00:00Z',[{...e2,amount_minor:9999}])), amtOld=D.lpCosts[B].amount_minor;
+      const newer=lpImport(file('2027-01-11T10:00:00Z',[{...e2,amount_minor:4790}])), amtNew=D.lpCosts[B].amount_minor;
+      const notMp=lpImport(JSON.stringify({hallo:1})), notJson=lpImport('kein json');
+      D.tx.push({id:'bankL', d, acc:'pf', c:'lebensmittel', a:-23.4, n:'Bank'});
+      lpImport(file('2027-01-12T10:00:00Z',[{purchase_ref:C, kind:'actual', date:d, amount_minor:2340, currency:'CHF', budget_category:'lebensmittel'}]));
+      const m=lpMatch(D.lpCosts[C]).status;
+      if($('#dlg').open) $('#dlg').close(); S.view='daten'; render(); const card=document.getElementById('lpcard')?.innerText||'';
+      return {r1, r2, bad, older, amtOld, newer, amtNew, notMp:notMp.ok, notJson:notJson.ok, n:Object.keys(D.lpCosts).length, txAdded:D.tx.length-n0-1, m,
+              card:/Datei von MenuPilot einlesen/.test(card) && /vorgemerkt, nicht gebucht/.test(card) && /mit Bankbuchung abgeglichen/.test(card)}; }""")
+    check('L1 Import legt Vormerkungen an, bucht nichts', ll['r1']['added'] == 2 and ll['txAdded'] == 0, ll)
+    check('L2 Gleiche Datei nochmals: keine Wirkung', ll['r2']['added'] == 0 and ll['r2']['same'] == 2, ll['r2'])
+    check('L3 Manipulierte Einträge (Gleitkomma, Finanzfeld, falsches Datum, falsche Referenz) werden verworfen', ll['bad']['invalid'] == 4 and ll['bad']['added'] == 0 and ll['n'] == 3, ll['bad'])
+    check('L4 Älterer Export überschreibt nicht, neuerer aktualisiert', ll['amtOld'] == 4785 and ll['amtNew'] == 4790, ll)
+    check('L5 Keine MenuPilot-Datei / kein JSON wird abgelehnt', not ll['notMp'] and not ll['notJson'], ll)
+    check('L6 Bank hat schon gebucht → abgeglichen', ll['m'] == 'matched_bank', ll['m'])
+    check('L7 Karte mit Import-Knopf sichtbar, auch ohne LifePilot-Server', ll['card'], ll)
+    # Fall M: Geld in Rappen (KI-003, Etappe 1)
+    print('M – Geld in Rappen')
+    mm = p.evaluate("""()=>({
+      a: rp(47.85), b: rp(-2.345), c: rp(1.005), d: rp(0.1+0.2), e: r2(-2.345), f: rp(null), g: rp('12.5'),
+      s: sumRp(Array(1000).fill(0.1)), s2: fromRp(sumRp([0.1,0.2,0.3])) })""")
+    check('M1 Rappen-Umrechnung exakt und kaufmännisch gerundet', mm['a'] == 4785 and mm['b'] == -235 and mm['c'] == 101 and mm['d'] == 30 and mm['e'] == -2.35 and mm['f'] == 0 and mm['g'] == 1250, mm)
+    check('M2 Summen ohne Gleitkomma-Reste (1000 × 0.10 = 100.00)', mm['s'] == 10000 and mm['s2'] == 0.6, mm)
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'rueck': False,
+                      'tx': [[p.evaluate('todayIso()'), 'pf', 'lebensmittel', -0.1]] * 3 + [[p.evaluate('todayIso()'), 'pf', 'lebensmittel', -0.2]]})
+    m3 = p.evaluate("()=>{ const R=calc(); return R.ist.lebensmittel[TODAY]; }")
+    check('M3 Monatssumme in der Hauptrechnung exakt (3 × 0.10 + 0.20 = 0.50)', m3 == -0.5, m3)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
