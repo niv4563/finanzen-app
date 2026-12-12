@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.8
+
+- **Kein stilles Überschreiben mehr beim Geräte-Abgleich.** Ändern Handy und PC seit dem letzten Abgleich denselben Finanzwert (z. B. denselben Budgetbetrag oder dieselbe Buchung), gilt wie bisher vorläufig der neuere Stand – die andere Version geht aber nicht mehr verloren. Unter Einstellungen › Geräte-Abgleich erscheint «Abgleich: … verschieden geändert» mit beiden Werten; du wählst «Gilt jetzt ist richtig» oder «Andere Version übernehmen». Nach dem Abgleich weist eine Meldung darauf hin. Was nur auf einem Gerät geändert wurde, wird wie bisher zusammengeführt. Die Liste bleibt auf dem jeweiligen Gerät.
+- Neue Einträge erhalten eine weltweit eindeutige Kennung (UUID) aus dem sicheren Zufallsgenerator. Bestehende Einträge bleiben unverändert.
+- `npm run www` baut wieder.
+- 77 Kern-Tests, alle bestanden (neu: 5 Tests zum Geräte-Abgleich).
+
 ## 1.97.7
 
 - **«bis Lohn» zählt nur dein Alltagskonto.** Bisher wurden alle Konten zusammengezählt, die als Zahlungskonto galten – je nach Angaben aus Wallet auch Haushalt-, Bargeld- oder Sparkonten. Jetzt zählt standardmässig nur das Hauptkonto, mit dem du den Alltag bezahlst. Sparkonten, Notgroschen und Säule 3a zählen nie.

@@ -244,6 +244,33 @@ with sync_playwright() as pw:
       return {main: r2(accVal(mainAcc())), a: a.liquidReal, b: b.liquidReal, note}; }""")
     check('J1 «bis Lohn» zählt nur das Alltagskonto (kein Sparkonto, kein Haushaltkonto)', near(k['a'], k['main']), k)
     check('J2 Gewählte Konten zählen, Auswahl ist in der Heute-Karte sichtbar', near(k['b'], k['main'] + 5000) and k['note'], k)
+    # Fall K: Geräte-Abgleich – gleicher Finanzwert auf zwei Geräten geändert (LifePilot KI-001)
+    print('K – Abgleich zwischen Geräten')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [['2026-01-05','pf','lebensmittel',-50],['2026-01-06','pf','lebensmittel',-20]], 'rueck': False})
+    kk = p.evaluate("""()=>{ const T=TODAY, ym=ymAdd(T,1), cp=o=>JSON.parse(JSON.stringify(o));
+      D.savedAt='2026-01-01T00:00:00Z'; D.sync={rev:1}; D._sb={...sbSnap(D), rev:1}; delete D.syncConf;
+      const base=cp(D), loc=cp(D), rem=cp(D);
+      // nur hier: Buchung t0 Betrag; nur dort: Buchung t1 Notiz -> beide behalten, kein Konflikt
+      loc.tx.find(t=>t.id==='t0').a=-55; rem.tx.find(t=>t.id==='t1').n='Coop';
+      // beide: gleicher Budgetwert, gleiche Buchung, Einstellung (kein Finanzwert)
+      loc.plan.miete[ym]=1600; rem.plan.miete[ym]=1700;
+      loc.tx.find(t=>t.id==='t1').c='miete'; rem.tx.find(t=>t.id==='t1').c='sparen';
+      loc.settings.theme='hell'; rem.settings.theme='dunkel';
+      loc.savedAt='2026-01-02T00:00:00Z'; rem.savedAt='2026-01-03T00:00:00Z';
+      const out = mergeData(loc, syncPayload(rem));
+      const t0=out.tx.find(t=>t.id==='t0'), t1=out.tx.find(t=>t.id==='t1');
+      const ks=(out.syncConf||[]).map(c=>c.k).sort();
+      const pc=(out.syncConf||[]).find(c=>c.k==='plan/miete/'+ym), plan0=+out.plan.miete[ym];
+      D=out; calc(); const card=sbConfCard();
+      const i=D.syncConf.findIndex(c=>c.k==='plan/miete/'+ym); const btn=document.createElement('button'); btn.dataset.act='sbtake'; btn.dataset.i=i; document.body.appendChild(btn); btn.click(); btn.remove();
+      const afterTake=+D.plan.miete[ym], left=(D.syncConf||[]).length, pay=syncPayload(D);
+      return {t0a:t0.a, t1n:t1.n, plan:plan0, ks, pcMine:pc&&pc.mine, pcTheirs:pc&&pc.theirs, pcKept:pc&&pc.kept, theme:out.settings.theme,
+              card:/Budget «Miete»/.test(card) && /Andere Version übernehmen/.test(card), afterTake, left, payHas:'syncConf' in pay}; }""")
+    check('K1 Nur auf einem Gerät geänderte Buchungen bleiben beide erhalten', near(kk['t0a'], -55) and kk['t1n'] == 'Coop', kk)
+    check('K2 Gleicher Budgetwert auf beiden Geräten geändert: neuerer gilt, Konflikt wird mit beiden Werten gemeldet', near(kk['plan'], 1700) and near(kk['pcMine'] or 0, 1600) and near(kk['pcTheirs'] or 0, 1700) and kk['pcKept'] == 'theirs', kk)
+    check('K3 Gleiche Buchung auf beiden Geräten geändert wird gemeldet; Einstellungen nicht', any(k.startswith('tx/#t1') for k in kk['ks']) and not any(k.startswith('settings') for k in kk['ks']) and kk['theme'] == 'dunkel', kk)
+    check('K4 Konfliktkarte zeigt den Wert; «Andere Version übernehmen» setzt ihn', kk['card'] and near(kk['afterTake'], 1600) and kk['left'] == len(kk['ks']) - 1, kk)
+    check('K5 Konfliktliste bleibt auf dem Gerät (wird nicht synchronisiert)', not kk['payHas'], kk)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
