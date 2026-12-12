@@ -57,6 +57,23 @@ with sync_playwright() as pw:
     # B9: Antippen einer Kategorie öffnet den Budget-Dialog
     p.locator('[data-act="budedit"][data-c="lebensmittel"]').first.click(); p.wait_for_timeout(300)
     check('B9 Kategorie antippen öffnet «Ändern»', p.evaluate("()=>$('#dlg').open"))
+    p.evaluate(close)
+    # B11–B15: Boxplot, gleiche Kennzahlen, volle Breite, Handy = PC
+    p.evaluate("""()=>{ for(let i=1;i<=6;i++){ const m=ymAdd(TODAY,-i); D.tx.push({id:'bx'+i, d:m+'-10', acc:'pf', c:'lebensmittel', a:400+i*20, n:'Test'}); D.tx.push({id:'bi'+i, d:m+'-25', acc:'pf', c:'_inc', a:5000, n:'Testlohn'}); } calc(); }""")
+    bp = p.evaluate("""()=>{ const o={}; for(const v of ['budget','budgetedit','einkommen','analyse']){ if($('#dlg').open) $('#dlg').close(); S.view=v; render(); o[v]=$('#main').querySelectorAll('.bpcard .bpr:not(.bpax) .bpb').length; } return o; }""")
+    check('B11 Boxplot auf Übersicht, Planen, Einkommen und Analyse', all(v >= 1 for v in bp.values()), bp)
+    st = p.evaluate("""()=>{ const r = bpCatRows().rows.find(x=>x.id==='lebensmittel'); return r && [r.st.min, r.st.med, r.st.max, r.st.n]; }""")
+    check('B12 Boxplot-Werte stimmen (6 Monate 420–520, Median 470)', st and abs(st[0]-420) < .01 and abs(st[1]-470) < .01 and abs(st[2]-520) < .01 and st[3] == 6, st)
+    k = p.evaluate("""()=>{ S.view='start'; render(); const side = document.querySelector('#nav1 .dhead')?.innerText || '';
+      const n = ntgCore(), s = coachState(); return {side, v: chf0(kzVerfuegbar()), day: chf0(dayAccs().reduce((a,x)=>a+accVal(x),0)), ct: s.ntgTarget, nt: n.target, ce: s.expenses, nb: n.basis, cr: s.reserve, nh: n.held}; }""")
+    check('B13 «Verfügbar» = Alltagskonten wie in der Heute-Karte (Seitenleiste)', k['v'] == k['day'] and k['v'] in k['side'], k)
+    check('B14 Coach: Notgroschen-Ziel, Ausgaben und Reserve wie unter Konten (ntgCore)', k['ct'] == k['nt'] and (k['nb'] <= 0 or abs(k['ce'] - k['nb']) < .01) and abs(k['cr'] - k['nh']) < .01, k)
+    p.set_viewport_size({'width': 1800, 'height': 900}); p.evaluate("()=>{ S.view='budget'; render(); }"); p.wait_for_timeout(200)
+    w = p.evaluate("()=>({main: $('#main').getBoundingClientRect().width, win: innerWidth})")
+    check('B15 PC: Inhalt nutzt die ganze Fensterbreite', w['main'] > w['win'] - 360, w)
+    p.set_viewport_size({'width': 412, 'height': 900})
+    tabs = p.evaluate("()=>HUBS.find(x=>x.k==='budget').tabs.map(t=>t[1])")
+    check('B16 Budget-Reiter gleich auf Handy und PC', tabs == ['Übersicht', 'Planen', 'Einkommen', 'Geldfluss'], tabs)
     check('B10 Keine Programmfehler', not errs, errs[:3])
     b.close()
 print(f'{passed} bestanden, {len(fails)} fehlgeschlagen')

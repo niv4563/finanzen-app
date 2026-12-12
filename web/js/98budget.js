@@ -50,7 +50,7 @@ function vBudgetKlar(){
       ${rest < -0.5 ? `<p class="small neg" style="margin:8px 0 0">CHF ${chf0(-rest)} mehr verplant als Einkommen.</p>` : ''}
     </div>${warn}
     <div class="card mt"><div class="list">${grp || '<p class="small muted">In diesem Monat ist nichts budgetiert.</p>'}</div>
-      <div class="li" style="font-weight:700;gap:10px"><span class="sp">Ausgaben total</span><b class="num">CHF ${chf0(out)}</b></div>
+      <div class="li" style="font-weight:700;display:flex;gap:10px;align-items:center"><span class="sp" style="flex:1">Ausgaben total</span><b class="num">CHF ${chf0(out)}</b></div>
       <p class="small muted" style="margin:6px 0 0">Ausgaben inkl. Sparen und Schuldenabbau. Gleiche Zahlen wie unter Planen, Einkommen und Geldfluss.</p></div>
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" data-go="budgetedit">Budget planen ›</button><button class="btn ghost" data-go="einkommen">Einkommen ändern ›</button><button class="btn ghost" data-act="xlsxplan2">Excel hochladen</button></div>`;
 }
