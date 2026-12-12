@@ -280,6 +280,35 @@ with sync_playwright() as pw:
       return {ks, plan:+out.plan.miete[ym], fresh:(out2.syncConf||[]).length}; }""")
     check('K6 Erster Abgleich ohne gemeinsamen Stand: abweichende Finanzwerte werden gemeldet', 'plan/miete/' + p.evaluate('ymAdd(TODAY,1)') in k6['ks'] and any(k.startswith('tx/#') for k in k6['ks']) and near(k6['plan'], 1700), k6)
     check('K7 Frisch eingerichtetes Gerät ohne Buchungen: keine Scheinkonflikte', k6['fresh'] == 0, k6)
+    # Fall L: installierbare Windows-Version (PWA) – nur in der Web-Version
+    print('L – Windows-App (installierbar)')
+    info = p.evaluate("window.APP_BUILD")
+    if info.get('channel') == 'web':
+        man = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
+        sizes = {}
+        for ic in man['icons']:
+            raw = (root / ic['src']).read_bytes()
+            sizes[ic['src']] = (raw[:8] == b'\x89PNG\r\n\x1a\n', int.from_bytes(raw[16:20], 'big'), int.from_bytes(raw[20:24], 'big'))
+        check('L1 Manifest: Name «Finanzen», eigenes Fenster, Symbole 192/512 als echte PNG', man['name'] == 'Finanzen' and man['display'] == 'standalone'
+              and sizes.get('icon-192.png') == (True, 192, 192) and sizes.get('icon-512.png') == (True, 512, 512) and any(i.get('purpose') == 'maskable' for i in man['icons']), (man, sizes))
+        html = (root / 'index.html').read_text(encoding='utf-8')
+        check('L2 Seite verweist aufs Manifest, Sicherheitsregel erlaubt nur eigenes Manifest', '<link rel="manifest" href="manifest.webmanifest">' in html and "manifest-src 'self'" in html and "manifest-src 'none'" not in html, '')
+        sw = (root / 'sw.js').read_text(encoding='utf-8')
+        check('L3 Offline-Teil fasst nur eigene GET-Anfragen an (nie Wallet, GitHub, Google)', "req.method !== 'GET'" in sw and 'url.origin !== self.location.origin' in sw and '__CACHE__' not in sw, '')
+        c2 = b.new_context(viewport={'width': 1280, 'height': 900})
+        c2.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
+        p2 = c2.new_page(); p2.goto(f'http://127.0.0.1:{port}/index.html')
+        swok = p2.evaluate("() => Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(r => setTimeout(() => r(false), 8000))])")
+        p2.wait_for_timeout(800)
+        cdp = c2.new_cdp_session(p2); inst = cdp.send('Page.getInstallabilityErrors').get('installabilityErrors', [])
+        check('L4 Browser meldet die App als installierbar (keine Hinderungsgründe)', swok and not inst, (swok, inst))
+        cached = p2.evaluate("async () => { const out = []; for(const k of await caches.keys()){ const c = await caches.open(k); for(const r of await c.keys()) out.push(new URL(r.url).origin); } return out; }")
+        check('L5 Zwischenspeicher enthält nur App-Dateien dieser Adresse', cached and all(o == f'http://127.0.0.1:{port}' for o in cached), cached)
+        c2.close()
+        card = p.evaluate("() => { if($('#dlg').open) $('#dlg').close(); S.view = 'daten'; render(); return $('#main').innerText; }")
+        check('L6 Daten & Sicherheit zeigt «Als Windows-App installieren» mit Anleitung', 'Als Windows-App installieren' in card and 'Edge' in card, '')
+    else:
+        check('L0 Android-/iPhone-Build ohne Manifest und Offline-Teil', not (root / 'manifest.webmanifest').exists() and not (root / 'sw.js').exists(), '')
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
