@@ -180,7 +180,7 @@ with sync_playwright() as pw:
       const sel = [{sheet:Y, year:+Y, months:ms, pos}], mapping = pos.map(x=>({lab:x.lab, sec:x.sec, id:xlAuto3(x.lab, x.sec)})), map = {}; mapping.forEach(m=>map[m.lab]=m.id);
       const fit = map['Fitness']; D.flags.kern1973 = false;
       xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:true});
-      if($('#dlg').open) $('#dlg').close(); S.view='budget'; S.ym=ms[0]; render();
+      if($('#dlg').open) $('#dlg').close(); S.view='budgetedit'; S.ym=ms[0]; render();
       const rows=[...document.querySelectorAll('#bdxl tbody tr:not(.bdsec)')].map(r=>r.querySelector('th .bdcn')?.innerText).filter(Boolean);
       const mob=[...document.querySelectorAll('#bdxl tbody tr')].find(r=>/Mobile/.test(r.innerText))?.children[1]?.innerText;
       const r1 = {fit, fitName:D.cats.find(c=>c.id===fit)?.name, studioArch:!!D.cats.find(c=>c.id==='tstudio').archived, studioPlan:+(D.plan.tstudio?.[ms[3]]||0),
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     print('H – Internet & TV und Mobile getrennt')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     h = p.evaluate("""()=>{ D.cats = D.cats.filter(c=>!/internet|mobile|handy|\\btv\\b/i.test(c.name)); D.flags.tel1974 = false; D.settings.bdPin = []; calc();
-      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budget'; S.ym=Y+'-01'; render();
+      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budgetedit'; S.ym=Y+'-01'; render();
       const rows0=[...document.querySelectorAll('#bdxl tbody th .bdcn')].map(e=>e.innerText);
       const net=D.cats.find(c=>c.name==='Internet & TV'), mob=D.cats.find(c=>c.name==='Mobile');
       // falsch gelernte Zuordnung: Internet & TV → Mobile
