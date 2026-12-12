@@ -40,7 +40,13 @@ function sbM3(b, l, r, pr, path){ path = path || [];
 }
 mergeData = (prev => function(local, remote){
   const out = prev(local, remote), base = local?._sb;
-  if(!base?.b || !remote){ if(out && local?.syncConf) out.syncConf = local.syncConf; return out; }
+  if(!base?.b || !remote){
+    if(out && local?.syncConf) out.syncConf = local.syncConf;
+    // Erster Abgleich ohne gemeinsamen Stand (KI-016): abweichende Finanzwerte melden, statt sie still zu überschreiben.
+    // Ein frisch eingerichtetes Gerät (noch keine eigenen Buchungen) übernimmt einfach den anderen Stand.
+    try{ if(out && remote && local?.tx?.length && remote.tx?.length){ SB_NEW = []; sbDiff(local, remote, out, []); if(SB_NEW.length) out.syncConf = sbConfMerge(local.syncConf, SB_NEW); } }catch(e){}
+    return out;
+  }
   SB_NEW = [];
   try{
     const pr = (remote.savedAt||'') > (local.savedAt||'');
@@ -79,6 +85,17 @@ function sbNote(path, l, r, pr){
   if(!path?.length || !SB_FIN[path[0]] || l===undefined || r===undefined) return;
   SB_NEW.push({k: sbPathKey(path), path: JSON.parse(JSON.stringify(path)), mine: JSON.parse(sbJ(l)), theirs: JSON.parse(sbJ(r)),
                kept: pr ? 'theirs' : 'mine', at: new Date().toISOString()});
+}
+// Unterschiede zweier Stände ohne gemeinsame Basis: nur Werte, die auf BEIDEN Seiten vorhanden und verschieden sind.
+function sbGet(root, path){ let o = root; for(const s of path){ if(o == null) return undefined; o = typeof s === 'object' ? (Array.isArray(o) ? o.find(x => x?.id === s.id) : undefined) : o[s]; } return o; }
+function sbDiff(l, r, out, path){
+  if(l === undefined || r === undefined || sbEq(l, r)) return;
+  if(!path.length){ for(const k of Object.keys(SB_FIN)) sbDiff(l[k], r[k], out, [k]); return; }
+  const isRec = a => Array.isArray(a) && a.every(x => x && typeof x === 'object' && x.id != null);
+  if(isRec(l) && isRec(r)){ const rm = new Map(r.map(x => [x.id, x])); for(const x of l) if(rm.has(x.id)) sbDiff(x, rm.get(x.id), out, [...path, { id: x.id }]); return; }
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+  if(obj(l) && obj(r) && typeof path[path.length - 1] !== 'object'){ for(const k of Object.keys(l)) if(k in r) sbDiff(l[k], r[k], out, [...path, k]); return; }
+  sbNote(path, l, r, sbEq(sbGet(out, path), r));
 }
 function sbConfMerge(old, add){
   const m = new Map(); for(const c of [...(old||[]), ...(add||[])]) if(c?.k) m.set(c.k, c);

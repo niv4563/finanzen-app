@@ -271,6 +271,15 @@ with sync_playwright() as pw:
     check('K3 Gleiche Buchung auf beiden Geräten geändert wird gemeldet; Einstellungen nicht', any(k.startswith('tx/#t1') for k in kk['ks']) and not any(k.startswith('settings') for k in kk['ks']) and kk['theme'] == 'dunkel', kk)
     check('K4 Konfliktkarte zeigt den Wert; «Andere Version übernehmen» setzt ihn', kk['card'] and near(kk['afterTake'], 1600) and kk['left'] == len(kk['ks']) - 1, kk)
     check('K5 Konfliktliste bleibt auf dem Gerät (wird nicht synchronisiert)', not kk['payHas'], kk)
+    k6 = p.evaluate("""()=>{ const ym=ymAdd(TODAY,1), cp=o=>JSON.parse(JSON.stringify(o));
+      delete D._sb; delete D.syncConf; D.savedAt='2026-01-01T00:00:00Z';
+      const loc=cp(D), rem=cp(D); loc.plan.miete[ym]=1600; rem.plan.miete[ym]=1700; loc.tx[0].a=-11; rem.tx[0].a=-22;
+      loc.savedAt='2026-01-02T00:00:00Z'; rem.savedAt='2026-01-03T00:00:00Z';
+      const out=mergeData(loc, syncPayload(rem)), ks=(out.syncConf||[]).map(c=>c.k).sort();
+      const fresh=cp(D); fresh.tx=[]; const out2=mergeData(fresh, syncPayload(rem));
+      return {ks, plan:+out.plan.miete[ym], fresh:(out2.syncConf||[]).length}; }""")
+    check('K6 Erster Abgleich ohne gemeinsamen Stand: abweichende Finanzwerte werden gemeldet', 'plan/miete/' + p.evaluate('ymAdd(TODAY,1)') in k6['ks'] and any(k.startswith('tx/#') for k in k6['ks']) and near(k6['plan'], 1700), k6)
+    check('K7 Frisch eingerichtetes Gerät ohne Buchungen: keine Scheinkonflikte', k6['fresh'] == 0, k6)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 
