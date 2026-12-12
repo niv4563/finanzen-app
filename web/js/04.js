@@ -137,6 +137,7 @@ function vDaten(){
    <div class="card"><h3>Ansicht</h3><p class="small muted">Monate davor werden in Übersichten und Diagrammen ausgeblendet (bleiben aber gespeichert und gerechnet).</p>
     <label class="f">Ansicht ab Monat<input type="month" class="in setting-month" data-k="viewFrom" value="${D.settings.viewFrom||''}"></label></div>
    ${syncCard()}
+   ${typeof lpCard==='function'?lpCard():''}
    <div class="card"><h3>App-Sperre ${CK?'<span class="tag">aktiv</span>':'<span class="tag w">aus</span>'}</h3>
     <p class="small muted">${CK?'Deine Daten sind verschlüsselt gespeichert (AES-256). Die App sperrt sich nach Inaktivität.':'Schützt die App mit einer PIN und speichert alle Daten verschlüsselt. Empfohlen.'}</p>
     ${CK&&NATIVE?'<p class="small muted">Wenn du die App verlässt, sperrt sie sich spätestens nach 1 Minute.</p>':''}${CK?`<label class="f">Automatisch sperren nach<select class="in setting-sel" data-k="autoLock">${[1,2,5,10,15,30].map(m=>`<option value="${m}" ${(D.settings.autoLock||5)===m?'selected':''}>${m} Min. ohne Benutzung</option>`).join('')}</select></label>

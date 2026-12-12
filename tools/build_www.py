@@ -41,11 +41,18 @@ for lic in ['tesseract.js/LICENSE.md', 'tesseract.js-core/LICENSE', 'jsqr/LICENS
 parts = sorted((src / 'js').glob('[0-9][0-9]*.js'))
 assert parts, 'web/js/*.js fehlt'
 (out / 'app.js').write_text(''.join(p.read_text(encoding='utf-8') for p in parts), encoding='utf-8')
-info = {'version': version, 'channel': channel, 'repo': repo, 'build': build}
+# LifePilot-Server (optional): erlaubte Adressen kommen nur aus der Umgebungsvariable LIFEPILOT_ORIGINS
+# (Leerzeichen-getrennt, z. B. "https://hub.beispiel.ch https://sc.beispiel.ch"). Ohne Angabe bleibt LifePilot aus.
+import os
+lp_origins = [o for o in os.environ.get('LIFEPILOT_ORIGINS', '').split() if o]
+for o in lp_origins:
+    assert re.fullmatch(r'https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?', o), f'LIFEPILOT_ORIGINS: ungültige Adresse {o}'
+info = {'version': version, 'channel': channel, 'repo': repo, 'build': build, 'lifepilot': lp_origins}
 (out / 'build-info.js').write_text('window.APP_BUILD = Object.freeze(' + json.dumps(info) + ');\n', encoding='utf-8')
 html = (src / 'index.html').read_text(encoding='utf-8')
 csp = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
-       "connect-src 'self' https://api.github.com https://rest.budgetbakers.com https://api.frankfurter.dev https://ntfy.sh https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'none'")
+       "connect-src 'self' https://api.github.com https://rest.budgetbakers.com https://api.frankfurter.dev https://ntfy.sh https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://firestore.googleapis.com LPORIGINS; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'none'")
+csp = csp.replace(' LPORIGINS', ''.join(' ' + o for o in lp_origins))
 csp = csp.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';")
 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="no-referrer">')
 html = re.sub(r'<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?', '', html)
