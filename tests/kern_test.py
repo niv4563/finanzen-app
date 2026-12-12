@@ -180,7 +180,7 @@ with sync_playwright() as pw:
       const sel = [{sheet:Y, year:+Y, months:ms, pos}], mapping = pos.map(x=>({lab:x.lab, sec:x.sec, id:xlAuto3(x.lab, x.sec)})), map = {}; mapping.forEach(m=>map[m.lab]=m.id);
       const fit = map['Fitness']; D.flags.kern1973 = false;
       xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:true});
-      if($('#dlg').open) $('#dlg').close(); S.view='budget'; S.ym=ms[0]; render();
+      if($('#dlg').open) $('#dlg').close(); S.view='budgetedit'; S.ym=ms[0]; render();
       const rows=[...document.querySelectorAll('#bdxl tbody tr:not(.bdsec)')].map(r=>r.querySelector('th .bdcn')?.innerText).filter(Boolean);
       const mob=[...document.querySelectorAll('#bdxl tbody tr')].find(r=>/Mobile/.test(r.innerText))?.children[1]?.innerText;
       const r1 = {fit, fitName:D.cats.find(c=>c.id===fit)?.name, studioArch:!!D.cats.find(c=>c.id==='tstudio').archived, studioPlan:+(D.plan.tstudio?.[ms[3]]||0),
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     print('H – Internet & TV und Mobile getrennt')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     h = p.evaluate("""()=>{ D.cats = D.cats.filter(c=>!/internet|mobile|handy|\\btv\\b/i.test(c.name)); D.flags.tel1974 = false; D.settings.bdPin = []; calc();
-      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budget'; S.ym=Y+'-01'; render();
+      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budgetedit'; S.ym=Y+'-01'; render();
       const rows0=[...document.querySelectorAll('#bdxl tbody th .bdcn')].map(e=>e.innerText);
       const net=D.cats.find(c=>c.name==='Internet & TV'), mob=D.cats.find(c=>c.name==='Mobile');
       // falsch gelernte Zuordnung: Internet & TV → Mobile
@@ -244,6 +244,71 @@ with sync_playwright() as pw:
       return {main: r2(accVal(mainAcc())), a: a.liquidReal, b: b.liquidReal, note}; }""")
     check('J1 «bis Lohn» zählt nur das Alltagskonto (kein Sparkonto, kein Haushaltkonto)', near(k['a'], k['main']), k)
     check('J2 Gewählte Konten zählen, Auswahl ist in der Heute-Karte sichtbar', near(k['b'], k['main'] + 5000) and k['note'], k)
+    # Fall K: Geräte-Abgleich – gleicher Finanzwert auf zwei Geräten geändert (LifePilot KI-001)
+    print('K – Abgleich zwischen Geräten')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [['2026-01-05','pf','lebensmittel',-50],['2026-01-06','pf','lebensmittel',-20]], 'rueck': False})
+    kk = p.evaluate("""()=>{ const T=TODAY, ym=ymAdd(T,1), cp=o=>JSON.parse(JSON.stringify(o));
+      D.savedAt='2026-01-01T00:00:00Z'; D.sync={rev:1}; D._sb={...sbSnap(D), rev:1}; delete D.syncConf;
+      const base=cp(D), loc=cp(D), rem=cp(D);
+      // nur hier: Buchung t0 Betrag; nur dort: Buchung t1 Notiz -> beide behalten, kein Konflikt
+      loc.tx.find(t=>t.id==='t0').a=-55; rem.tx.find(t=>t.id==='t1').n='Coop';
+      // beide: gleicher Budgetwert, gleiche Buchung, Einstellung (kein Finanzwert)
+      loc.plan.miete[ym]=1600; rem.plan.miete[ym]=1700;
+      loc.tx.find(t=>t.id==='t1').c='miete'; rem.tx.find(t=>t.id==='t1').c='sparen';
+      loc.settings.theme='hell'; rem.settings.theme='dunkel';
+      loc.savedAt='2026-01-02T00:00:00Z'; rem.savedAt='2026-01-03T00:00:00Z';
+      const out = mergeData(loc, syncPayload(rem));
+      const t0=out.tx.find(t=>t.id==='t0'), t1=out.tx.find(t=>t.id==='t1');
+      const ks=(out.syncConf||[]).map(c=>c.k).sort();
+      const pc=(out.syncConf||[]).find(c=>c.k==='plan/miete/'+ym), plan0=+out.plan.miete[ym];
+      D=out; calc(); const card=sbConfCard();
+      const i=D.syncConf.findIndex(c=>c.k==='plan/miete/'+ym); const btn=document.createElement('button'); btn.dataset.act='sbtake'; btn.dataset.i=i; document.body.appendChild(btn); btn.click(); btn.remove();
+      const afterTake=+D.plan.miete[ym], left=(D.syncConf||[]).length, pay=syncPayload(D);
+      return {t0a:t0.a, t1n:t1.n, plan:plan0, ks, pcMine:pc&&pc.mine, pcTheirs:pc&&pc.theirs, pcKept:pc&&pc.kept, theme:out.settings.theme,
+              card:/Budget «Miete»/.test(card) && /Andere Version übernehmen/.test(card), afterTake, left, payHas:'syncConf' in pay}; }""")
+    check('K1 Nur auf einem Gerät geänderte Buchungen bleiben beide erhalten', near(kk['t0a'], -55) and kk['t1n'] == 'Coop', kk)
+    check('K2 Gleicher Budgetwert auf beiden Geräten geändert: neuerer gilt, Konflikt wird mit beiden Werten gemeldet', near(kk['plan'], 1700) and near(kk['pcMine'] or 0, 1600) and near(kk['pcTheirs'] or 0, 1700) and kk['pcKept'] == 'theirs', kk)
+    check('K3 Gleiche Buchung auf beiden Geräten geändert wird gemeldet; Einstellungen nicht', any(k.startswith('tx/#t1') for k in kk['ks']) and not any(k.startswith('settings') for k in kk['ks']) and kk['theme'] == 'dunkel', kk)
+    check('K4 Konfliktkarte zeigt den Wert; «Andere Version übernehmen» setzt ihn', kk['card'] and near(kk['afterTake'], 1600) and kk['left'] == len(kk['ks']) - 1, kk)
+    check('K5 Konfliktliste bleibt auf dem Gerät (wird nicht synchronisiert)', not kk['payHas'], kk)
+    k6 = p.evaluate("""()=>{ const ym=ymAdd(TODAY,1), cp=o=>JSON.parse(JSON.stringify(o));
+      delete D._sb; delete D.syncConf; D.savedAt='2026-01-01T00:00:00Z';
+      const loc=cp(D), rem=cp(D); loc.plan.miete[ym]=1600; rem.plan.miete[ym]=1700; loc.tx[0].a=-11; rem.tx[0].a=-22;
+      loc.savedAt='2026-01-02T00:00:00Z'; rem.savedAt='2026-01-03T00:00:00Z';
+      const out=mergeData(loc, syncPayload(rem)), ks=(out.syncConf||[]).map(c=>c.k).sort();
+      const fresh=cp(D); fresh.tx=[]; const out2=mergeData(fresh, syncPayload(rem));
+      return {ks, plan:+out.plan.miete[ym], fresh:(out2.syncConf||[]).length}; }""")
+    check('K6 Erster Abgleich ohne gemeinsamen Stand: abweichende Finanzwerte werden gemeldet', 'plan/miete/' + p.evaluate('ymAdd(TODAY,1)') in k6['ks'] and any(k.startswith('tx/#') for k in k6['ks']) and near(k6['plan'], 1700), k6)
+    check('K7 Frisch eingerichtetes Gerät ohne Buchungen: keine Scheinkonflikte', k6['fresh'] == 0, k6)
+    # Fall L: installierbare Windows-Version (PWA) – nur in der Web-Version
+    print('L – Windows-App (installierbar)')
+    info = p.evaluate("window.APP_BUILD")
+    if info.get('channel') == 'web':
+        man = json.loads((root / 'manifest.webmanifest').read_text(encoding='utf-8'))
+        sizes = {}
+        for ic in man['icons']:
+            raw = (root / ic['src']).read_bytes()
+            sizes[ic['src']] = (raw[:8] == b'\x89PNG\r\n\x1a\n', int.from_bytes(raw[16:20], 'big'), int.from_bytes(raw[20:24], 'big'))
+        check('L1 Manifest: Name «Finanzen», eigenes Fenster, Symbole 192/512 als echte PNG', man['name'] == 'Finanzen' and man['display'] == 'standalone'
+              and sizes.get('icon-192.png') == (True, 192, 192) and sizes.get('icon-512.png') == (True, 512, 512) and any(i.get('purpose') == 'maskable' for i in man['icons']), (man, sizes))
+        html = (root / 'index.html').read_text(encoding='utf-8')
+        check('L2 Seite verweist aufs Manifest, Sicherheitsregel erlaubt nur eigenes Manifest', '<link rel="manifest" href="manifest.webmanifest">' in html and "manifest-src 'self'" in html and "manifest-src 'none'" not in html, '')
+        sw = (root / 'sw.js').read_text(encoding='utf-8')
+        check('L3 Offline-Teil fasst nur eigene GET-Anfragen an (nie Wallet, GitHub, Google)', "req.method !== 'GET'" in sw and 'url.origin !== self.location.origin' in sw and '__CACHE__' not in sw, '')
+        c2 = b.new_context(viewport={'width': 1280, 'height': 900})
+        c2.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
+        p2 = c2.new_page(); p2.goto(f'http://127.0.0.1:{port}/index.html')
+        swok = p2.evaluate("() => Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(r => setTimeout(() => r(false), 8000))])")
+        p2.wait_for_timeout(800)
+        cdp = c2.new_cdp_session(p2); inst = cdp.send('Page.getInstallabilityErrors').get('installabilityErrors', [])
+        check('L4 Browser meldet die App als installierbar (keine Hinderungsgründe)', swok and not inst, (swok, inst))
+        cached = p2.evaluate("async () => { const out = []; for(const k of await caches.keys()){ const c = await caches.open(k); for(const r of await c.keys()) out.push(new URL(r.url).origin); } return out; }")
+        check('L5 Zwischenspeicher enthält nur App-Dateien dieser Adresse', cached and all(o == f'http://127.0.0.1:{port}' for o in cached), cached)
+        c2.close()
+        card = p.evaluate("() => { if($('#dlg').open) $('#dlg').close(); S.view = 'daten'; render(); return $('#main').innerText; }")
+        check('L6 Daten & Sicherheit zeigt «Als Windows-App installieren» mit Anleitung', 'Als Windows-App installieren' in card and 'Edge' in card, '')
+    else:
+        check('L0 Android-/iPhone-Build ohne Manifest und Offline-Teil', not (root / 'manifest.webmanifest').exists() and not (root / 'sw.js').exists(), '')
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

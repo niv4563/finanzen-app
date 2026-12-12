@@ -2,6 +2,22 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.98.0
+
+- **Finanzen als Windows-App.** Die PC-Version lässt sich jetzt als eigenes Programm installieren: eigenes Fenster ohne Adressleiste, Eintrag im Startmenü, an die Taskleiste anheftbar, mit dem «Fr.»-Symbol. In Edge oder Chrome die PC-Version öffnen und «App installieren» wählen – oder unter Einstellungen › Daten & Sicherheit › «Als Windows-App installieren». Neue Versionen kommen von selbst beim nächsten Öffnen.
+- Deine Daten bleiben wie bisher verschlüsselt auf dem PC. App-Fenster und Webseite zeigen dieselben Daten. Ohne Internet startet die zuletzt geladene Version; gespeichert werden dafür nur die Programmdateien, nie deine Daten. Anfragen an Wallet, GitHub oder Google werden nicht zwischengespeichert.
+- Die Android-App bleibt unverändert.
+- 85 Kern-Tests, alle bestanden (neu: 6 Tests zur Windows-App, u. a. «vom Browser als installierbar erkannt»).
+
+## 1.97.8
+
+- **Kein stilles Überschreiben mehr beim Geräte-Abgleich.** Ändern Handy und PC seit dem letzten Abgleich denselben Finanzwert (z. B. denselben Budgetbetrag oder dieselbe Buchung), gilt wie bisher vorläufig der neuere Stand – die andere Version geht aber nicht mehr verloren. Unter Einstellungen › Geräte-Abgleich erscheint «Abgleich: … verschieden geändert» mit beiden Werten; du wählst «Gilt jetzt ist richtig» oder «Andere Version übernehmen». Nach dem Abgleich weist eine Meldung darauf hin. Was nur auf einem Gerät geändert wurde, wird wie bisher zusammengeführt. Die Liste bleibt auf dem jeweiligen Gerät.
+- Auch beim **allerersten Abgleich** zweier Geräte (noch kein gemeinsamer Stand) werden abweichende Finanzwerte angezeigt, statt still überschrieben. Ein frisch eingerichtetes Gerät ohne eigene Buchungen übernimmt einfach den bestehenden Stand.
+- Neue Einträge erhalten eine weltweit eindeutige Kennung (UUID) aus dem sicheren Zufallsgenerator. Bestehende Einträge bleiben unverändert.
+- **LifePilot (Vorbereitung, standardmässig aus).** Unter Einstellungen › LifePilot kann «Finanzen» später mit dem eigenen LifePilot-Server verbunden werden. Gesendet wird dann nur dein Lebensmittelbudget (Plan, Rest, Status) an MenuPilot – nie Konten, Lohn oder Buchungen. Einkäufe aus MenuPilot erscheinen nur als Vormerkung: hat die Bank sie schon gebucht, werden sie abgeglichen; eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Bei einem Sicherheits-Lockdown oder wenn der Sicherheitsstatus länger als 5 Minuten nicht geprüft werden kann, sperrt sich die App. Diese Version enthält noch keine Serveradresse – es ändert sich also nichts, bis ein Server eingerichtet ist.
+- `npm run www` baut wieder.
+- 79 Kern-Tests, alle bestanden (neu: 7 Tests zum Geräte-Abgleich).
+
 ## 1.97.7
 
 - **«bis Lohn» zählt nur dein Alltagskonto.** Bisher wurden alle Konten zusammengezählt, die als Zahlungskonto galten – je nach Angaben aus Wallet auch Haushalt-, Bargeld- oder Sparkonten. Jetzt zählt standardmässig nur das Hauptkonto, mit dem du den Alltag bezahlst. Sparkonten, Notgroschen und Säule 3a zählen nie.

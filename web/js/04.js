@@ -123,6 +123,15 @@ function vAbos(){
 }
 
 /* ---- 7.9 Daten ---- */
+// PC-/Windows-Version als installierte App (eigenes Fenster, Startmenü, Taskleiste). Gleiche Daten wie im Browser-Tab.
+var winApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+function winCard(){
+  if(location.protocol === 'file:') return `<div class="card"><h3>Als Windows-App installieren</h3><p class="small muted">Die Datei ist direkt geöffnet. Installieren geht nur über die Adresse der PC-Version (https).</p></div>`;
+  if(winApp()) return `<div class="card" id="wincard"><h3>Windows-App <span class="tag">installiert</span></h3><p class="small muted">«Finanzen» läuft als eigenes Programm. Du findest es im Startmenü und kannst es an die Taskleiste anheften. Neue Versionen kommen von selbst beim nächsten Öffnen. Deine Daten bleiben verschlüsselt auf diesem PC – gleich wie auf der Webseite.</p></div>`;
+  return `<div class="card" id="wincard"><h3>Als Windows-App installieren</h3>
+    <p class="small muted">«Finanzen» als eigenes Programm: eigenes Fenster, Eintrag im Startmenü, an die Taskleiste anheftbar – ohne Adressleiste. Neue Versionen kommen von selbst. Deine Daten bleiben verschlüsselt auf diesem PC; App-Fenster und Webseite zeigen dieselben Daten.</p>
+    ${window._installEvt ? '<button class="btn pri" data-act="install">Jetzt installieren</button>' : `<p class="small">So geht's: <b>Edge</b> – Menü ⋯ › Apps › «Diese Website als App installieren». <b>Chrome</b> – Symbol ⊕ rechts in der Adressleiste oder Menü ⋮ › «Streamen, speichern und teilen» › «Seite als App installieren».</p>`}</div>`;
+}
 function vDaten(){
   const last = D.backupAt ? new Date(D.backupAt).toLocaleString('de-CH') : 'noch nie';
   return head('Daten & Backup', 'Deine Daten liegen nur auf diesem Gerät.') + appCard() + `
@@ -132,11 +141,11 @@ function vDaten(){
     <div class="row"><button class="btn pri" data-act="export">Backup speichern (verschlüsselt)</button><button class="btn" data-act="import">Backup laden …</button></div></div>
    <div class="card"><h3>Export für Excel</h3><p class="small muted">Budget, Ist und Kontostände eines Jahres als CSV.</p>
     <div class="row"><select class="in" id="csvy">${years().map(y=>`<option ${y===S.year?'selected':''}>${y}</option>`).join('')}</select><button class="btn" data-act="csv">CSV exportieren</button></div></div>
-   ${NATIVE?'':`<div class="card"><h3>Als App installieren</h3><p class="small muted">${location.protocol==='file:'?'Die Datei ist direkt geöffnet. Zum Installieren muss die App über https erreichbar sein (siehe LIESMICH).':'Android (Chrome): Menü ⋮ → «App installieren». Windows (Edge/Chrome): Symbol in der Adressleiste → «Installieren».'}</p>
-    <button class="btn ${window._installEvt?'':'hide'}" data-act="install">Jetzt installieren</button></div>`}
+   ${NATIVE?'':winCard()}
    <div class="card"><h3>Ansicht</h3><p class="small muted">Monate davor werden in Übersichten und Diagrammen ausgeblendet (bleiben aber gespeichert und gerechnet).</p>
     <label class="f">Ansicht ab Monat<input type="month" class="in setting-month" data-k="viewFrom" value="${D.settings.viewFrom||''}"></label></div>
    ${syncCard()}
+   ${typeof lpCard==='function'?lpCard():''}
    <div class="card"><h3>App-Sperre ${CK?'<span class="tag">aktiv</span>':'<span class="tag w">aus</span>'}</h3>
     <p class="small muted">${CK?'Deine Daten sind verschlüsselt gespeichert (AES-256). Die App sperrt sich nach Inaktivität.':'Schützt die App mit einer PIN und speichert alle Daten verschlüsselt. Empfohlen.'}</p>
     ${CK&&NATIVE?'<p class="small muted">Wenn du die App verlässt, sperrt sie sich spätestens nach 1 Minute.</p>':''}${CK?`<label class="f">Automatisch sperren nach<select class="in setting-sel" data-k="autoLock">${[1,2,5,10,15,30].map(m=>`<option value="${m}" ${(D.settings.autoLock||5)===m?'selected':''}>${m} Min. ohne Benutzung</option>`).join('')}</select></label>

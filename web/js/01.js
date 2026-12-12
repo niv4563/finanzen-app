@@ -33,7 +33,10 @@ const ymDiff = (a,b) => (+b.slice(0,4)-+a.slice(0,4))*12 + (+b.slice(5)-+a.slice
 const ymLabel = ym => MN[+ym.slice(5)-1]+' '+ym.slice(0,4);
 const ymShortY = ym => MS[+ym.slice(5)-1]+' '+ym.slice(2,4);
 const ymShort = ym => MS[+ym.slice(5)-1];
-const uid = () => Math.random().toString(36).slice(2,10);
+// Neue IDs: UUID v4 aus dem sicheren Zufallsgenerator (LifePilot KI-005). Bestehende kurze IDs bleiben gültig.
+const uid = () => { const c = globalThis.crypto; if(c?.randomUUID) return c.randomUUID();
+  const b = c.getRandomValues(new Uint8Array(16)); b[6] = b[6]&15|64; b[8] = b[8]&63|128;
+  const h = [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; };
 const TODAY = ymOf(new Date());
 const todayIso = () => new Date().toISOString().slice(0,10);
 const r2 = v => Math.round(v*100)/100;
