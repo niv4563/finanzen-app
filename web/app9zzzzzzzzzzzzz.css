@@ -8,3 +8,22 @@
 .bdxlt td.xdiff{box-shadow:inset 0 0 0 2px #e8912d;border-radius:4px}
 .bdxlhint{margin:0 0 8px}
 @media (max-width:760px){ .bdxlt tbody th,.bdxlt thead th:first-child{min-width:130px;max-width:150px;font-size:12.5px} }
+/* Volle Fensterbreite auf jedem Bildschirm (vorher höchstens 1180 px) */
+main{max-width:none}
+/* Boxplot (98kboxplot.js): prozentuale Positionen, passt sich jeder Breite an */
+.bpr{display:grid;grid-template-columns:minmax(110px,24%) 1fr minmax(64px,auto);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.bpr[data-act]{cursor:pointer}.bpr[data-act]:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.bpl{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpv{text-align:right;font-size:14px;white-space:nowrap}.bpv em{display:block;font-style:normal;font-size:11px}
+.bpt{position:relative;height:26px}
+.bpt i{position:absolute;display:block}
+.bpg{top:0;bottom:0;width:1px;background:var(--line)}
+.bpw{top:12px;height:2px;background:var(--muted);border-radius:1px}
+.bpb{top:5px;height:16px;background:color-mix(in srgb,var(--acc) 22%,var(--card));border:2px solid var(--acc);border-radius:4px;box-sizing:border-box}
+.bpm{top:3px;height:20px;width:3px;margin-left:-1.5px;background:var(--acc);border-radius:2px}
+.bpo{top:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--card);border:2px solid var(--acc);box-sizing:border-box}
+.bpd{top:6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--ink);border:2px solid var(--card);box-sizing:border-box}
+.bpax{border-bottom:0;padding:0}.bpax .bpt{height:16px}.bpax .bpt span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.bpax .bpt span:first-child{transform:none}
+.bptab{margin-top:8px}
+@media(max-width:600px){.bpr{grid-template-columns:minmax(84px,30%) 1fr auto;gap:6px}.bpl,.bpv{font-size:13px}}
