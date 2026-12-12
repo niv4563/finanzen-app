@@ -5,7 +5,7 @@
   "description": "Private Finanzen-App für Android (Capacitor). Enthält keine persönlichen Daten.",
   "license": "UNLICENSED",
   "scripts": {
-    "www": "python3 tools/build_www.py web",
+    "www": "python3 tools/build_www.py web 0.0.0 web",
     "sync": "cap sync android",
     "sync:ios": "cap sync ios"
   },

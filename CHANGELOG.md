@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.97.8
+
+- **Kein stilles Überschreiben mehr beim Geräte-Abgleich.** Ändern Handy und PC seit dem letzten Abgleich denselben Finanzwert (z. B. denselben Budgetbetrag oder dieselbe Buchung), gilt wie bisher vorläufig der neuere Stand – die andere Version geht aber nicht mehr verloren. Unter Einstellungen › Geräte-Abgleich erscheint «Abgleich: … verschieden geändert» mit beiden Werten; du wählst «Gilt jetzt ist richtig» oder «Andere Version übernehmen». Nach dem Abgleich weist eine Meldung darauf hin. Was nur auf einem Gerät geändert wurde, wird wie bisher zusammengeführt. Die Liste bleibt auf dem jeweiligen Gerät.
+- Auch beim **allerersten Abgleich** zweier Geräte (noch kein gemeinsamer Stand) werden abweichende Finanzwerte angezeigt, statt still überschrieben. Ein frisch eingerichtetes Gerät ohne eigene Buchungen übernimmt einfach den bestehenden Stand.
+- Neue Einträge erhalten eine weltweit eindeutige Kennung (UUID) aus dem sicheren Zufallsgenerator. Bestehende Einträge bleiben unverändert.
+- **Einkäufe aus MenuPilot per Datei einlesen – kostenlos, ohne Server.** Unter Einstellungen › «Einkäufe aus MenuPilot» liest du den Finanzexport von MenuPilot (JSON) ein. Einkäufe werden nur vorgemerkt; hat die Bank sie schon gebucht, werden sie abgeglichen, eine Barzahlung buchst du selbst. Dieselbe Datei zweimal einlesen hat keine Wirkung; ungültige oder veränderte Einträge werden verworfen.
+- **Genauere Summen:** Monatssummen pro Kategorie und Umbuchungen zwischen Konten werden jetzt exakt in Rappen addiert (vorher konnten bei Umbuchungen winzige Rundungsreste entstehen). Rundung kaufmännisch, auch bei negativen Beträgen.
+- **LifePilot (Vorbereitung, standardmässig aus).** Unter Einstellungen › LifePilot kann «Finanzen» später mit dem eigenen LifePilot-Server verbunden werden. Gesendet wird dann nur dein Lebensmittelbudget (Plan, Rest, Status) an MenuPilot – nie Konten, Lohn oder Buchungen. Einkäufe aus MenuPilot erscheinen nur als Vormerkung: hat die Bank sie schon gebucht, werden sie abgeglichen; eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Bei einem Sicherheits-Lockdown oder wenn der Sicherheitsstatus länger als 5 Minuten nicht geprüft werden kann, sperrt sich die App. Diese Version enthält noch keine Serveradresse – es ändert sich also nichts, bis ein Server eingerichtet ist.
+- `npm run www` baut wieder.
+- 89 Kern-Tests, alle bestanden (neu: Geräte-Abgleich, Datei-Import, Rappen).
+
 ## 1.97.7
 
 - **«bis Lohn» zählt nur dein Alltagskonto.** Bisher wurden alle Konten zusammengezählt, die als Zahlungskonto galten – je nach Angaben aus Wallet auch Haushalt-, Bargeld- oder Sparkonten. Jetzt zählt standardmässig nur das Hauptkonto, mit dem du den Alltag bezahlst. Sparkonten, Notgroschen und Säule 3a zählen nie.
