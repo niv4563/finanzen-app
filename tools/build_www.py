@@ -55,7 +55,29 @@ csp = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 csp = csp.replace(' LPORIGINS', ''.join(' ' + o for o in lp_origins))
 csp = csp.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';")
 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="no-referrer">')
-html = re.sub(r'<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?', '', html)
+if channel == 'web':
+    # Installierbare PC-/Windows-Version (PWA): Manifest, Symbole und Offline-Teil. Nur die Web-Version –
+    # die Android-/iPhone-App braucht das nicht (dort bleibt manifest-src 'none').
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from web_icons import write_icons
+    icons = write_icons(out)
+    manifest = {
+        'name': 'Finanzen', 'short_name': 'Finanzen', 'id': './', 'start_url': './', 'scope': './',
+        'description': 'Budget, Konten und Planung. Deine Daten bleiben verschlüsselt auf deinem Gerät.',
+        'display': 'standalone', 'background_color': '#17325A', 'theme_color': '#17325A',
+        'lang': 'de-CH', 'dir': 'ltr', 'categories': ['finance'],
+        'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': 'icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
+    (out / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8')
+    shell = ['./', 'index.html', 'app.js', 'app.css', 'build-info.js', 'manifest.webmanifest'] + icons
+    sw = (pathlib.Path(__file__).resolve().parent / 'sw_template.js').read_text(encoding='utf-8')
+    sw = sw.replace('__CACHE__', json.dumps('finanzen-' + version + '-' + (build or '0'))).replace('__SHELL__', json.dumps(shell))
+    (out / 'sw.js').write_text(sw, encoding='utf-8')
+    html = html.replace("manifest-src 'none'", "manifest-src 'self'")
+    assert '<link rel="manifest" href="manifest.webmanifest">' in html
+else:
+    html = re.sub(r'<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?', '', html)
 html = html.replace('<script src="app.js" defer></script>', '<script src="build-info.js"></script>\n<script src="app.js" defer></script>')
 assert 'build-info.js' in html and 'Content-Security-Policy' in html
 (out / 'index.html').write_text(html, encoding='utf-8')
