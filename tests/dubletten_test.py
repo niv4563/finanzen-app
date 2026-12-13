@@ -109,6 +109,14 @@ with sync_playwright() as pw:
     check('D11 Bereinigen: Doppelte ins Archiv, echte bleiben, Rückgängig möglich', '2 doppelte Buchungen' in t and 'gehört zu' in t and sorted(r['ids']) == ['b3', 'b4'] and sorted(r['arch']) == ['b1:doppelt', 'b2:doppelt'] and r['undo'], (t[:300], r))
     check('D12 Kategorie der Bankbuchung geht auf die bleibende über, wenn diese keine hatte', r['w1'] == 'energie', r)
 
+    # D14: rückwirkend 2 Monate – ältere Doppelte bleiben unangetastet
+    p.evaluate(SEED); p.evaluate(CLOSE)
+    r = p.evaluate("""()=>{ const add=(id,d,src)=>D.tx.push({id, d, c:'_offen', a:33, sa:-33, n:'Testtankstelle', src, imp:true, bacc:'hh', acc:'pf'});
+      add('o1','2026-04-25','wallet'); add('o2','2026-04-25','bank');   // innerhalb 2 Monaten (ab 20.04.)
+      add('o3','2026-04-10','wallet'); add('o4','2026-04-10','bank');   // älter
+      calc(); return [dupFrom(), dupFind().map(x=>x.dup.id)]; }""")
+    check('D14 Doppelte rückwirkend 2 Monate (ab 20.04.2026); ältere werden nicht angefasst', r == ['2026-04-20', ['o2']], r)
+
     # D13: bisheriger Weg (z. B. Wallet-Export) überspringt, was aus der Bankdatei schon da ist
     p.evaluate(SEED); p.evaluate(CLOSE)
     p.evaluate("()=>{ D.tx.push({id:'bx', d:'2026-06-18', c:'_offen', a:12, sa:-12, n:'Testkiosk', src:'bank', imp:true, bacc:'hh', acc:'pf'}); D.accMap['wallet:Testkonto Haus']='hh'; calc(); }")

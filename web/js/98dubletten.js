@@ -70,13 +70,15 @@ bkApply = (prev => function(results){
   const out = prev.apply(this, arguments);
   if(skip) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${skip}</b> Buchungen waren aus einer anderen Quelle (Wallet bzw. Bankdatei) schon da und wurden nicht nochmals übernommen.</p>`), 30);
   return out; })(bkApply);
-// ---- 3. Bereinigen ----
+// ---- 3. Bereinigen (rückwirkend 2 Monate; ältere Buchungen bleiben unangetastet) ----
+var DUP_MONTHS = 2;
+var dupFrom = () => { const t = todayIso(), ym = ymAdd(t.slice(0, 7), -DUP_MONTHS); return ym + '-' + String(Math.min(+t.slice(8), +mEnd(ym).slice(8))).padStart(2, '0'); };
 function dupFind(){
-  const pairs = [], used = new Set(), byAcc = {};
-  for(const t of D.tx){ if(t.planned || t.vorm) continue; (byAcc[t.bacc || t.acc] ??= []).push(t); }
+  const pairs = [], used = new Set(), byAcc = {}, from = dupFrom();
+  for(const t of D.tx){ if(t.planned || t.vorm || t.d < dAdd(from, -3)) continue; (byAcc[t.bacc || t.acc] ??= []).push(t); }
   for(const L of Object.values(byAcc)){
     const bank = L.filter(t => dupSrc(t) === 'bank'), other = L.filter(t => dupSrc(t) !== 'bank' && !t.bkLink);
-    for(const b of bank.sort((p, q) => p.d.localeCompare(q.d))){ if(used.has(b.id)) continue;
+    for(const b of bank.sort((p, q) => p.d.localeCompare(q.d))){ if(used.has(b.id) || b.d < from) continue;
       const x = {d:b.d, sa:dupVal(b), text:b.n || '', tr:isTr(b)};
       const cand = other.filter(t => !used.has(t.id) && dupSimilar(t, x, {days:3})).sort((p, q) => Math.abs(dupVal(p) - x.sa) - Math.abs(dupVal(q) - x.sa) || Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d)))[0];
       if(cand){ used.add(cand.id); used.add(b.id); pairs.push({dup:b, keep:cand}); } } }
@@ -97,7 +99,7 @@ function dupDialog(auto){
   const P = dupFind(); S._dupP = P;
   if(!P.length){ if(!auto) toastMsg('Keine doppelten Buchungen gefunden.'); return; }
   const src = t => dupSrc(t) === 'wallet' ? 'Wallet' : dupSrc(t) === 'bank' ? 'Bankdatei' : 'von Hand';
-  dialog(`<h3>${P.length} doppelte Buchungen gefunden</h3>
+  dialog(`<h3>${P.length} doppelte Buchungen gefunden</h3><p class="small" style="margin-top:-6px">Geprüft: die letzten ${DUP_MONTHS} Monate (ab ${esc(dShort(dupFrom()))}). Ältere Buchungen bleiben unverändert.</p>
     <p class="small muted" style="margin-top:-6px">Diese Zahlungen stehen zweimal in der App: einmal aus der Bankdatei, einmal aus Wallet bzw. von Hand. Die Buchung aus der Bankdatei kommt ins Archiv (nicht gelöscht, mit Rückgängig). Kategorie und Übertrag bleiben erhalten.</p>
     <div class="list dupl" style="max-height:50vh;overflow:auto">${P.map((p, i) => `<label class="chk small" style="align-items:flex-start"><input type="checkbox" data-dup="${i}" checked><span><b>${esc(accName(p.dup.bacc || p.dup.acc))}${p.other ? ` <span class="muted">(gehört zu ${esc(accName(p.keep.bacc || p.keep.acc))})</span>` : ""} · ${esc(dShort(p.dup.d))} · CHF ${chf(dupVal(p.dup))}</b> ${esc(String(p.dup.n || '').slice(0, 50))}
       <em class="muted" style="display:block;font-style:normal">bleibt: ${esc(dShort(p.keep.d))} · CHF ${chf(dupVal(p.keep))} ${esc(String(p.keep.n || '').slice(0, 40))} (${src(p.keep)})</em></span></label>`).join('')}</div>
@@ -113,7 +115,7 @@ fiDone = (prev => function(st){ const r = prev.apply(this, arguments);
   return r; })(fiDone);
 vDaten2 = (prev => function(){ let n = 0; try{ n = dupFind().length; }catch(e){}
   return prev.apply(this, arguments) + `<section class="card mt" id="dupcard"><h3>Doppelte Buchungen</h3>
-    <p class="small muted">${n ? `<b>${n}</b> Zahlungen stehen zweimal in der App (Bankdatei und Wallet bzw. von Hand).` : 'Keine doppelten Buchungen gefunden.'}${(D.txArchiv || []).length ? ` Im Archiv: ${(D.txArchiv || []).length}.` : ''}</p>
+    <p class="small muted">${n ? `<b>${n}</b> Zahlungen stehen zweimal in der App (Bankdatei und Wallet bzw. von Hand).` : 'Keine doppelten Buchungen gefunden.'} Geprüft werden die letzten ${DUP_MONTHS} Monate.${(D.txArchiv || []).length ? ` Im Archiv: ${(D.txArchiv || []).length}.` : ''}</p>
     ${n ? '<button class="btn pri" data-act="dupcheck">Doppelte Buchungen prüfen</button>' : ''}</section>`; })(vDaten2);
 document.addEventListener('click', e => { const a = e.target.closest('[data-act="dupcheck"]'); if(!a || !D) return; e.stopPropagation(); e.preventDefault(); if($('#dlg').open) $('#dlg').close(); setTimeout(() => dupDialog(false), 30); }, true);
 // ---- «Bankdatei hochladen» (ein Konto für alle gewählten Dateien) ----
@@ -142,7 +144,7 @@ fiGuessAcc = (prev => function(a){
 // Doppelte auch über Konten hinweg (frühere Importe ins falsche Konto)
 dupFind = (prev => function(){
   const pairs = prev.apply(this, arguments), used = new Set(pairs.flatMap(p => [p.dup.id, p.keep.id]));
-  const bank = D.tx.filter(t => !t.planned && !t.vorm && dupSrc(t) === 'bank' && !used.has(t.id));
+  const from = dupFrom(), bank = D.tx.filter(t => !t.planned && !t.vorm && dupSrc(t) === 'bank' && !used.has(t.id) && t.d >= from);
   const idx = {}; for(const t of D.tx){ if(t.planned || t.vorm || used.has(t.id)) continue; (idx[Math.round(Math.abs(dupVal(t)) * 100)] ??= []).push(t); }
   for(const b of bank){ if(used.has(b.id)) continue; const v = dupVal(b), x = {d:b.d, sa:v, text:b.n || '', tr:isTr(b)}, acc = b.bacc || b.acc;
     const L = (idx[Math.round(Math.abs(v) * 100)] || []).filter(t => t.id !== b.id && !used.has(t.id) && (t.bacc || t.acc) !== acc && Math.sign(dupVal(t)) === Math.sign(v) && Math.abs(bkDayDiff(t.d, b.d)) <= 3);
