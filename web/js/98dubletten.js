@@ -187,3 +187,68 @@ vDaten2 = (prev => function(){ const h = prev.apply(this, arguments); let B = []
   const card = `<section class="card mt" id="dupbad"><h3>Hochladen prüfen</h3><p class="small">Bei diesem Hochladen kamen Buchungen ins falsche Konto oder doppelt in die App (bis 1.99.1 landeten alle gewählten Dateien im gewählten Konto, und schon Vorhandenes wurde nicht immer erkannt). Am saubersten: rückgängig machen (ins Archiv) und die Dateien nochmals hochladen.</p>
     <div class="list">${B.map(e => `<div class="li small"><span class="sp"><b>${new Date(e.ts).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</b> · ${e.files.length} Dateien → ${esc(accName(e.acc))} · ${e.neu} Buchungen</span><button class="btn sm pri" data-act="bkbadundo" data-id="${e.id}">Rückgängig</button></div>`).join('')}</div></section>`;
   return h.replace('<section class="card mt" id="dupcard">', card + '<section class="card mt" id="dupcard">'); })(vDaten2);
+// ---- 4. Neues Hochladen behebt alte Fehler ----
+// Die Bankdatei gilt für ihr Konto und ihren Zeitraum als massgebend. Früher von der App übernommene
+// Bankbuchungen (Quelle Bankdatei, nicht über den Bankabgleich), die
+//   – im falschen Konto liegen (dieselbe Zeile gehört laut Datei zu einem anderen Konto) oder
+//   – doppelt sind (eine Zeile der Datei, aber mehrere passende Buchungen im Konto),
+// kommen beim Import ins Archiv. Buchungen aus Wallet oder von Hand werden nie angefasst. Eine Kategorie
+// bzw. ein Übertrag der archivierten Buchung geht auf die bleibende über. Abwählbar, mit Rückgängig.
+var healOld = t => dupSrc(t) === 'bank' && !t.fi && !t.planned && !t.vorm;
+function healFind(P, accOf){
+  const rows = [], heal = new Map();
+  for(const a of P.accs){ const acc = accOf[a.key]; if(!acc) continue; for(const x of a.list) rows.push({acc, x}); }
+  if(!rows.length) return [];
+  const lo = dAdd(rows.reduce((m, r) => r.x.d < m ? r.x.d : m, '9999'), -3), hi = dAdd(rows.reduce((m, r) => r.x.d > m ? r.x.d : m, '0000'), 3);
+  const inR = D.tx.filter(t => !t.planned && !t.vorm && t.d >= lo && t.d <= hi), byAcc = {};
+  for(const t of inR) (byAcc[t.bacc || t.acc] ??= []).push(t);
+  // gleiche Zeile: Betrag genau (bei Revolut auch ohne Gebühr), Datum ± 1 Tag (Buchungs- oder Einkaufsdatum),
+  // bei gleichem Händler bis ± 4 Tage (frühere Importe nahmen teils ein anderes Datum der Datei)
+  const same = (t, x) => { const v = dupVal(t); if(!(Math.abs(v - x.sa) < 0.011 || (x.gross != null && Math.abs(v - x.gross) < 0.011))) return false;
+    const dd = Math.min(Math.abs(bkDayDiff(t.d, x.d)), x.d2 ? Math.abs(bkDayDiff(t.d, x.d2)) : 99), word = bxWords(x.text).some(w => bxWords(t.n || '').includes(w));
+    return (dd <= 1 && (dd === 0 || word)) || (dd <= 4 && word); };
+  // a) gleiche Zeile, aber anderes Konto als laut Datei
+  const accsOfFile = new Set(rows.map(r => r.acc));
+  for(const t of inR){ if(!healOld(t)) continue; const R = rows.filter(r => same(t, r.x)); if(!R.length) continue;
+    if(!R.some(r => r.acc === (t.bacc || t.acc))) heal.set(t.id, {t, why:'konto', to:R[0].acc}); }
+  // b) doppelt im richtigen Konto: jede Dateizeile bekommt höchstens eine Buchung (Wallet/von Hand zuerst)
+  const rank = t => dupSrc(t) !== 'bank' ? 0 : t.fi ? 1 : 2;
+  for(const acc of accsOfFile){ const L = (byAcc[acc] || []).filter(t => !heal.has(t.id)), used = new Set(), R = rows.filter(r => r.acc === acc);
+    const A = D.accounts.find(a => a.id === acc), fx = A && accCur(A) !== 'CHF';
+    // Fremdwährung: Wallet speichert CHF → auch Kursverhältnis (0.9–1.15) am selben/nächsten Tag zählt
+    const fit = (t, x) => dupSimilar(t, x, {days:3}) || same(t, x) || (fx && dupSrc(t) === 'wallet' && Math.abs(bkDayDiff(t.d, x.d)) <= 1 && (q => q >= 0.9 && q <= 1.15)(x.sa / dupVal(t)));
+    for(const r of R){ const c = L.filter(t => !used.has(t.id) && fit(t, r.x)).sort((p, q) => rank(p) - rank(q) || Math.abs(bkDayDiff(p.d, r.x.d)) - Math.abs(bkDayDiff(q.d, r.x.d)))[0]; if(c){ used.add(c.id); r.keep = c; } }
+    for(const t of L){ if(used.has(t.id) || !healOld(t)) continue;
+      const r = R.find(r => r.keep && same(t, r.x)); if(r) heal.set(t.id, {t, why:'doppelt', keep:r.keep}); } }
+  return [...heal.values()];
+}
+fiPlan = (prev => function(P, accOf, catOf){
+  let H = []; try{ H = healFind(P, accOf); }catch(e){ console.warn(e); }
+  if(!H.length){ const X = prev.apply(this, arguments); X.heal = []; return X; }
+  const ids = new Set(H.map(h => h.t.id)), all = D.tx;
+  D.tx = all.filter(t => !ids.has(t.id));          // für den Abgleich so tun, als wären sie schon weg
+  try{ const X = prev.apply(this, arguments); X.heal = H; X.healOn = true; S._fiX = X; return X; } finally { D.tx = all; }
+})(fiPlan);
+fiPreview = (prev => function(){ const r = prev.apply(this, arguments);
+  setTimeout(() => { const X = S._fiX; if(!X?.heal?.length || !$('#dlg')?.open || $('#fiheal')) return;
+    const nk = X.heal.filter(h => h.why === 'konto').length, nd = X.heal.length - nk;
+    $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<details id="fiheal" style="margin-top:10px"><summary><label class="chk" style="display:inline-flex"><input type="checkbox" id="fihealon" checked><b>${X.heal.length} alte Fehler beheben</b></label>
+      <span class="small muted">${nk ? `${nk} im falschen Konto` : ''}${nk && nd ? ' · ' : ''}${nd ? `${nd} doppelt` : ''} – kommen ins Archiv</span></summary>
+      <p class="small muted">Frühere Bankimporte, die laut diesen Dateien im falschen Konto liegen oder doppelt sind. Buchungen aus Wallet oder von Hand bleiben immer.</p>
+      <div class="list small" style="max-height:30vh;overflow:auto">${X.heal.slice(0, 200).map(h => `<div class="li"><span class="sp">${esc(dShort(h.t.d))} · ${esc(String(h.t.n || '').slice(0, 45))} <em class="muted" style="font-style:normal">(${esc(accName(h.t.bacc || h.t.acc))}${h.why === 'konto' ? ` → gehört zu ${esc(accName(h.to))}` : ' · doppelt'})</em></span><span class="num">CHF ${chf(dupVal(h.t))}</span></div>`).join('')}</div></details>`);
+  }, 25); return r; })(fiPreview);
+document.addEventListener('change', e => { if(e.target?.id === 'fihealon' && S._fiX) S._fiX.healOn = e.target.checked; });
+fiApply = (prev => function(P, X, withRec){
+  const snap = JSON.stringify(D); let n = 0;
+  if(X.heal?.length && X.healOn !== false){ const at = new Date().toISOString(), ids = new Set();
+    for(const h of X.heal){ const t = h.t; if(!D.tx.includes(t)) continue;
+      if(h.keep){ if(isTr(t) && !isTr(h.keep)){ h.keep.c = BK_TRANSFER; h.keep.a = 0; } else if((!h.keep.c || h.keep.c === '_offen') && t.c && t.c !== '_offen' && !isTr(t)){ h.keep.c = t.c; h.keep.a = t.c === '_inc' ? Math.abs(dupVal(h.keep)) : -dupVal(h.keep); } }
+      (D.txArchiv ??= []).push({...t, archAt:at, archWhy:h.why === 'konto' ? 'falsches-konto' : 'doppelt'}); markDel(t.id); ids.add(t.id); n++; }
+    D.tx = D.tx.filter(t => !ids.has(t.id)); }
+  S._healN = n;                                   // vor dem Abschluss-Dialog setzen
+  const out = prev.apply(this, arguments);
+  if(n && S.undo) S.undo.snap = snap;
+  return out; })(fiApply);
+fiDone = (prev => function(st){ const r = prev.apply(this, arguments); const n = S._healN; S._healN = 0;
+  if(n) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${n} alte Fehler behoben</b> (falsches Konto bzw. doppelt) – im Archiv, Rückgängig möglich.</p>`), 35);
+  return r; })(fiDone);

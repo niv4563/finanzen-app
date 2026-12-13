@@ -39,14 +39,14 @@ function bxParse(name, text){
     const kk = String(meta.kartenkonto || '').replace(/\D/g, ''), karte = String(meta.karte || ''), last4 = (karte.match(/(\d{4})\s*\S*\s*(?:PostFinance|Visa|Master|Card)/i) || karte.match(/(\d{4})(?!.*\d{4})/) || [])[1] || '';
     A = {key:'id:' + kk, name:'Kreditkarte …' + (last4 || kk.slice(-4)), cur:'CHF', art:'Kreditkarte', bank:'PostFinance', last4};
     const cE = col('einkaufsdatum'), cB = col('buchungsdatum'), cT = col('buchungsdetails'), cG = col('gutschrift in chf'), cL = col('lastschrift in chf'), cK = col('kategorie');
-    for(const r of body) push({d:csvDate(r[cE]) || csvDate(r[cB]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
+    for(const r of body) push({d:csvDate(r[cE]) || csvDate(r[cB]), d2:csvDate(r[cB]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
   } else if(col('datum des beginns') >= 0 && col('status') >= 0){  // Revolut
     const cA = col('art'), cS = col('datum des abschlusses'), cBg = col('datum des beginns'), cT = col('beschreibung'), cBt = col('betrag'), cF = col('gebuhr', 'gebühr'), cW = col('wahrung', 'währung'), cSt = col('status'), cK = col('kontostand');
     const cur = (body.find(r => r[cW]) || [])[cW] || 'CHF';
     A = {key:'revolut:' + cur.toUpperCase(), name:'Revolut ' + cur.toUpperCase(), cur:cur.toUpperCase(), art:'Konto', bank:'Revolut'};
     for(const r of body){ const st = String(r[cSt] || '').toUpperCase(); if(/STORNIERT|REVERTED|DECLINED/.test(st)) continue;
       const art = String(r[cA] || ''), desc = String(r[cT] || '');
-      push({d:csvDate(r[cS]) || csvDate(r[cBg]), sa:num(r[cBt]) - Math.abs(num(r[cF])), text:art + ': ' + desc, raw:desc, cat:'', saldo:String(r[cK] || '').trim() ? csvNum(r[cK]) : NaN, pend:/AUSSTEHEND|PENDING/.test(st) ? 1 : 0,
+      push({d:csvDate(r[cS]) || csvDate(r[cBg]), d2:csvDate(r[cBg]), gross:num(r[cBt]), sa:num(r[cBt]) - Math.abs(num(r[cF])), text:art + ': ' + desc, raw:desc, cat:'', saldo:String(r[cK] || '').trim() ? csvNum(r[cK]) : NaN, pend:/AUSSTEHEND|PENDING/.test(st) ? 1 : 0,
         rtr:/^umtausch$/i.test(art) || /^einzahlung von \*\d{4}/i.test(desc) || /anlagekonto|balance migration|digital assets/i.test(desc), card4:(desc.match(/^einzahlung von \*(\d{4})/i) || [])[1] || ''}); }
   } else {                                   // andere Bank: allgemeine Erkennung
     const f = bkDetect(rows); if(!f || f.wallet) return null;

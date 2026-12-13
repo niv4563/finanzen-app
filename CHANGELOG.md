@@ -13,8 +13,9 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 - **Keine doppelten Buchungen mehr – für alle Banken und alle Importwege.** «Bankdatei hochladen» mit mehreren Dateien legte bisher alle Buchungen ins gewählte Konto und erkannte schon Vorhandenes (z. B. aus Wallet) nicht immer. Jetzt kommt jede Datei in ihr eigenes Konto. Was vielleicht schon da ist (Datum oder Betrag leicht anders), wird nicht übernommen, sondern zum Abhaken aufgelistet. Auch der Wallet-Import überspringt, was aus einer Bankdatei schon da ist.
 - **Überträge auch gegen schon vorhandene Buchungen:** Steht die Gegenbuchung schon in der App (z. B. aus Wallet), wird die neue Buchung ebenfalls Übertrag statt Einnahme oder Ausgabe.
 - **Doppelte bereinigen:** Unter Daten zeigt «Hochladen prüfen» ein fehlerhaftes Hochladen (mehrere Dateien in ein Konto oder viele Doppelte) – «Rückgängig» legt diese Buchungen ins Archiv, danach die Dateien nochmals hochladen. «Doppelte Buchungen prüfen» findet einzelne Doppelte der letzten 2 Monate (auch im falschen Konto; ältere Buchungen bleiben unverändert) und legt die Bankbuchung ins Archiv; Kategorie und Übertrag bleiben erhalten. Nichts wird gelöscht, Rückgängig ist möglich. Nach jedem Import prüft die App selbst.
+- **Neues Hochladen behebt alte Fehler:** Die Bankdatei gilt für ihr Konto und ihren Zeitraum als massgebend. Früher übernommene Bankbuchungen, die laut Datei im falschen Konto liegen oder doppelt sind, kommen beim nächsten Hochladen automatisch ins Archiv – vorher in der Vorschau aufgelistet und abwählbar, mit Rückgängig. Buchungen aus Wallet oder von Hand werden nie angefasst.
 - Die Dateien bleiben auf dem Gerät; es wird nichts verschickt.
-- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich- und 15 Doppelte-Tests, alle bestanden.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich- und 19 Doppelte-Tests, alle bestanden.
 
 ## 1.99.1
 
