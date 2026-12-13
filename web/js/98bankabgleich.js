@@ -106,16 +106,17 @@ function bxBuild(results){
   P.rec = bxRecurring(P);
   return P;
 }
-bkImportFiles = (prev => async function(files){
+bkImportFiles = (prev => { const f = async function(files){
   try{
-    const parsed = [];
-    for(const file of files){ const txt = await bkReadFile(file), A = bxParse(file.name, txt); if(!A) return prev.apply(this, arguments); parsed.push(A); }
+    const parsed = [], rest = [];
+    for(const file of [...files]){ const txt = await bkReadFile(file), A = bxParse(file.name, txt); if(A) parsed.push(A); else rest.push(file); }
     if(!parsed.length) return prev.apply(this, arguments);
+    S._bxRest = rest.map(x => x.name);   // z. B. Wallet-Export: danach separat importieren
     const P = bxBuild(parsed);
     S._bxBefore = Object.fromEntries(D.accounts.map(a => [a.id, D.bal?.[a.id] ? r2(+D.bal[a.id].v) : NaN])); S._bxP = P;
     return fiAccDialog(P);
   }catch(e){ console.warn(e); return prev.apply(this, arguments); }
-})(bkImportFiles);
+}; f._alt = prev; return f; })(bkImportFiles);   // _alt: bisheriger Weg (nur für Tests und Vergleich)
 // Nach dem Import: Kontostände laut Datei neben den Stand in der App vor dem Import
 fiDone = (prev => function(st){ const r = prev.apply(this, arguments);
   try{ const P = S._bxP, B = S._bxBefore; S._bxP = null; if(!P || !B) return r;
@@ -142,6 +143,10 @@ fiGuessAcc = (prev => function(a){
 // rechnet Fremdwährung zu einem anderen Kurs um.
 var bxWords = s => bkNorm(String(s || '')).split(' ').filter(w => w.length > 3 && !/^(kartenbezahlung|giro|zahlung|einzahlung|belastung|transfer|umtausch)$/.test(w));
 fiMatch = (prev => function(acc, x, used){
+  // genauer Treffer: bei mehreren den mit dem nächsten Datum
+  const ex = D.tx.filter(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.abs((t.imp ? +t.sa : sv(t)) - x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, x.d)) <= 3)
+    .sort((p, q) => Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d)))[0];
+  if(ex) return ex;
   const m = prev.apply(this, arguments); if(m) return m;
   const tol = Math.min(3, Math.max(0.05, Math.abs(x.sa) * 0.02)), wx = bxWords(x.text);
   return D.tx.find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.sign(t.imp ? +t.sa : sv(t)) === Math.sign(x.sa)

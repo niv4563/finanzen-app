@@ -1,0 +1,187 @@
+/* ---------- Doppelte Buchungen: verhindern und bereinigen ----------
+   Gilt für alle Banken und alle Importwege.
+   1. Schutz beim Import (Bankabgleich): Buchungen, die vielleicht schon in der App sind (gleiches Konto,
+      Betrag ± 5 % bzw. Kursverhältnis bei Fremdwährung, ± 7 Tage), werden NICHT übernommen, sondern als
+      «vielleicht schon vorhanden» aufgelistet – übernehmen nur per Häkchen.
+      Überträge: Steht die Gegenbuchung schon in der App (anderes eigenes Konto, Gegenbetrag, ± 3 Tage,
+      dort Übertrag oder ohne Kategorie), wird die neue Buchung ebenfalls Übertrag.
+   2. Schutz beim bisherigen Import (Wallet und andere Formate): Buchungen, die aus einer anderen Quelle
+      schon da sind (z. B. Wallet ↔ Bankdatei), werden übersprungen.
+   3. Bereinigen: Daten › «Doppelte Buchungen prüfen» findet Paare (Bankimport ↔ Wallet/von Hand) und
+      legt die doppelte Bankbuchung ins Archiv (D.txArchiv, nichts wird endgültig gelöscht). Kategorie
+      bzw. Übertrag der Bankbuchung gehen auf die bleibende Buchung über, wenn diese keine hat.
+      Mit Rückgängig. Nach jedem Import wird automatisch geprüft. */
+var dupVal = t => t.imp ? +t.sa : sv(t);
+var dupSrc = t => t.src === 'bank' ? 'bank' : t.src === 'wallet' ? 'wallet' : 'hand';
+function dupSimilar(t, x, opt){        // t: Buchung in der App, x: {d, sa, text, tr}
+  const acc = t.bacc || t.acc, A = D.accounts.find(a => a.id === acc), v = dupVal(t);
+  if(!isFinite(v) || Math.sign(v) !== Math.sign(x.sa)) return false;
+  const dd = Math.abs(bkDayDiff(t.d, x.d)); if(dd > (opt.days ?? 3)) return false;
+  const wx = bxWords(x.text), wt = bxWords((t.n || '') + ' ' + (t.note || '')), word = wx.some(w => wt.includes(w));
+  if(Math.abs(v - x.sa) < 0.011) return dd <= 3 || word;
+  const fx = A && accCur(A) !== 'CHF', q = x.sa / v;
+  if(fx && q >= 0.85 && q <= 1.25) return word || (x.tr && isTr(t)) || opt.loose;
+  const tol = opt.loose ? Math.max(0.1, Math.abs(x.sa) * 0.05) : Math.min(3, Math.max(0.05, Math.abs(x.sa) * 0.02));
+  return Math.abs(v - x.sa) <= tol && (word || (x.tr && isTr(t)) || (opt.loose && dd <= 3));
+}
+// ---- 1. Bankabgleich: unsichere Treffer zurückhalten, Überträge gegen vorhandene Buchungen ----
+fiPlan = (prev => function(P, accOf, catOf){
+  const X = prev.apply(this, arguments); X.unsure = 0;
+  const used = new Set(X.rows.filter(r => r.m).map(r => r.m.id)), own = new Set(D.accounts.map(a => a.id));
+  const trCat = c => !c || /^über(träge|trag)|^transfer/i.test(c) || catOf?.[c] === '_offen';
+  for(const r of X.rows){ if(r.m || !r.acc) continue; const S2 = X.perAcc[r.a.key];
+    // Übertrag: Gegenbuchung ist schon in der App
+    if(!r.x.tr && trCat(r.x.cat)){
+      const g = D.tx.find(t => !t.planned && (t.bacc || t.acc) !== r.acc && own.has(t.bacc || t.acc) && Math.abs(dupVal(t) + r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 3 && (isTr(t) || !t.c || t.c === '_offen'));
+      if(g){ r.x.tr = true; r.cat = BK_TRANSFER; r.gegen = g.bacc || g.acc; S2.tr++; }
+    }
+    // vielleicht schon vorhanden
+    const c = D.tx.find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === r.acc && dupSimilar(t, r.x, {days:7, loose:true}));
+    if(c){ used.add(c.id); r.unsure = c; r.take = false; S2.neu--; X.neu--; S2.unsure = (S2.unsure || 0) + 1; X.unsure++; }
+  }
+  S._fiX = X; return X; })(fiPlan);
+fiPreview = (prev => function(P, accOf, catOf){ const r = prev.apply(this, arguments);
+  setTimeout(() => { const X = S._fiX; if(!X?.unsure || !$('#dlg')?.open) return; const L = X.rows.filter(x => x.unsure);
+    const row = (o, i) => `<label class="chk small fiun"><input type="checkbox" data-fiun="${i}"><span><b>${esc(dShort(o.x.d))} · CHF ${chf(o.x.sa)}</b> ${esc(o.x.text.slice(0, 50))}
+      <em class="muted" style="display:block;font-style:normal">in der App: ${esc(dShort(o.unsure.d))} · CHF ${chf(dupVal(o.unsure))} ${esc(String(o.unsure.n || '').slice(0, 40))} (${dupSrc(o.unsure) === 'wallet' ? 'Wallet' : dupSrc(o.unsure) === 'bank' ? 'Bankdatei' : 'von Hand'})</em></span></label>`;
+    $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<details class="fiunbox" style="margin-top:10px" open><summary><b>${X.unsure} vielleicht schon vorhanden – werden nicht übernommen</b></summary>
+      <p class="small muted">Ähnliche Buchung in der App (Datum oder Betrag leicht anders). Nur abhaken, wenn es wirklich eine zweite Zahlung ist.</p>
+      <div class="fiunlist">${L.map((o) => row(o, X.rows.indexOf(o))).join('')}</div></details>`);
+  }, 20);
+  return r; })(fiPreview);
+document.addEventListener('change', e => { const i = e.target?.dataset?.fiun; if(i == null || !S._fiX) return; const r = S._fiX.rows[+i]; if(r) r.take = e.target.checked; });
+fiApply = (prev => function(P, X, withRec){
+  let held = 0;
+  for(const r of X.rows) if(r.unsure && !r.take){ r.m = r.unsure; r.better = false; held++; }
+  X.da += held;
+  // Verknüpfen: diese Buchungen in der App entsprechen einer Bankzeile (gilt später nicht mehr als «doppelt»)
+  for(const r of X.rows) if(r.m) r.m.bkLink = 1;
+  const out = prev.apply(this, arguments);
+  for(const r of X.rows) if(r.unsure && !r.take && r.m === r.unsure) r.m = null;
+  return out; })(fiApply);
+// ---- 2. Bisheriger Import (Wallet u. a.): aus anderer Quelle schon vorhanden → überspringen ----
+bkApply = (prev => function(results){
+  let skip = 0;
+  try{ const used = new Set();
+    for(const r of results || []){ if(r.err || !r.list) continue; const src = r.f?.wallet ? 'wallet' : 'bank';
+      r.list = r.list.filter(x => { const acc = r.f?.wallet ? D.accMap?.['wallet:' + (x.wacc || 'Wallet')] : D.accMap?.[r.f?.accKey]; if(!acc) return true;
+        const t = D.tx.find(t => !used.has(t.id) && !t.planned && (t.bacc || t.acc) === acc && dupSrc(t) !== src && dupSrc(t) !== 'hand' && dupSimilar(t, x, {days:3}));
+        if(t){ used.add(t.id); skip++; return false; } return true; }); } }catch(e){ console.warn(e); }
+  const out = prev.apply(this, arguments);
+  if(skip) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${skip}</b> Buchungen waren aus einer anderen Quelle (Wallet bzw. Bankdatei) schon da und wurden nicht nochmals übernommen.</p>`), 30);
+  return out; })(bkApply);
+// ---- 3. Bereinigen ----
+function dupFind(){
+  const pairs = [], used = new Set(), byAcc = {};
+  for(const t of D.tx){ if(t.planned || t.vorm) continue; (byAcc[t.bacc || t.acc] ??= []).push(t); }
+  for(const L of Object.values(byAcc)){
+    const bank = L.filter(t => dupSrc(t) === 'bank'), other = L.filter(t => dupSrc(t) !== 'bank' && !t.bkLink);
+    for(const b of bank.sort((p, q) => p.d.localeCompare(q.d))){ if(used.has(b.id)) continue;
+      const x = {d:b.d, sa:dupVal(b), text:b.n || '', tr:isTr(b)};
+      const cand = other.filter(t => !used.has(t.id) && dupSimilar(t, x, {days:3})).sort((p, q) => Math.abs(dupVal(p) - x.sa) - Math.abs(dupVal(q) - x.sa) || Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d)))[0];
+      if(cand){ used.add(cand.id); used.add(b.id); pairs.push({dup:b, keep:cand}); } } }
+  return pairs.sort((p, q) => q.dup.d.localeCompare(p.dup.d));
+}
+function dupClean(pairs){
+  const snap = JSON.stringify(D), ids = new Set(pairs.map(p => p.dup.id)), at = new Date().toISOString();
+  for(const {dup, keep} of pairs){
+    if(isTr(dup) && !isTr(keep)){ keep.c = BK_TRANSFER; keep.a = 0; if(dup.toAcc && !keep.toAcc) keep.toAcc = dup.toAcc; }
+    else if((!keep.c || keep.c === '_offen') && dup.c && dup.c !== '_offen'){ keep.c = dup.c; keep.a = dup.c === '_inc' ? Math.abs(dupVal(keep)) : -dupVal(keep); }
+    (D.txArchiv ??= []).push({...dup, archAt:at, archWhy:'doppelt', dupOf:keep.id}); markDel(dup.id); }
+  D.tx = D.tx.filter(t => !ids.has(t.id));
+  try{ if(typeof _atC === 'object') _atC.clear(); }catch(e){}
+  calc(); save(); S.undo = {snap, label:`${pairs.length} doppelte Buchungen ins Archiv`};
+  return pairs.length;
+}
+function dupDialog(auto){
+  const P = dupFind(); S._dupP = P;
+  if(!P.length){ if(!auto) toastMsg('Keine doppelten Buchungen gefunden.'); return; }
+  const src = t => dupSrc(t) === 'wallet' ? 'Wallet' : dupSrc(t) === 'bank' ? 'Bankdatei' : 'von Hand';
+  dialog(`<h3>${P.length} doppelte Buchungen gefunden</h3>
+    <p class="small muted" style="margin-top:-6px">Diese Zahlungen stehen zweimal in der App: einmal aus der Bankdatei, einmal aus Wallet bzw. von Hand. Die Buchung aus der Bankdatei kommt ins Archiv (nicht gelöscht, mit Rückgängig). Kategorie und Übertrag bleiben erhalten.</p>
+    <div class="list dupl" style="max-height:50vh;overflow:auto">${P.map((p, i) => `<label class="chk small" style="align-items:flex-start"><input type="checkbox" data-dup="${i}" checked><span><b>${esc(accName(p.dup.bacc || p.dup.acc))}${p.other ? ` <span class="muted">(gehört zu ${esc(accName(p.keep.bacc || p.keep.acc))})</span>` : ""} · ${esc(dShort(p.dup.d))} · CHF ${chf(dupVal(p.dup))}</b> ${esc(String(p.dup.n || '').slice(0, 50))}
+      <em class="muted" style="display:block;font-style:normal">bleibt: ${esc(dShort(p.keep.d))} · CHF ${chf(dupVal(p.keep))} ${esc(String(p.keep.n || '').slice(0, 40))} (${src(p.keep)})</em></span></label>`).join('')}</div>
+    <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">Doppelte ins Archiv</button></div>`,
+  k => { if(k !== 'ok') return; const sel = P.filter((p, i) => $(`#dlg [data-dup="${i}"]`)?.checked); const n = dupClean(sel); setTimeout(() => { render(); toastMsg(`${n} doppelte Buchungen ins Archiv gelegt – Rückgängig möglich.`); }, 30); });
+}
+// nach jedem Import automatisch prüfen (Bankabgleich und bisheriger Weg)
+fiDone = (prev => function(st){ const r = prev.apply(this, arguments);
+  try{ const n = dupFind().length, rest = S._bxRest || []; S._bxRest = null;
+    setTimeout(() => { const a = $('#dlgbody .acts'); if(!a) return;
+      if(rest.length) a.insertAdjacentHTML('beforebegin', `<p class="small">Nicht mit importiert (anderes Format, z. B. Wallet): ${rest.map(esc).join(', ')} – bitte danach separat importieren.</p>`);
+      if(n) a.insertAdjacentHTML('beforebegin', `<p class="small"><b>${n} doppelte Buchungen</b> von früher gefunden. <button class="btn sm" data-act="dupcheck">Jetzt prüfen</button></p>`); }, 40); }catch(e){ console.warn(e); }
+  return r; })(fiDone);
+vDaten2 = (prev => function(){ let n = 0; try{ n = dupFind().length; }catch(e){}
+  return prev.apply(this, arguments) + `<section class="card mt" id="dupcard"><h3>Doppelte Buchungen</h3>
+    <p class="small muted">${n ? `<b>${n}</b> Zahlungen stehen zweimal in der App (Bankdatei und Wallet bzw. von Hand).` : 'Keine doppelten Buchungen gefunden.'}${(D.txArchiv || []).length ? ` Im Archiv: ${(D.txArchiv || []).length}.` : ''}</p>
+    ${n ? '<button class="btn pri" data-act="dupcheck">Doppelte Buchungen prüfen</button>' : ''}</section>`; })(vDaten2);
+document.addEventListener('click', e => { const a = e.target.closest('[data-act="dupcheck"]'); if(!a || !D) return; e.stopPropagation(); e.preventDefault(); if($('#dlg').open) $('#dlg').close(); setTimeout(() => dupDialog(false), 30); }, true);
+// ---- «Bankdatei hochladen» (ein Konto für alle gewählten Dateien) ----
+// Bisher landeten alle gewählten Dateien im gewählten Konto – auch Dateien anderer Konten. Erkennbare
+// Bankdateien laufen jetzt über den Bankabgleich: jede Datei ihrem eigenen Konto, mit Vorschau. Das
+// gewählte Konto gilt nur als Vorschlag, wenn genau eine Datei ohne bekannte Zuordnung gewählt ist.
+bkUpRun = (prev => { const f = async function(files, acc, bankBal){
+  try{ const parsed = [], rest = [];
+    for(const file of [...files]){ let A = null; if(!/\.xls[xm]?$/i.test(file.name)){ try{ A = bxParse(file.name, await bkReadFile(file)); }catch(e){} } if(A) parsed.push(A); else rest.push(file); }
+    if(!parsed.length) return prev.apply(this, arguments);
+    if(parsed.length === 1 && files.length === 1 && acc && !D.accMap?.[parsed[0].key]) (D.accMap ??= {})[parsed[0].key] = acc;
+    S._bxRest = rest.map(x => x.name); S._bxP = bxBuild(parsed);
+    S._bxBefore = Object.fromEntries(D.accounts.map(a => [a.id, D.bal?.[a.id] ? r2(+D.bal[a.id].v) : NaN]));
+    return fiAccDialog(S._bxP);
+  }catch(e){ console.warn(e); return prev.apply(this, arguments); } }; f._alt = prev; return f; })(bkUpRun);
+// Konto erraten: Übereinstimmung nur mit Buchungen aus Wallet bzw. von Hand zählen (nicht mit früheren
+// Bankimporten, die evtl. im falschen Konto gelandet sind). Widerspricht eine klare Übereinstimmung der
+// gemerkten Zuordnung, gilt die Übereinstimmung.
+fiGuessAcc = (prev => function(a){
+  const m = prev.apply(this, arguments);
+  try{ if(!a.list?.length) return m; const sample = a.list.slice(-80), L = D.accounts.filter(x => !x.archived);
+    const sc = L.map(x => ({id:x.id, s:sample.filter(r => D.tx.some(t => (t.bacc || t.acc) === x.id && dupSrc(t) !== 'bank' && dupSimilar(t, r, {days:3}))).length})).sort((p, q) => q.s - p.s);
+    const best = sc[0]; if(best && best.id !== m && best.s >= Math.max(2, Math.ceil(sample.length * 0.25)) && best.s >= 2 * (sc.find(o => o.id === m)?.s || 0) && best.s > (sc[1]?.s || 0)) return best.id;
+  }catch(e){ console.warn(e); }
+  return m; })(fiGuessAcc);
+// Doppelte auch über Konten hinweg (frühere Importe ins falsche Konto)
+dupFind = (prev => function(){
+  const pairs = prev.apply(this, arguments), used = new Set(pairs.flatMap(p => [p.dup.id, p.keep.id]));
+  const bank = D.tx.filter(t => !t.planned && !t.vorm && dupSrc(t) === 'bank' && !used.has(t.id));
+  const idx = {}; for(const t of D.tx){ if(t.planned || t.vorm || used.has(t.id)) continue; (idx[Math.round(Math.abs(dupVal(t)) * 100)] ??= []).push(t); }
+  for(const b of bank){ if(used.has(b.id)) continue; const v = dupVal(b), x = {d:b.d, sa:v, text:b.n || '', tr:isTr(b)}, acc = b.bacc || b.acc;
+    const L = (idx[Math.round(Math.abs(v) * 100)] || []).filter(t => t.id !== b.id && !used.has(t.id) && (t.bacc || t.acc) !== acc && Math.sign(dupVal(t)) === Math.sign(v) && Math.abs(bkDayDiff(t.d, b.d)) <= 3);
+    // a) Bankimport ↔ Wallet/von Hand im anderen Konto: gleicher Betrag und gleicher Händler
+    const trx = t => isTr(t) || BK_TRANSFER_RX.test(t.n || '') || /dauerauftrag|übertrag|uebertrag|gutschrift|einzahlung|ladung/i.test(t.n || '');
+    let k = (trx(b) ? [] : L).find(t => dupSrc(t) !== 'bank' && !trx(t) && !t.bkLink && bxWords(x.text).some(w => bxWords((t.n || '') + ' ' + (t.note || '')).includes(w)));
+    // b) zweimal dieselbe Bankzeile in verschiedenen Konten: die aus dem Bankabgleich bleibt
+    if(!k && !b.fi) k = L.find(t => dupSrc(t) === 'bank' && t.fi && t.d === b.d && bkNorm(t.n || '').slice(0, 40) === bkNorm(b.n || '').slice(0, 40));
+    if(k){ used.add(k.id); used.add(b.id); pairs.push({dup:b, keep:k, other:true}); } }
+  return pairs.sort((p, q) => q.dup.d.localeCompare(p.dup.d)); })(dupFind);
+// ---- Hochladen rückgängig: ins Archiv statt löschen; fehlerhafte Mehrfach-Uploads erkennen ----
+function bkUndoArch(e){
+  const ids = new Set(e.tx || []), at = new Date().toISOString(); let n = 0;
+  S.undo = {snap:JSON.stringify(D), label:'Hochladen rückgängig'};
+  D.tx = D.tx.filter(t => { if(!ids.has(t.id)) return true; (D.txArchiv ??= []).push({...t, archAt:at, archWhy:'hochladen-rueckgaengig', upload:e.id}); markDel(t.id); n++; return false; });
+  if(e.balSet && JSON.stringify(D.bal?.[e.acc]) === JSON.stringify(e.balSet)){ if(e.balPrev) D.bal[e.acc] = e.balPrev; else delete D.bal[e.acc]; }
+  // Zuordnung Datei → Konto aus diesem Hochladen vergessen (beim nächsten Mal neu erkennen)
+  // bei mehreren Dateien wurden alle Dateien diesem Konto zugeordnet – diese Zuordnungen verwerfen
+  if((e.files || []).length > 1) for(const [k, v] of Object.entries(D.accMap || {})) if(v === e.acc && /^(id|kopf):/.test(k)) delete D.accMap[k];
+  e.undone = at; try{ if(typeof _atC === 'object') _atC.clear(); }catch(er){}
+  calc(); save(); return n;
+}
+function bkBadUploads(){
+  const live = new Set(D.tx.map(t => t.id)), dups = new Set(dupFind().map(p => p.dup.id));
+  return (D.bkLog || []).filter(e => { if(e.undone) return false; const L = (e.tx || []).filter(id => live.has(id)); if(!L.length) return false;
+    const d = L.filter(id => dups.has(id)).length;
+    return (e.files || []).length > 1 || d >= Math.max(3, L.length * 0.3); });   // mehrere Dateien in ein Konto oder viele Doppelte
+}
+document.addEventListener('click', ev => { const a = ev.target.closest('[data-act="bkverundo"],[data-act="bkbadundo"]'); if(!a || !D) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  const e = (D.bkLog || []).find(x => x.id === a.dataset.id); if(!e) return; const ids = new Set(e.tx || []), n = D.tx.filter(t => ids.has(t.id)).length, A = D.accounts.find(x => x.id === e.acc);
+  if($('#dlg').open) $('#dlg').close();
+  setTimeout(() => dialog(`<h3>Hochladen rückgängig machen?</h3><p class="small">${esc((e.files || []).join(', '))} vom ${new Date(e.ts).toLocaleDateString('de-CH')} für <b>${esc(A?.name || '')}</b>: ${n} Buchung${n === 1 ? '' : 'en'}, die damit dazugekommen ${n === 1 ? 'ist' : 'sind'}, kommen ins Archiv (nicht gelöscht).${e.balSet ? ' Der Kontostand von vorher wird wiederhergestellt.' : ''}</p>
+    <p class="small muted">Buchungen, die schon vorher in der App waren (z. B. aus Wallet), bleiben. Danach die Dateien nochmals hochladen – jede kommt dann in ihr eigenes Konto.</p>
+    <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Ins Archiv</button></div>`,
+  k => { if(k !== 'ok') return; const m = bkUndoArch(e); setTimeout(() => { render(); toastMsg(`${m} Buchungen ins Archiv gelegt – Rückgängig möglich.`); }, 30); }), 30);
+}, true);
+// Daten-Karte: fehlerhafte Mehrfach-Uploads zuerst anbieten
+vDaten2 = (prev => function(){ const h = prev.apply(this, arguments); let B = []; try{ B = bkBadUploads(); }catch(e){}
+  if(!B.length) return h;
+  const card = `<section class="card mt" id="dupbad"><h3>Hochladen prüfen</h3><p class="small">Bei diesem Hochladen kamen Buchungen ins falsche Konto oder doppelt in die App (bis 1.99.1 landeten alle gewählten Dateien im gewählten Konto, und schon Vorhandenes wurde nicht immer erkannt). Am saubersten: rückgängig machen (ins Archiv) und die Dateien nochmals hochladen.</p>
+    <div class="list">${B.map(e => `<div class="li small"><span class="sp"><b>${new Date(e.ts).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</b> · ${e.files.length} Dateien → ${esc(accName(e.acc))} · ${e.neu} Buchungen</span><button class="btn sm pri" data-act="bkbadundo" data-id="${e.id}">Rückgängig</button></div>`).join('')}</div></section>`;
+  return h.replace('<section class="card mt" id="dupcard">', card + '<section class="card mt" id="dupcard">'); })(vDaten2);
