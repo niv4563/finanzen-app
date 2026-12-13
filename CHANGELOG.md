@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.2
+
+- **Kontoauszüge aller Banken auf einmal hochladen und abgleichen.** Unter Daten › Bankdatei importieren mehrere CSV-Dateien zusammen wählen – UBS, PostFinance Konto, PostFinance Kreditkarte, Revolut (CHF und EUR) und andere Banken mit Datum und Betrag. Die App erkennt selbst, zu welchem Konto eine Datei gehört (IBAN, Kartenkonto, schon vorhandene Buchungen) und merkt es sich.
+- **Erkennt, was schon in der App ist.** Vor dem Import zeigt die Vorschau pro Konto: neu · schon da · verbessert. Als «schon da» gilt eine Buchung auch, wenn sie in Wallet oder von Hand einen Tag verschoben, mit Gebühr oder (bei Fremdwährung) in CHF erfasst wurde. Nichts wird doppelt übernommen – dieselben Dateien nochmals hochladen ändert nichts.
+- **Überträge zwischen eigenen Konten** werden gepaart (Dauerauftrag aufs Sparkonto, Kreditkarte laden, Revolut aufladen, Umtausch) und zählen nicht als Ausgabe. Hat die Bank eine eigene Kategorie vergeben (z. B. Miete), bleibt diese bestehen.
+- **Aktuelle Kontostände aus der Datei** (UBS, Revolut). Am Schluss steht pro Konto «laut Datei» neben dem Stand in der App. PostFinance-Dateien enthalten keinen Kontostand – dort bleibt der Stand aus Wallet bzw. von Hand.
+- Revolut: Gebühren werden abgezogen, stornierte Zahlungen nicht übernommen, ausstehende markiert. Regelmässige Zahlungen (Daueraufträge, gleiche Zahlung in mindestens 3 Monaten) werden als geplante Zahlungen vorgeschlagen.
+- **Zahlungskontrolle:** Auf der Startseite steht, welche geplanten Zahlungen und Rechnungen diesen Monat noch offen oder schon überfällig sind. Bezahlt wird automatisch erkannt, sobald die Buchung in der App ist. Auf dem Handy kommt eine Mitteilung, wenn eine Zahlung 2 Tage nach ihrem Datum (Rechnung: am Tag nach der Fälligkeit) noch offen ist, und 3 Tage vor Monatsende eine Übersicht, was noch offen ist.
+- Die Dateien bleiben auf dem Gerät; es wird nichts verschickt.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions- und 21 Bankabgleich-Tests, alle bestanden.
+
 ## 1.99.1
 
 - **Geldfluss: Zeigen, wie das Geld nach einer Ausgabe weiterfliesst.** Am Ausgang eines Ausgaben-Kästchens einen Draht zu weiteren Ausgaben ziehen – z. B. von «Miete» zu «Hypothek» und «Nebenkosten». Das Kästchen zeigt «↳ fliesst weiter CHF … · bleibt CHF …», das Ziel «CHF … fliesst von Miete weiter». Nur Anzeige: zählt weder im Total noch in einer Sammelbox doppelt; Budget und Planen ändern sich nicht.

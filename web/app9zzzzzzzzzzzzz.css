@@ -27,3 +27,8 @@ main{max-width:none}
 .bpax .bpt span:first-child{transform:none}
 .bptab{margin-top:8px}
 @media(max-width:600px){.bpr{grid-template-columns:minmax(84px,30%) 1fr auto;gap:6px}.bpl,.bpv{font-size:13px}}
+/* Zahlungskontrolle (98zahlkontrolle.js) */
+.zkcard .zkbad{color:var(--bad)}
+.zkcard .zkli{cursor:pointer}
+.zkcard .zkover{border-left:3px solid var(--bad);padding-left:8px}
+.zkcard .zkover .num{color:var(--bad);font-weight:600}
