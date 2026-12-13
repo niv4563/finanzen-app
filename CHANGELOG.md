@@ -12,7 +12,12 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
   - «Noch offen im …» zeigte die Summe hundertmal zu klein (CHF 2.40 statt 240.00).
   - Vorgemerkte Einnahmen (z. B. Lohn mit Datum in der Zukunft) erschienen als Ausgabe «(−6'200.00)»; «Bis zum Lohn» zählte sie als Ausgabe und schätzte zusätzlich einen Lohn. Jetzt Einnahme mit «+».
   - Buchungen ohne gültige Kategorie zeigten «undefined».
-- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 19 Doppelte- und 13 Rechen-Tests, alle bestanden.
+- **Hochladen der Kontoauszüge, weitere Korrekturen:**
+  - Ein früheres Hochladen ins falsche Konto hatte dort auch den **Kontostand** gesetzt (z. B. Privatkonto mit dem Stand eines Revolut-Kontos). Beim erneuten Hochladen wird dieser falsche Stand jetzt zurückgesetzt.
+  - Gemerkte Konto-Zuordnungen aus dem fehlerhaften Hochladen (alle Dateien → ein Konto) werden nicht mehr übernommen; die App erkennt das richtige Konto neu.
+  - Im Dialog wird markiert, wenn zwei Dateien auf dasselbe Konto zeigen oder bei einer Datei kein Konto gewählt ist.
+  - Deutlich schneller bei vielen Buchungen (Kontoerkennung bei über 7000 Buchungen von 2.4 s auf unter 0.1 s).
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 20 Doppelte- und 13 Rechen-Tests, alle bestanden.
 
 ## 1.99.2
 

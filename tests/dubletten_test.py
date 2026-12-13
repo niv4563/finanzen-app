@@ -112,6 +112,7 @@ with sync_playwright() as pw:
     # D15–D17: Alte Fehler werden durch ein neues Hochladen behoben (ohne vorher rückgängig zu machen)
     p.evaluate(SEED); p.evaluate(CLOSE); n0 = p.evaluate("()=>D.tx.length")
     p.evaluate(OLD, FILES); p.wait_for_timeout(1200); p.evaluate(CLOSE)
+    balWrong = p.evaluate("()=>D.bal?.pf?.v ?? null")
     p.evaluate("()=>{ D.accMap = {}; }")    # wie nach einem Neustart der Zuordnung
     p.evaluate("(fs)=>bkUpRun(Object.entries(fs).map(([n,t])=>new File([t],n)), 'pf', NaN)", FILES); p.wait_for_timeout(1200)
     p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(900)
@@ -119,10 +120,11 @@ with sync_playwright() as pw:
     check('D15 Vorschau zeigt «alte Fehler beheben» (falsches Konto, doppelt)', 'alte Fehler beheben' in t and 'im falschen Konto' in t, t[:1200])
     p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(1200)
     t = p.evaluate("()=>$('#dlg').open ? $('#dlg').innerText : ''"); p.evaluate(CLOSE)
-    r = p.evaluate("()=>({n:D.tx.length, wrong:D.tx.filter(t=>t.bacc==='pf' && /Test(versicherung|werk|person)/i.test(t.n) && t.src==='bank' && t.sa<0).length, arch:(D.txArchiv||[]).filter(t=>t.archWhy==='falsches-konto').length, dup:dupFind().length, undo:!!S.undo})")
+    r = p.evaluate("()=>({balPf:D.bal?.pf?.v ?? null, balHh:D.bal?.hh?.v ?? null, n:D.tx.length, wrong:D.tx.filter(t=>t.bacc==='pf' && /Test(versicherung|werk|person)/i.test(t.n) && t.src==='bank' && t.sa<0).length, arch:(D.txArchiv||[]).filter(t=>t.archWhy==='falsches-konto').length, dup:dupFind().length, undo:!!S.undo})")
     # + 3: wie sauber importiert (2 neu) plus die Bäckerei-Zeile, die schon früher übernommen wurde und im Betrag
     # von Wallet abweicht – nicht sicher doppelt, darum bleibt sie
     check('D16 Danach nichts doppelt, nichts im falschen Konto', r['n'] == n0 + 3 and r['wrong'] == 0 and r['dup'] == 0, r)
+    check('D16b Falscher Kontostand vom früheren Hochladen zurückgesetzt (Privatkonto hatte den UBS-Stand 500), UBS-Konto richtig', balWrong == 500 and r['balPf'] is None and r['balHh'] == 500, (balWrong, r))
     check('D17 Alte Fehler im Archiv, Hinweis im Abschluss, Rückgängig möglich', r['arch'] >= 3 and 'alte Fehler behoben' in t and r['undo'], (r, t[-400:]))
     n_before_undo = p.evaluate("()=>D.tx.length")
     p.evaluate("()=>{ D = migrate(JSON.parse(S.undo.snap)); calc(); }")

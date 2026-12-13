@@ -32,11 +32,11 @@ fiPlan = (prev => function(P, accOf, catOf){
   for(const r of X.rows){ if(r.m || !r.acc) continue; const S2 = X.perAcc[r.a.key];
     // Übertrag: Gegenbuchung ist schon in der App
     if(!r.x.tr && trCat(r.x.cat)){
-      const g = D.tx.find(t => !t.planned && (t.bacc || t.acc) !== r.acc && own.has(t.bacc || t.acc) && Math.abs(dupVal(t) + r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 3 && (isTr(t) || !t.c || t.c === '_offen'));
+      const g = txOfAmt(r.x.sa).find(t => !t.planned && (t.bacc || t.acc) !== r.acc && own.has(t.bacc || t.acc) && Math.abs(dupVal(t) + r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 3 && (isTr(t) || !t.c || t.c === '_offen'));
       if(g){ r.x.tr = true; r.cat = BK_TRANSFER; r.gegen = g.bacc || g.acc; S2.tr++; }
     }
     // vielleicht schon vorhanden
-    const c = D.tx.find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === r.acc && dupSimilar(t, r.x, {days:7, loose:true}));
+    const c = txOfAcc(r.acc).find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === r.acc && dupSimilar(t, r.x, {days:7, loose:true}));
     if(c){ used.add(c.id); r.unsure = c; r.take = false; S2.neu--; X.neu--; S2.unsure = (S2.unsure || 0) + 1; X.unsure++; }
   }
   S._fiX = X; return X; })(fiPlan);
@@ -137,7 +137,7 @@ bkUpRun = (prev => { const f = async function(files, acc, bankBal){
 fiGuessAcc = (prev => function(a){
   const m = prev.apply(this, arguments);
   try{ if(!a.list?.length) return m; const sample = a.list.slice(-80), L = D.accounts.filter(x => !x.archived);
-    const sc = L.map(x => ({id:x.id, s:sample.filter(r => D.tx.some(t => (t.bacc || t.acc) === x.id && dupSrc(t) !== 'bank' && dupSimilar(t, r, {days:3}))).length})).sort((p, q) => q.s - p.s);
+    const sc = L.map(x => ({id:x.id, s:sample.filter(r => (accCur(x) === 'CHF' ? txOfAmt(r.sa) : txOfAcc(x.id)).some(t => (t.bacc || t.acc) === x.id && dupSrc(t) !== 'bank' && dupSimilar(t, r, {days:3}))).length})).sort((p, q) => q.s - p.s);
     const best = sc[0]; if(best && best.id !== m && best.s >= Math.max(2, Math.ceil(sample.length * 0.25)) && best.s >= 2 * (sc.find(o => o.id === m)?.s || 0) && best.s > (sc[1]?.s || 0)) return best.id;
   }catch(e){ console.warn(e); }
   return m; })(fiGuessAcc);
@@ -244,11 +244,43 @@ fiApply = (prev => function(P, X, withRec){
     for(const h of X.heal){ const t = h.t; if(!D.tx.includes(t)) continue;
       if(h.keep){ if(isTr(t) && !isTr(h.keep)){ h.keep.c = BK_TRANSFER; h.keep.a = 0; } else if((!h.keep.c || h.keep.c === '_offen') && t.c && t.c !== '_offen' && !isTr(t)){ h.keep.c = t.c; h.keep.a = t.c === '_inc' ? Math.abs(dupVal(h.keep)) : -dupVal(h.keep); } }
       (D.txArchiv ??= []).push({...t, archAt:at, archWhy:h.why === 'konto' ? 'falsches-konto' : 'doppelt'}); markDel(t.id); ids.add(t.id); n++; }
-    D.tx = D.tx.filter(t => !ids.has(t.id)); }
+    D.tx = D.tx.filter(t => !ids.has(t.id));
+    // Kontostand: ein früheres Hochladen ins falsche Konto hat dort auch den Stand gesetzt (z. B. Privatkonto =
+    // Stand eines Revolut-Kontos). Steht dieser Stand noch unverändert, den Stand von vorher wiederherstellen.
+    const moved = new Set(X.heal.filter(h => h.why === 'konto').map(h => h.t.id)); S._healBal = [];
+    for(const e of D.bkLog || []){ if(e.undone || !e.balSet || !(e.tx || []).some(id => moved.has(id))) continue;
+      if(JSON.stringify(D.bal?.[e.acc]) !== JSON.stringify(e.balSet)) continue;
+      if(e.balPrev) D.bal[e.acc] = e.balPrev; else delete D.bal[e.acc];
+      e.balUndone = at; S._healBal.push(e.acc); } }
   S._healN = n;                                   // vor dem Abschluss-Dialog setzen
   const out = prev.apply(this, arguments);
   if(n && S.undo) S.undo.snap = snap;
   return out; })(fiApply);
 fiDone = (prev => function(st){ const r = prev.apply(this, arguments); const n = S._healN; S._healN = 0;
-  if(n) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${n} alte Fehler behoben</b> (falsches Konto bzw. doppelt) – im Archiv, Rückgängig möglich.</p>`), 35);
+  const kb = (S._healBal || []).map(id => accName(id)); S._healBal = [];
+  if(n) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${n} alte Fehler behoben</b> (falsches Konto bzw. doppelt) – im Archiv, Rückgängig möglich.${kb.length ? ` Falscher Kontostand von früher zurückgesetzt: ${kb.map(esc).join(', ')} – bitte dort den Stand aus der Bank-App prüfen.` : ''}</p>`), 35);
   return r; })(fiDone);
+// ---- 5. Konto-Zuordnung absichern ----
+// Bis 1.99.1 wurden beim Hochladen mehrerer Dateien ALLE Dateien dem gewählten Konto zugeordnet und so
+// gemerkt. Zeigen mehrere verschiedene Dateien (IBAN/Karte/Revolut-Währung) auf dasselbe Konto, ist diese
+// gemerkte Zuordnung unzuverlässig: dann neu erkennen (Name, gleiche Buchungen) statt sie zu übernehmen.
+fiGuessAcc = (prev => function(a){
+  const m0 = D.accMap?.[a.key];
+  if(m0 && Object.entries(D.accMap).some(([k, v]) => v === m0 && k !== a.key && /^(id|revolut|kopf):/.test(k))){
+    const keep = D.accMap[a.key]; delete D.accMap[a.key];
+    try{ return prev.apply(this, arguments) || ''; } finally { D.accMap[a.key] = keep; } }
+  return prev.apply(this, arguments); })(fiGuessAcc);
+// Im Dialog: zwei Dateien auf dasselbe Konto oder kein Konto gewählt → deutlich markieren
+function fiAccCheck(){
+  const S2 = [...document.querySelectorAll('#dlg select[id^=fia]')]; if(!S2.length) return;
+  const cnt = {}; for(const s of S2) if(s.value && s.value !== '_new') cnt[s.value] = (cnt[s.value] || 0) + 1;
+  let dup = 0, none = 0;
+  for(const s of S2){ const d = s.value && s.value !== '_new' && cnt[s.value] > 1, n = !s.value; dup += d; none += n;
+    s.style.outline = d ? '2px solid var(--bad)' : n ? '2px solid var(--warn)' : ''; }
+  let note = $('#fiaccnote'); if(!note){ S2[0].closest('label,div')?.parentElement?.insertAdjacentHTML('beforebegin', '<p class="small" id="fiaccnote"></p>'); note = $('#fiaccnote'); }
+  if(note) note.innerHTML = dup ? '<b class="bad">Mehrere Dateien zeigen auf dasselbe Konto.</b> Jede Datei gehört zu ihrem eigenen Konto – bitte prüfen.' : none ? '<b>Bei einer Datei ist kein Konto gewählt</b> – sie wird nicht importiert.' : '';
+}
+fiAccDialog = (prev => function(P){ const r = prev.apply(this, arguments);
+  setTimeout(() => { if(S._bxP === P){ const h = $('#dlgbody h3'); if(h) h.textContent = `Kontoauszüge: ${P.accs.length} Konten, ${P.accs.reduce((s, a) => s + a.list.length, 0)} Buchungen`; } fiAccCheck(); }, 20);
+  return r; })(fiAccDialog);
+document.addEventListener('change', e => { if(e.target?.matches?.('#dlg select[id^=fia]')) fiAccCheck(); });
