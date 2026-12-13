@@ -309,6 +309,49 @@ with sync_playwright() as pw:
         check('L6 Daten & Sicherheit zeigt «Als Windows-App installieren» mit Anleitung', 'Als Windows-App installieren' in card and 'Edge' in card, '')
     else:
         check('L0 Android-/iPhone-Build ohne Manifest und Offline-Teil', not (root / 'manifest.webmanifest').exists() and not (root / 'sw.js').exists(), '')
+
+    # Alltagsbudget bis zum Lohn (Startseite) und Geldfluss-Automatik (1.99.0)
+    print('N – Alltagsbudget bis zum Lohn, Geldfluss-Automatik')
+    p.evaluate(r"""() => { if($('#dlg').open) $('#dlg').close();
+      D = blank(); const T = TODAY, at = new Date().toISOString(), today = todayIso();
+      D.accounts.forEach(a=>a.startYm = ymAdd(T,-13));
+      D.accounts.push({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, startYm:ymAdd(T,-13), start:0, out:0, outM:{}, abos:false});
+      D.cats.push({id:'steuern', name:'Steuern', group:'fix', acc:'spar'}, {id:'restaurant', name:'Restaurant & Take Away', group:'freizeit', acc:null}, {id:'haushalt', name:'Haushalt', group:'leben', acc:null});
+      let n = 0; const tx = (d,acc,c,a,x={}) => D.tx.push(Object.assign({id:'n'+(n++), d, acc, c, a, n:'Test', created:at}, x));
+      const imp = (d,acc,c,sa,t) => D.tx.push({id:'n'+(n++), d, acc, bacc:acc, c, a:Math.abs(sa), sa, imp:true, n:t, created:at});
+      for(let i=-12;i<=12;i++){ const ym = ymAdd(T,i); D.income[ym] = 6000; const P = (c,v) => ((D.plan[c] ??= {})[ym] = v);
+        P('miete',1500); P('lebensmittel',600); P('sparen',400); P('steuern',500); P('restaurant',250); P('haushalt',120); }
+      for(let i=-12;i<=-1;i++){ const ym = ymAdd(T,i); tx(ym+'-25','pf','_inc',6000); tx(ym+'-02','pf','miete',1500); tx(ym+'-05','kk','lebensmittel',550);
+        imp(ym+'-26','pf','_offen',-900,'Auftrag'); imp(ym+'-27','spar','_inc',900,'Gutschrift'); }
+      tx(ymAdd(T,-4)+'-15','spar','steuern',6000);
+      D.accMap = {'id:CH9300762011623852957':'spar'};
+      calc();
+      // seit dem letzten Lohn: heute gekauft, dazu ein unmarkierter Übertrag und ein Einkauf ohne Kategorie
+      tx(today,'kk','lebensmittel',320); tx(today,'kk','restaurant',250); tx(today,'pf','haushalt',35);
+      imp(today,'pf','_offen',-700,'Auftrag 77'); imp(today,'spar','_inc',700,'Gutschrift'); imp(today,'kk','_offen',-45,'Kiosk');
+      calc(); _atC.clear(); return true; }""")
+    L = p.evaluate("() => { const L = lbData(); return {rows:Object.fromEntries(L.rows.map(r=>[r.c.id,[r.plan,r.sp,r.rest]])), offen:L.offen, offenN:L.offenN, until:L.Y.until, from:L.Y.from}; }")
+    check('N1 Alltags-Kategorien bis zum Lohn: Budget, ausgegeben und Rest', L['rows'].get('lebensmittel') == [600, 320, 280] and L['rows'].get('restaurant') == [250, 250, 0] and L['rows'].get('haushalt') == [120, 35, 85], L)
+    check('N2 Fixe Kosten (Miete, Steuern) stehen nicht im Alltagsbudget', 'miete' not in L['rows'] and 'steuern' not in L['rows'], L['rows'])
+    check('N3 Erkannter Übertrag ist keine Alltagsausgabe; nur der Kiosk-Einkauf ist «ohne Kategorie»', L['offenN'] == 1 and abs(L['offen'] - 45) < .01, L)
+    e0 = len(errs)
+    st = p.evaluate("() => { S.view = 'start'; render(); return $('#main .lbcard')?.innerText || ''; }")
+    check('N4 Startseite zeigt «Alltagsbudget bis zum Lohn» mit Rest pro Kategorie', 'Alltagsbudget bis zum Lohn' in st and 'Lebensmittel' in st and 'CHF 280' in st and len(errs) == e0, st[:200])
+    d = p.evaluate("""() => { const R = atDetect(ymAdd(TODAY,-12)+'-01', todayIso()); const w = {}; R.list.forEach(x => w[x.why] = (w[x.why]||0)+1); return {w, n:R.list.length}; }""")
+    check('N5 Unmarkierte Überträge erkannt (Gegenbuchung)', d['w'].get('paar', 0) >= 12, d)
+    ym = p.evaluate("ymAdd(TODAY,-2)")
+    off = p.evaluate("ym => { D.settings.flAutoTr = false; return flTrMatrix(ym)['pf>spar'] || 0; }", ym)
+    on = p.evaluate("ym => { D.settings.flAutoTr = true; return flTrMatrix(ym)['pf>spar'] || 0; }", ym)
+    check('N6 Automatik ein: Übertrag zählt bei «effektiv» im Geldfluss (aus: 0, ein: 900)', off == 0 and abs(on - 900) < .01, (off, on))
+    e0 = len(errs)
+    g = p.evaluate("() => { flAuto(); S.view = 'geldfluss'; render(); return {btn:!!$('#main [data-act=flautom]'), cmp:$('#main .cmpcard')?.innerText || '', box:document.querySelectorAll('#main .fnode').length}; }")
+    check('N7 Geldfluss: Kästchen wie bisher, dazu Knopf «Automatik» und Vergleich Bisher · Jetzt · Zukunft', g['btn'] and g['box'] > 2 and 'Bisher' in g['cmp'] and 'Zukunft' in g['cmp'] and len(errs) == e0, g)
+    gs = p.evaluate(r"""() => { const R = cmpIst(); return {spar:Math.round(R.spar), inc:Math.round(R.inc)}; }""")
+    check('N8 Bisher: Steuern vom Sparkonto zählen nicht als gespart (900 − 500 = 400)', gs['spar'] == 400 and gs['inc'] == 6000, gs)
+    mk = p.evaluate("""() => { const R = atDetect(ymAdd(TODAY,-12)+'-01', todayIso()); const before = D.tx.filter(t=>isTr(t)).length; const n = atMark(R.list.filter(x=>x.o.imp || x.i?.imp));
+      const after = D.tx.filter(t=>isTr(t)).length; render(); $('[data-act="undo"]')?.click(); const back = D.tx.filter(t=>isTr(t)).length; return {n, before, after, back, undo:!!S.undo}; }""")
+    check('N9 Als Übertrag markieren – und Rückgängig stellt alles wieder her', mk['n'] >= 26 and mk['after'] == mk['before'] + mk['n'] and mk['back'] == mk['before'], mk)
+    p.evaluate("() => { D.settings.flAutoTr = false; }")
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

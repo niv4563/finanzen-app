@@ -5,8 +5,14 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 ## 1.99.0
 
 - **Budget-Übersicht wieder wie vorher.** Die Übersicht zeigt wieder die Karten wie bis 1.97.8: Monatsbalken, Tabelle «Aufbau wie deine Excel-Tabelle» und die Monatsliste. Der eine Block aus 1.98.0 ist entfernt. Die Excel-Tabelle steht wieder auf der Übersicht statt unter Planen. Der Boxplot bleibt unter Planen, Einkommen und Analyse.
+- **Neu auf der Startseite: «Alltagsbudget bis zum Lohn».** Für jede Alltags-Kategorie (z. B. Lebensmittel, Restaurant & Take Away, Haushalt) siehst du, wie viel Budget seit dem letzten Lohn noch übrig ist und wie viel du pro Tag ausgeben kannst. Ein Balken mit Strich für heute zeigt, ob das Tempo passt («Im Plan», «Knapp», «Zu schnell», «Überzogen»). Läuft eine Kategorie zu schnell, steht dort der höchste Betrag pro Tag, mit dem es bis zum Lohn reicht. Deckt nicht verplantes Budget einen Überzug, sagt die Karte das – dann musst du dir keine Sorgen machen. Einkäufe ohne Kategorie werden gemeldet, damit die Zahlen stimmen. «Kategorien wählen» legt fest, welche Kategorien erscheinen. Antippen einer Zeile ändert das Budget.
+- **Geldfluss: neuer Knopf «Automatik».** Aussehen und Bedienung des Geldflusses bleiben wie seit 1.95. Monat und Zukunft kommen aus dem Budget, «effektiv» aus den ausgeführten Buchungen. Neu wählbar:
+  - **Überträge automatisch erkennen** – auch ohne Markierung «Übertrag»: Gegenbuchung auf dem anderen Konto (gleicher Betrag, höchstens 3 Tage), Zielkonto, eigene IBAN oder Kontoname im Text, Dauerauftrag, Zahlung an die Kreditkarte. Zählt bei «effektiv» an den Drähten statt als Ausgabe oder Einnahme. Auf Wunsch einmalig als Übertrag markieren, mit Rückgängig.
+  - **Vergleich Bisher · Jetzt · Zukunft** als zuklappbare Karte unter dem Geldfluss: Ø echte Buchungen der letzten 12 Monate, Budget dieses Monats und Ø Budget der nächsten 12 Monate, mit Prozent vom Einkommen.
+  - **Zwecke über Zwischenkonten** (z. B. Steuern übers Sparkonto) zählen nicht mehr als «gespart».
+- Erkannte Überträge zählen im Alltagsbudget nie als Ausgabe.
 - Der Geldfluss-Plan mit Kästchen und Drähten bleibt so, wie er seit 1.95 aussieht.
-- Tests angepasst an die bisherige Budget-Übersicht – alle bestanden.
+- 94 Kern-Tests (neu: 9 Tests zu Alltagsbudget und Automatik), Tests zur Budget-Übersicht angepasst – alle bestanden.
 
 ## 1.98.0
 
