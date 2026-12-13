@@ -1,0 +1,18 @@
+/* 1.99.0 Alltagsbudget bis zum Lohn, Vergleich im Geldfluss */
+.lbrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.lbrow:hover{background:color-mix(in srgb,var(--acc) 4%,transparent)}
+.lbn,.lbv{display:flex;flex-direction:column;min-width:0}
+.lbv{text-align:right;align-items:flex-end}
+.lbbar{grid-column:1/-1;position:relative;height:7px;border-radius:4px;background:var(--line);margin-top:4px}
+.lbbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.lbbar s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);opacity:.55;border-radius:1px}
+.lbtot{cursor:default;font-size:15px}.lbtot:hover{background:none}
+.cmpcard summary{cursor:pointer}
+.cmpcard table td:first-child,.cmpcard table th:first-child{text-align:left}
+.cmpcard .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.atlist{border-top:1px solid var(--line)}
+.atrow{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.atrow .small{grid-column:1/-1}
+.fiprev{border-top:1px solid var(--line)}
+.firow{display:grid;grid-template-columns:1fr;padding:6px 0;border-bottom:1px solid var(--line)}
+.ficats{max-height:40vh;overflow:auto}

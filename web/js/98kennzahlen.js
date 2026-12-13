@@ -10,7 +10,7 @@
    • Geldfluss-Reiter auch auf dem Handy (der Plan wird am PC gezeichnet). */
 function kzVerfuegbar(){
   const accs = typeof dayAccs === 'function' ? dayAccs() : [mainAcc()].filter(Boolean);
-  return r2(accs.reduce((s, a) => s + (+accVal(a) || 0), 0));
+  return sumRp(accs, a => +accVal(a) || 0);
 }
 coachState = (prev => function(){ const s = prev();
   try{ const n = ntgCore();

@@ -180,7 +180,7 @@ with sync_playwright() as pw:
       const sel = [{sheet:Y, year:+Y, months:ms, pos}], mapping = pos.map(x=>({lab:x.lab, sec:x.sec, id:xlAuto3(x.lab, x.sec)})), map = {}; mapping.forEach(m=>map[m.lab]=m.id);
       const fit = map['Fitness']; D.flags.kern1973 = false;
       xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:true});
-      if($('#dlg').open) $('#dlg').close(); S.view='budgetedit'; S.ym=ms[0]; render();
+      if($('#dlg').open) $('#dlg').close(); S.view='budget'; S.ym=ms[0]; render();
       const rows=[...document.querySelectorAll('#bdxl tbody tr:not(.bdsec)')].map(r=>r.querySelector('th .bdcn')?.innerText).filter(Boolean);
       const mob=[...document.querySelectorAll('#bdxl tbody tr')].find(r=>/Mobile/.test(r.innerText))?.children[1]?.innerText;
       const r1 = {fit, fitName:D.cats.find(c=>c.id===fit)?.name, studioArch:!!D.cats.find(c=>c.id==='tstudio').archived, studioPlan:+(D.plan.tstudio?.[ms[3]]||0),
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     print('H – Internet & TV und Mobile getrennt')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     h = p.evaluate("""()=>{ D.cats = D.cats.filter(c=>!/internet|mobile|handy|\\btv\\b/i.test(c.name)); D.flags.tel1974 = false; D.settings.bdPin = []; calc();
-      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budgetedit'; S.ym=Y+'-01'; render();
+      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budget'; S.ym=Y+'-01'; render();
       const rows0=[...document.querySelectorAll('#bdxl tbody th .bdcn')].map(e=>e.innerText);
       const net=D.cats.find(c=>c.name==='Internet & TV'), mob=D.cats.find(c=>c.name==='Mobile');
       // falsch gelernte Zuordnung: Internet & TV → Mobile
@@ -309,6 +309,93 @@ with sync_playwright() as pw:
         check('L6 Daten & Sicherheit zeigt «Als Windows-App installieren» mit Anleitung', 'Als Windows-App installieren' in card and 'Edge' in card, '')
     else:
         check('L0 Android-/iPhone-Build ohne Manifest und Offline-Teil', not (root / 'manifest.webmanifest').exists() and not (root / 'sw.js').exists(), '')
+
+    # Alltagsbudget bis zum Lohn (Startseite) und Geldfluss-Automatik (1.99.0)
+    print('N – Alltagsbudget bis zum Lohn, Geldfluss-Automatik')
+    p.evaluate(r"""() => { if($('#dlg').open) $('#dlg').close();
+      D = blank(); const T = TODAY, at = new Date().toISOString(), today = todayIso();
+      D.accounts.forEach(a=>a.startYm = ymAdd(T,-13));
+      D.accounts.push({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, startYm:ymAdd(T,-13), start:0, out:0, outM:{}, abos:false});
+      D.cats.push({id:'steuern', name:'Steuern', group:'fix', acc:'spar'}, {id:'restaurant', name:'Restaurant & Take Away', group:'freizeit', acc:null}, {id:'haushalt', name:'Haushalt', group:'leben', acc:null});
+      let n = 0; const tx = (d,acc,c,a,x={}) => D.tx.push(Object.assign({id:'n'+(n++), d, acc, c, a, n:'Test', created:at}, x));
+      const imp = (d,acc,c,sa,t) => D.tx.push({id:'n'+(n++), d, acc, bacc:acc, c, a:Math.abs(sa), sa, imp:true, n:t, created:at});
+      for(let i=-12;i<=12;i++){ const ym = ymAdd(T,i); D.income[ym] = 6000; const P = (c,v) => ((D.plan[c] ??= {})[ym] = v);
+        P('miete',1500); P('lebensmittel',600); P('sparen',400); P('steuern',500); P('restaurant',250); P('haushalt',120); }
+      for(let i=-12;i<=-1;i++){ const ym = ymAdd(T,i); tx(ym+'-25','pf','_inc',6000); tx(ym+'-02','pf','miete',1500); tx(ym+'-05','kk','lebensmittel',550);
+        imp(ym+'-26','pf','_offen',-900,'Auftrag'); imp(ym+'-27','spar','_inc',900,'Gutschrift'); }
+      tx(ymAdd(T,-4)+'-15','spar','steuern',6000);
+      D.accMap = {'id:CH9300762011623852957':'spar'};
+      calc();
+      // seit dem letzten Lohn: heute gekauft, dazu ein unmarkierter Übertrag und ein Einkauf ohne Kategorie
+      tx(today,'kk','lebensmittel',320); tx(today,'kk','restaurant',250); tx(today,'pf','haushalt',35);
+      imp(today,'pf','_offen',-700,'Auftrag 77'); imp(today,'spar','_inc',700,'Gutschrift'); imp(today,'kk','_offen',-45,'Kiosk');
+      calc(); _atC.clear(); return true; }""")
+    L = p.evaluate("() => { const L = lbData(); return {rows:Object.fromEntries(L.rows.map(r=>[r.c.id,[r.plan,r.sp,r.rest]])), offen:L.offen, offenN:L.offenN, until:L.Y.until, from:L.Y.from}; }")
+    check('N1 Alltags-Kategorien bis zum Lohn: Budget, ausgegeben und Rest', L['rows'].get('lebensmittel') == [600, 320, 280] and L['rows'].get('restaurant') == [250, 250, 0] and L['rows'].get('haushalt') == [120, 35, 85], L)
+    check('N2 Fixe Kosten (Miete, Steuern) stehen nicht im Alltagsbudget', 'miete' not in L['rows'] and 'steuern' not in L['rows'], L['rows'])
+    check('N3 Erkannter Übertrag ist keine Alltagsausgabe; nur der Kiosk-Einkauf ist «ohne Kategorie»', L['offenN'] == 1 and abs(L['offen'] - 45) < .01, L)
+    e0 = len(errs)
+    st = p.evaluate("() => { S.view = 'start'; render(); return $('#main .lbcard')?.innerText || ''; }")
+    check('N4 Startseite zeigt «Alltagsbudget bis zum Lohn» mit Rest pro Kategorie', 'Alltagsbudget bis zum Lohn' in st and 'Lebensmittel' in st and 'CHF 280' in st and len(errs) == e0, st[:200])
+    d = p.evaluate("""() => { const R = atDetect(ymAdd(TODAY,-12)+'-01', todayIso()); const w = {}; R.list.forEach(x => w[x.why] = (w[x.why]||0)+1); return {w, n:R.list.length}; }""")
+    check('N5 Unmarkierte Überträge erkannt (Gegenbuchung)', d['w'].get('paar', 0) >= 12, d)
+    ym = p.evaluate("ymAdd(TODAY,-2)")
+    off = p.evaluate("ym => { D.settings.flAutoTr = false; return flTrMatrix(ym)['pf>spar'] || 0; }", ym)
+    on = p.evaluate("ym => { D.settings.flAutoTr = true; return flTrMatrix(ym)['pf>spar'] || 0; }", ym)
+    check('N6 Automatik ein: Übertrag zählt bei «effektiv» im Geldfluss (aus: 0, ein: 900)', off == 0 and abs(on - 900) < .01, (off, on))
+    e0 = len(errs)
+    g = p.evaluate("() => { flAuto(); S.view = 'geldfluss'; render(); return {btn:!!$('#main [data-act=flautom]'), cmp:$('#main .cmpcard')?.innerText || '', box:document.querySelectorAll('#main .fnode').length}; }")
+    check('N7 Geldfluss: Kästchen wie bisher, dazu Knopf «Automatik» und Vergleich Bisher · Jetzt · Zukunft', g['btn'] and g['box'] > 2 and 'Bisher' in g['cmp'] and 'Zukunft' in g['cmp'] and len(errs) == e0, g)
+    gs = p.evaluate(r"""() => { const R = cmpIst(); return {spar:Math.round(R.spar), inc:Math.round(R.inc)}; }""")
+    check('N8 Bisher: Steuern vom Sparkonto zählen nicht als gespart (900 − 500 = 400)', gs['spar'] == 400 and gs['inc'] == 6000, gs)
+    mk = p.evaluate("""() => { const R = atDetect(ymAdd(TODAY,-12)+'-01', todayIso()); const before = D.tx.filter(t=>isTr(t)).length; const n = atMark(R.list.filter(x=>x.o.imp || x.i?.imp));
+      const after = D.tx.filter(t=>isTr(t)).length; render(); $('[data-act="undo"]')?.click(); const back = D.tx.filter(t=>isTr(t)).length; return {n, before, after, back, undo:!!S.undo}; }""")
+    check('N9 Als Übertrag markieren – und Rückgängig stellt alles wieder her', mk['n'] >= 26 and mk['after'] == mk['before'] + mk['n'] and mk['back'] == mk['before'], mk)
+    p.evaluate("() => { D.settings.flAutoTr = false; }")
+
+    # Sammeldatei «Finanzen-Import» (1.99.0): mehrere Konten, schon Vorhandenes erkennen, Überträge, regelmässige Zahlungen
+    print('P – Sammeldatei mit mehreren Konten')
+    p.evaluate(r"""() => { if($('#dlg').open) $('#dlg').close();
+      D = blank(); const at = new Date().toISOString();
+      D.accounts[0].name = 'Testbank Privatkonto'; D.accounts[1].name = 'Testbank Sparkonto';
+      D.accounts.push({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, startYm:'2026-01', start:0, out:0, outM:{}, abos:false});
+      D.cats.push({id:'abos', name:'Abos & Kommunikation', group:'fix'});
+      D.tx.push({id:'w1', d:'2026-11-12', acc:'pf', bacc:'pf', c:'_offen', a:40, sa:-40, imp:true, n:'TESTLADEN', created:at});            // schon da, ohne Kategorie
+      D.tx.push({id:'w2', d:'2026-11-20', acc:'pf', bacc:'pf', c:'_offen', a:300, sa:-300, imp:true, n:'LADUNG KARTE', created:at});         // schon da, kein Übertrag
+      calc(); return true; }""")
+    FI = r"""async () => {
+      const H = ['Datum','Betrag','Text','Kategorie','Übertrag','Gegenkonto','Saldo','Transaktions-Nr','Status','Hinweis'];
+      const sh = (name, meta, rows) => ({name, rows:[['Finanzen-Import:','Konto'], ['Kontoname:', name], ...meta, ['Währung:','CHF'], [], H, ...rows]});
+      const u8 = xlsxBuild([
+        sh('Testbank Privatkonto', [['IBAN:','CH00 0000 0000 0000 0000 1']], [
+          ['2026-11-12', -40, 'TESTLADEN', 'Lebensmittel', '', '', 960, '', '', ''],
+          ['2026-11-20', -300, 'LADUNG KARTE', 'Übertrag', 'ja', 'Test Visa', 660, '', '', ''],
+          ['2026-11-25', 5000, 'LOHN TESTFIRMA', 'Einnahmen', '', '', 5660, '', '', ''],
+          ['2026-11-26', -500, 'SPAREN', 'Übertrag', 'ja', 'Testbank Sparkonto', 5160, '', '', ''],
+          ['2026-11-28', -19.9, 'TESTSTREAM ABO', 'Abos & Kommunikation', '', '', 5140.1, '', '', '']]),
+        sh('Testbank Sparkonto', [['IBAN:','CH00 0000 0000 0000 0000 2']], [['2026-11-26', 500, 'SPAREN', 'Übertrag', 'ja', 'Testbank Privatkonto', 1500, '', '', '']]),
+        sh('Test Visa', [['Kartenkonto:','0000 1111 2222 3333']], [['2026-11-21', 300, 'LADUNG KARTENKONTO', 'Übertrag', 'ja', 'Testbank Privatkonto', '', '', '', ''], ['2026-11-22', -12.5, 'TESTCAFE', 'Restaurant', '', '', '', '', '', '']]),
+        {name:'Regelmässig', rows:[['Finanzen-Import:','Regelmässig'], [], ['Name','Art','Von Konto','Nach Konto','Betrag','Rhythmus','Tag','Kategorie','Erkennen an','Zuletzt','Nächstes Mal'],
+          ['Teststream', 'Zahlung', 'Testbank Privatkonto', '', 19.9, 'monatlich', 28, 'Abos & Kommunikation', 'teststream', '2026-11-28', '2026-12-28'],
+          ['Sparen', 'Übertrag', 'Testbank Privatkonto', 'Testbank Sparkonto', 500, 'monatlich', 26, 'Übertrag', 'sparen', '2026-11-26', '2026-12-26']]}]);
+      const sheets = (await xlsxRead(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength))).map(s => ({name:s.name, rows:(s.rows||[]).map(r => Array.from(r||[], c => c == null ? '' : c))}));
+      const P = fiParse(sheets), accOf = {}, catOf = {};
+      for(const a of P.accs) accOf[a.key] = fiGuessAcc(a);
+      for(const c of ['Lebensmittel','Einnahmen','Abos & Kommunikation','Restaurant']) catOf[c] = fiGuessCat(c) || '_offen';
+      const X = fiPlan(P, accOf, catOf); const n0 = D.tx.length; fiApply(P, X, true); if($('#dlg').open) $('#dlg').close();
+      const X2 = fiPlan(P, accOf, catOf);
+      const lad = D.tx.find(t => t.id === 'w2'), sp = D.tx.find(t => t.bacc === 'pf' && t.sa === -500), w1 = D.tx.find(t => t.id === 'w1');
+      return {isFile:fiIsFile(sheets), accs:P.accs.map(a => [a.name, a.list.length, accOf[a.key]]), rec:P.rec.length, neu:X.neu, da:X.da, besser:X.besser, added:D.tx.length - n0,
+        w1:w1.c, lad:[lad.c, lad.toAcc], sp:[sp?.c, sp?.toAcc], inc:catOf['Einnahmen'], plans:(D.plans||[]).filter(p => p.fi).map(p => [p.type, p.acc, p.to || '', p.freq]), neu2:X2.neu, rec2:X2.rec.filter(r => !r.exist).length,
+        bal:D.bal.pf?.v, balSpar:D.bal.spar?.v}; }"""
+    r = p.evaluate(FI)
+    check('P1 Sammeldatei erkannt: 3 Konten über IBAN/Kartenkonto bzw. Namen zugeordnet, Blatt «Regelmässig»', r['isFile'] and [a[2] for a in r['accs']] == ['pf', 'spar', 'kk'] and r['rec'] == 2, r)
+    check('P2 Schon Vorhandenes erkannt (gleiches Konto, Betrag, ±3 Tage) – nur Neues übernommen', r['da'] + r['besser'] == 2 and r['neu'] == 6 and r['added'] == 6, r)
+    check('P3 Bestehende Buchungen verbessert: Kategorie gesetzt, Ladung als Übertrag auf die Karte', r['w1'] == 'lebensmittel' and r['lad'] == ['_transfer', 'kk'], r)
+    check('P4 Übertrag zwischen eigenen Konten mit Gegenkonto (Privatkonto → Sparkonto)', r['sp'] == ['_transfer', 'spar'], r['sp'])
+    check('P5 Regelmässige Zahlungen als geplante Zahlung bzw. Übertrag übernommen', sorted(r['plans']) == [['out', 'pf', '', 'M'], ['tr', 'pf', 'spar', 'M']], r['plans'])
+    check('P6 Kontostand aus der Saldo-Spalte übernommen', abs((r['bal'] or 0) - 5140.1) < .01 and abs((r['balSpar'] or 0) - 1500) < .01, (r['bal'], r['balSpar']))
+    check('P7 Zweites Hochladen derselben Datei: nichts doppelt', r['neu2'] == 0 and r['rec2'] == 0, r)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

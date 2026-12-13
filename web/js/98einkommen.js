@@ -8,7 +8,7 @@ function vEinkommen(){
   if(!y) return head('Einkommen') + '<div class="card"><p class="muted">Noch kein Budget vorhanden.</p></div>';
   S.incY = y;
   const ms = C.months.filter(m => m.startsWith(y)), side = (D.incSide || []).filter(s => ms.some(m => +(s.plan?.[m]) > 0));
-  const tot = ms.reduce((a, m) => a + (+D.income[m] || 0), 0), lohnY = ms.reduce((a, m) => a + lohnOf(m), 0);
+  const tot = sumRp(ms, m => +D.income[m] || 0), lohnY = sumRp(ms, m => lohnOf(m));
   const yi = years.indexOf(y);
   const nav = `<div class="row" style="gap:8px;align-items:center;margin:0 0 10px">
       <button class="btn sm" data-act="einky" data-y="${years[yi - 1] || ''}" ${yi > 0 ? '' : 'disabled'} aria-label="Vorheriges Jahr">‹</button>

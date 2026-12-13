@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests für Budget › Übersicht (ab 1.98.0): ein Block, gleiche Zahlen wie die Monatsrechnung,
-Miete nur einmal gezählt. Nur erfundene Testdaten.
+"""Tests für Budget › Übersicht: ab 1.99.0 wieder die Darstellung mit Karten wie bis 1.97.8,
+dazu Boxplot, Kennzahlen, Breite und Reiter. Nur erfundene Testdaten.
 Aufruf: python3 tests/budget_test.py www   → Exit-Code 0 = alles in Ordnung
 """
 import sys, threading, functools, http.server, socketserver, pathlib
@@ -38,30 +38,19 @@ with sync_playwright() as pw:
     close = "()=>{ if($('#dlg').open) $('#dlg').close(); }"
     p.evaluate(close); p.evaluate("()=>{S.view='budget'; S.bkM=null; render();}"); p.wait_for_timeout(300)
     r = p.evaluate("""()=>{ const m = C.m[TODAY], t = $('#main').innerText;
-      return {out:m.out, inc:m.inc, t, cards:$('#main').querySelectorAll('.bdxl,.synccard,.bdband').length, ok:t.includes(chf0(m.out)) && t.includes(chf0(m.inc))}; }""")
-    check('B1 Übersicht zeigt nur einen Block (keine zweite Tabelle, kein Monatsbalken)', r['cards'] == 0, r['cards'])
-    check('B2 Einkommen und Ausgaben = Werte der Monatsrechnung (wie Planen)', r['ok'], (r['inc'], r['out']))
-    check('B3 Doppelte Wohnkosten werden gemeldet', 'Doppelt gezählt' in r['t'] and 'ist schon in der Miete enthalten' in r['t'])
-    check('B4 Aufteilung unter Miete sichtbar, zählt nicht nochmals', 'Testkonto Wohnen' in r['t'] and 'zählt nicht nochmals' in r['t'])
-    before = r['out']
-    p.locator('[data-act="bkmerge"]').click(); p.wait_for_timeout(400); p.evaluate(close)
-    r = p.evaluate("""()=>{ const m = C.m[TODAY], pm = ymAdd(TODAY,-1), t = $('#main').innerText;
-      return {out:m.out, hyp:D.plan.t_hyp[TODAY], hypPrev:D.plan.t_hyp[pm], miete:D.plan.miete[TODAY], teile:D.settings.mieteTeile, warn:t.includes('Doppelt gezählt'), t, undo:!!S.undo}; }""")
-    check('B5 Zusammenfassen: Ausgaben um 1100 tiefer, Miete bleibt', abs(before - r['out'] - 1100) < .01 and r['miete'] == 1200, (before, r['out']))
-    check('B6 Frühere Monate unverändert, Rückgängig vorhanden', r['hypPrev'] == 600 and r['undo'], r['hypPrev'])
-    check('B7 Hypothek und Nebenkosten stehen als Aufteilung unter der Miete', not r['warn'] and 'Hypothek CHF 600' in r['t'] and 'Nebenkosten CHF 500' in r['t'], r['teile'])
-    # B8: Monat wechseln
-    nx = p.evaluate("()=>ymAdd(TODAY,1)")
-    p.locator('[data-act="bkm"]').nth(1).click(); p.wait_for_timeout(200)
-    check('B8 Monat wechseln mit ›', p.evaluate("()=>S.bkM") == nx)
-    # B9: Antippen einer Kategorie öffnet den Budget-Dialog
-    p.locator('[data-act="budedit"][data-c="lebensmittel"]').first.click(); p.wait_for_timeout(300)
-    check('B9 Kategorie antippen öffnet «Ändern»', p.evaluate("()=>$('#dlg').open"))
-    p.evaluate(close)
+      return {out:m.out, inc:m.inc, t, band:!!$('#main #bdband'), xl:!!$('#main #bdxl'), klar:!!$('#main .bdiff'), ok:t.includes(chf0(m.inc))}; }""")
+    # 1.99.0: Auf Wunsch wieder die bisherige Übersicht mit Karten (wie bis 1.97.8) statt des einen Blocks aus 1.98.0
+    check('B1 Übersicht wieder mit Karten wie bis 1.97.8 (Monatsbalken und Excel-Tabelle)', r['band'] and r['xl'] and not r['klar'], r)
+    check('B2 Einkommen = Wert der Monatsrechnung (wie Planen)', r['ok'], (r['inc'], r['out']))
+    x = p.evaluate("()=>{ S.view='budgetedit'; render(); return !!$('#main #bdxl'); }")
+    check('B3 Excel-Tabelle steht wieder auf der Übersicht, nicht zusätzlich unter Planen', not x, x)
+    p.evaluate("()=>{ S.view='budget'; render(); }")
     # B11–B15: Boxplot, gleiche Kennzahlen, volle Breite, Handy = PC
     p.evaluate("""()=>{ for(let i=1;i<=6;i++){ const m=ymAdd(TODAY,-i); D.tx.push({id:'bx'+i, d:m+'-10', acc:'pf', c:'lebensmittel', a:400+i*20, n:'Test'}); D.tx.push({id:'bi'+i, d:m+'-25', acc:'pf', c:'_inc', a:5000, n:'Testlohn'}); } calc(); }""")
-    bp = p.evaluate("""()=>{ const o={}; for(const v of ['budget','budgetedit','einkommen','analyse']){ if($('#dlg').open) $('#dlg').close(); S.view=v; render(); o[v]=$('#main').querySelectorAll('.bpcard .bpr:not(.bpax) .bpb').length; } return o; }""")
-    check('B11 Boxplot auf Übersicht, Planen, Einkommen und Analyse', all(v >= 1 for v in bp.values()), bp)
+    bp = p.evaluate("""()=>{ const o={}; for(const v of ['budgetedit','einkommen','analyse']){ if($('#dlg').open) $('#dlg').close(); S.view=v; render(); o[v]=$('#main').querySelectorAll('.bpcard .bpr:not(.bpax) .bpb').length; } return o; }""")
+    check('B11 Boxplot unter Planen, Einkommen und Analyse', all(v >= 1 for v in bp.values()), bp)
+    nb = p.evaluate("()=>{ S.view='budget'; render(); return $('#main').querySelectorAll('.bpcard').length; }")
+    check('B11b Übersicht ohne Boxplot (wie bis 1.97.8)', nb == 0, nb)
     st = p.evaluate("""()=>{ const r = bpCatRows().rows.find(x=>x.id==='lebensmittel'); return r && [r.st.min, r.st.med, r.st.max, r.st.n]; }""")
     check('B12 Boxplot-Werte stimmen (6 Monate 420–520, Median 470)', st and abs(st[0]-420) < .01 and abs(st[1]-470) < .01 and abs(st[2]-520) < .01 and st[3] == 6, st)
     k = p.evaluate("""()=>{ S.view='start'; render(); const side = document.querySelector('#nav1 .dhead')?.innerText || '';

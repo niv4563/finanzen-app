@@ -2,12 +2,63 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.2
+
+- **Kontoauszüge aller Banken auf einmal hochladen und abgleichen.** Unter Daten › Bankdatei importieren mehrere CSV-Dateien zusammen wählen – UBS, PostFinance Konto, PostFinance Kreditkarte, Revolut (CHF und EUR) und andere Banken mit Datum und Betrag. Die App erkennt selbst, zu welchem Konto eine Datei gehört (IBAN, Kartenkonto, schon vorhandene Buchungen) und merkt es sich.
+- **Erkennt, was schon in der App ist.** Vor dem Import zeigt die Vorschau pro Konto: neu · schon da · verbessert. Als «schon da» gilt eine Buchung auch, wenn sie in Wallet oder von Hand einen Tag verschoben, mit Gebühr oder (bei Fremdwährung) in CHF erfasst wurde. Nichts wird doppelt übernommen – dieselben Dateien nochmals hochladen ändert nichts.
+- **Überträge zwischen eigenen Konten** werden gepaart (Dauerauftrag aufs Sparkonto, Kreditkarte laden, Revolut aufladen, Umtausch) und zählen nicht als Ausgabe. Hat die Bank eine eigene Kategorie vergeben (z. B. Miete), bleibt diese bestehen.
+- **Aktuelle Kontostände aus der Datei** (UBS, Revolut). Am Schluss steht pro Konto «laut Datei» neben dem Stand in der App. PostFinance-Dateien enthalten keinen Kontostand – dort bleibt der Stand aus Wallet bzw. von Hand.
+- Revolut: Gebühren werden abgezogen, stornierte Zahlungen nicht übernommen, ausstehende markiert. Regelmässige Zahlungen (Daueraufträge, gleiche Zahlung in mindestens 3 Monaten) werden als geplante Zahlungen vorgeschlagen.
+- **Zahlungskontrolle:** Auf der Startseite steht, welche geplanten Zahlungen und Rechnungen diesen Monat noch offen oder schon überfällig sind. Bezahlt wird automatisch erkannt, sobald die Buchung in der App ist. Auf dem Handy kommt eine Mitteilung, wenn eine Zahlung 2 Tage nach ihrem Datum (Rechnung: am Tag nach der Fälligkeit) noch offen ist, und 3 Tage vor Monatsende eine Übersicht, was noch offen ist.
+- **Keine doppelten Buchungen mehr – für alle Banken und alle Importwege.** «Bankdatei hochladen» mit mehreren Dateien legte bisher alle Buchungen ins gewählte Konto und erkannte schon Vorhandenes (z. B. aus Wallet) nicht immer. Jetzt kommt jede Datei in ihr eigenes Konto. Was vielleicht schon da ist (Datum oder Betrag leicht anders), wird nicht übernommen, sondern zum Abhaken aufgelistet. Auch der Wallet-Import überspringt, was aus einer Bankdatei schon da ist.
+- **Überträge auch gegen schon vorhandene Buchungen:** Steht die Gegenbuchung schon in der App (z. B. aus Wallet), wird die neue Buchung ebenfalls Übertrag statt Einnahme oder Ausgabe.
+- **Doppelte bereinigen:** Unter Daten zeigt «Hochladen prüfen» ein fehlerhaftes Hochladen (mehrere Dateien in ein Konto oder viele Doppelte) – «Rückgängig» legt diese Buchungen ins Archiv, danach die Dateien nochmals hochladen. «Doppelte Buchungen prüfen» findet einzelne Doppelte der letzten 2 Monate (auch im falschen Konto; ältere Buchungen bleiben unverändert) und legt die Bankbuchung ins Archiv; Kategorie und Übertrag bleiben erhalten. Nichts wird gelöscht, Rückgängig ist möglich. Nach jedem Import prüft die App selbst.
+- **Neues Hochladen behebt alte Fehler:** Die Bankdatei gilt für ihr Konto und ihren Zeitraum als massgebend. Früher übernommene Bankbuchungen, die laut Datei im falschen Konto liegen oder doppelt sind, kommen beim nächsten Hochladen automatisch ins Archiv – vorher in der Vorschau aufgelistet und abwählbar, mit Rückgängig. Buchungen aus Wallet oder von Hand werden nie angefasst.
+- Die Dateien bleiben auf dem Gerät; es wird nichts verschickt.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich- und 19 Doppelte-Tests, alle bestanden.
+
+## 1.99.1
+
+- **Geldfluss: Zeigen, wie das Geld nach einer Ausgabe weiterfliesst.** Am Ausgang eines Ausgaben-Kästchens einen Draht zu weiteren Ausgaben ziehen – z. B. von «Miete» zu «Hypothek» und «Nebenkosten». Das Kästchen zeigt «↳ fliesst weiter CHF … · bleibt CHF …», das Ziel «CHF … fliesst von Miete weiter». Nur Anzeige: zählt weder im Total noch in einer Sammelbox doppelt; Budget und Planen ändern sich nicht.
+- **Mitteilung, wenn ein Budget fast aufgebraucht ist** – jetzt auch auf dem Handy: einmal bei 90 % und einmal bei 100 % pro Kategorie und Monat (Lebenskosten und Freizeit). Ohne «Namen und Beträge zeigen» nur «Ein Budget ist fast aufgebraucht».
+- **Kreditkarten-Abzahlung nur noch aus einer Quelle.** Steht im Budget eine «Rückzahlung Kreditkarte», gilt dieser Betrag überall (Mein Plan, Coach, Kreditkarten-Wächter, Geldfluss). Änderst du den Abzahlbetrag in Mein Plan, wird er ab diesem Monat ins Budget übernommen. Beim ersten Start wird nichts überschrieben.
+- **Monatsabschluss mit zwei neuen Schritten:** «Kontostand mit Bankauszug vergleichen» – Abweichungen werden mit Grund festgehalten, Kontostände und Buchungen bleiben unverändert. «Nicht ausgegebenes Budget verteilen» – Rest bei Lebenskosten und Freizeit dem Notgroschen oder Eigenheim im nächsten Monat zuteilen (mit Rückgängig) oder bewusst auf dem Konto lassen.
+- **Sicherung prüfen:** Nach jeder Sicherung und sonst jede Woche prüft die App auf dem Handy, ob sich die neueste Sicherungsdatei öffnen lässt und vollständig ist. Ergebnis unter Daten & Sicherheit, bei einem Problem mit «Jetzt sichern». Es wird nichts verändert.
+- **Planen aufgeräumt:** ohne die Karten, die schon auf der Übersicht stehen (Abstimmung, Monatsbalken); das Einkommen verweist auf den Reiter «Einkommen».
+- **Geldfluss auf dem Handy:** zeigt jetzt die Liste aller Verbindungen des Plans (bearbeiten weiterhin am PC).
+- **Geld genau rechnen:** Summen in den neuen Teilen werden in ganzen Rappen gerechnet – keine Rundungsfehler wie 0.1 + 0.2 = 0.30000000000000004.
+- Die fachlichen Tests (Kern, Budget, Einkommen, Geldfluss, Funktionen) laufen jetzt bei jeder Veröffentlichung automatisch mit und stoppen sie bei einem Fehler.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss- und 21 Funktions-Tests, alle bestanden.
+
+## 1.99.0
+
+- **Budget-Übersicht wieder wie vorher.** Die Übersicht zeigt wieder die Karten wie bis 1.97.8: Monatsbalken, Tabelle «Aufbau wie deine Excel-Tabelle» und die Monatsliste. Der eine Block aus 1.98.0 ist entfernt. Die Excel-Tabelle steht wieder auf der Übersicht statt unter Planen. Der Boxplot bleibt unter Planen, Einkommen und Analyse.
+- **Neu auf der Startseite: «Alltagsbudget bis zum Lohn».** Für jede Alltags-Kategorie (z. B. Lebensmittel, Restaurant & Take Away, Haushalt) siehst du, wie viel Budget seit dem letzten Lohn noch übrig ist und wie viel du pro Tag ausgeben kannst. Ein Balken mit Strich für heute zeigt, ob das Tempo passt («Im Plan», «Knapp», «Zu schnell», «Überzogen»). Läuft eine Kategorie zu schnell, steht dort der höchste Betrag pro Tag, mit dem es bis zum Lohn reicht. Deckt nicht verplantes Budget einen Überzug, sagt die Karte das – dann musst du dir keine Sorgen machen. Einkäufe ohne Kategorie werden gemeldet, damit die Zahlen stimmen. «Kategorien wählen» legt fest, welche Kategorien erscheinen. Antippen einer Zeile ändert das Budget.
+- **Geldfluss: neuer Knopf «Automatik».** Aussehen und Bedienung des Geldflusses bleiben wie seit 1.95. Monat und Zukunft kommen aus dem Budget, «effektiv» aus den ausgeführten Buchungen. Neu wählbar:
+  - **Überträge automatisch erkennen** – auch ohne Markierung «Übertrag»: Gegenbuchung auf dem anderen Konto (gleicher Betrag, höchstens 3 Tage), Zielkonto, eigene IBAN oder Kontoname im Text, Dauerauftrag, Zahlung an die Kreditkarte. Zählt bei «effektiv» an den Drähten statt als Ausgabe oder Einnahme. Auf Wunsch einmalig als Übertrag markieren, mit Rückgängig.
+  - **Vergleich Bisher · Jetzt · Zukunft** als zuklappbare Karte unter dem Geldfluss: Ø echte Buchungen der letzten 12 Monate, Budget dieses Monats und Ø Budget der nächsten 12 Monate, mit Prozent vom Einkommen.
+  - **Zwecke über Zwischenkonten** (z. B. Steuern übers Sparkonto) zählen nicht mehr als «gespart».
+- Erkannte Überträge zählen im Alltagsbudget nie als Ausgabe.
+- **Neu: Sammeldatei mit mehreren Konten.** Unter «Bankdatei hochladen» lässt sich eine Excel-Sammeldatei «Finanzen-Import» mit einem Blatt pro Konto hochladen – alle Konten auf einmal. Die App erkennt jedes Konto über IBAN, Kartenkonto oder Namen (einmal fragen, auch «neues Konto anlegen») und ordnet die Kategorien aus der Datei den eigenen Kategorien zu (wird gemerkt).
+  - **Vorschau vor dem Import:** pro Konto, wie viele Buchungen neu sind, wie viele schon in der App sind (gleiches Konto, gleicher Betrag, höchstens 3 Tage auseinander – auch aus Wallet) und welche bestehenden verbessert werden (Kategorie ergänzt oder als Übertrag erkannt).
+  - **Überträge** zwischen eigenen Konten kommen gepaart mit Gegenkonto – auch Umtausch CHF ↔ EUR mit verschiedenen Beträgen.
+  - **Regelmässige Zahlungen** (Blatt «Regelmässig») werden geplante Zahlungen bzw. Überträge. Danach zeigt die App, was diesen Monat schon abgebucht ist und was noch kommt.
+  - Kontostand aus der Saldo-Spalte, zweites Hochladen derselben Datei ergibt nichts doppelt, Rückgängig möglich.
+- Der Geldfluss-Plan mit Kästchen und Drähten bleibt so, wie er seit 1.95 aussieht.
+- 101 Kern-Tests (neu: 9 Tests zu Alltagsbudget und Automatik, 7 zur Sammeldatei), Tests zur Budget-Übersicht angepasst – alle bestanden.
+
 ## 1.98.0
 
 - **Finanzen als Windows-App.** Die PC-Version lässt sich jetzt als eigenes Programm installieren: eigenes Fenster ohne Adressleiste, Eintrag im Startmenü, an die Taskleiste anheftbar, mit dem «Fr.»-Symbol. In Edge oder Chrome die PC-Version öffnen und «App installieren» wählen – oder unter Einstellungen › Daten & Sicherheit › «Als Windows-App installieren». Neue Versionen kommen von selbst beim nächsten Öffnen.
 - Deine Daten bleiben wie bisher verschlüsselt auf dem PC. App-Fenster und Webseite zeigen dieselben Daten. Ohne Internet startet die zuletzt geladene Version; gespeichert werden dafür nur die Programmdateien, nie deine Daten. Anfragen an Wallet, GitHub oder Google werden nicht zwischengespeichert.
-- Die Android-App bleibt unverändert.
-- 85 Kern-Tests, alle bestanden (neu: 6 Tests zur Windows-App, u. a. «vom Browser als installierbar erkannt»).
+- **Budget › Übersicht neu: ein klarer Block.** Pro Monat steht Einkommen − Ausgaben = Rest, darunter die Kategorien nach Gruppe. Antippen ändert den Betrag. Die früheren drei Blöcke mit unterschiedlichen Zahlen sind weg; die Tabelle «Aufbau wie deine Excel-Tabelle» steht jetzt unter Planen.
+- **Miete zählt nur einmal.** Was vom Konto der Miete weiterbezahlt wird (z. B. Hypothek und Nebenkosten), steht nur als Aufteilung unter der Miete. Sind Hypothek oder Nebenkosten zusätzlich budgetiert, meldet die App «Doppelt gezählt» und fasst sie auf Tipp unter der Miete zusammen – ab diesem Monat, mit Rückgängig, ohne etwas zu löschen.
+- **Neuer Reiter Budget › Einkommen.** Lohn und Nebeneinkommen im Budget Monat für Monat ändern – auf dem Handy gleich gut wie am PC: nur dieser Monat, ab diesem Monat oder ganzes Jahr (z. B. 13. Monatslohn).
+- **Boxplot** unter Budget › Übersicht, Planen, Einkommen und Analyse: zeigt pro Kategorie, wie stark die letzten 12 Monate schwanken (Box = mittlere Hälfte, Strich = typischer Monat, ◆ = Budget). Antippen ändert das Budget, «Als Tabelle anzeigen» zeigt alle Zahlen.
+- **Gleiche Angabe = gleicher Wert auf jedem Reiter.** «Verfügbar» zählt überall dieselben Alltagskonten wie die Heute-Karte. Der Finanz-Coach nimmt Notgroschen, Notgroschen-Ziel und Ausgaben pro Monat aus derselben Rechnung wie Konten und Mein Plan. Rechner mit festem Abzahlbetrag heissen «Karte abbezahlt bei CHF …/Mt.» bzw. «Schulden weg bei CHF …/Mt.» statt «Schuldenfrei». In der Prognose steht «Sparquote laut Budget».
+- **PC nutzt die ganze Fensterbreite.** Handy und PC zeigen dieselben Budget-Reiter (inkl. Geldfluss).
+- Die Android-App bleibt sonst unverändert.
+- 85 Kern-Tests, 16 Budget-Tests und 7 Einkommen-Tests, alle bestanden.
 
 ## 1.97.8
 
