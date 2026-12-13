@@ -23,8 +23,14 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 
 - **Finanzen als Windows-App.** Die PC-Version lässt sich jetzt als eigenes Programm installieren: eigenes Fenster ohne Adressleiste, Eintrag im Startmenü, an die Taskleiste anheftbar, mit dem «Fr.»-Symbol. In Edge oder Chrome die PC-Version öffnen und «App installieren» wählen – oder unter Einstellungen › Daten & Sicherheit › «Als Windows-App installieren». Neue Versionen kommen von selbst beim nächsten Öffnen.
 - Deine Daten bleiben wie bisher verschlüsselt auf dem PC. App-Fenster und Webseite zeigen dieselben Daten. Ohne Internet startet die zuletzt geladene Version; gespeichert werden dafür nur die Programmdateien, nie deine Daten. Anfragen an Wallet, GitHub oder Google werden nicht zwischengespeichert.
-- Die Android-App bleibt unverändert.
-- 85 Kern-Tests, alle bestanden (neu: 6 Tests zur Windows-App, u. a. «vom Browser als installierbar erkannt»).
+- **Budget › Übersicht neu: ein klarer Block.** Pro Monat steht Einkommen − Ausgaben = Rest, darunter die Kategorien nach Gruppe. Antippen ändert den Betrag. Die früheren drei Blöcke mit unterschiedlichen Zahlen sind weg; die Tabelle «Aufbau wie deine Excel-Tabelle» steht jetzt unter Planen.
+- **Miete zählt nur einmal.** Was vom Konto der Miete weiterbezahlt wird (z. B. Hypothek und Nebenkosten), steht nur als Aufteilung unter der Miete. Sind Hypothek oder Nebenkosten zusätzlich budgetiert, meldet die App «Doppelt gezählt» und fasst sie auf Tipp unter der Miete zusammen – ab diesem Monat, mit Rückgängig, ohne etwas zu löschen.
+- **Neuer Reiter Budget › Einkommen.** Lohn und Nebeneinkommen im Budget Monat für Monat ändern – auf dem Handy gleich gut wie am PC: nur dieser Monat, ab diesem Monat oder ganzes Jahr (z. B. 13. Monatslohn).
+- **Boxplot** unter Budget › Übersicht, Planen, Einkommen und Analyse: zeigt pro Kategorie, wie stark die letzten 12 Monate schwanken (Box = mittlere Hälfte, Strich = typischer Monat, ◆ = Budget). Antippen ändert das Budget, «Als Tabelle anzeigen» zeigt alle Zahlen.
+- **Gleiche Angabe = gleicher Wert auf jedem Reiter.** «Verfügbar» zählt überall dieselben Alltagskonten wie die Heute-Karte. Der Finanz-Coach nimmt Notgroschen, Notgroschen-Ziel und Ausgaben pro Monat aus derselben Rechnung wie Konten und Mein Plan. Rechner mit festem Abzahlbetrag heissen «Karte abbezahlt bei CHF …/Mt.» bzw. «Schulden weg bei CHF …/Mt.» statt «Schuldenfrei». In der Prognose steht «Sparquote laut Budget».
+- **PC nutzt die ganze Fensterbreite.** Handy und PC zeigen dieselben Budget-Reiter (inkl. Geldfluss).
+- Die Android-App bleibt sonst unverändert.
+- 85 Kern-Tests, 16 Budget-Tests und 7 Einkommen-Tests, alle bestanden.
 
 ## 1.97.8
 
