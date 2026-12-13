@@ -180,7 +180,7 @@ with sync_playwright() as pw:
       const sel = [{sheet:Y, year:+Y, months:ms, pos}], mapping = pos.map(x=>({lab:x.lab, sec:x.sec, id:xlAuto3(x.lab, x.sec)})), map = {}; mapping.forEach(m=>map[m.lab]=m.id);
       const fit = map['Fitness']; D.flags.kern1973 = false;
       xlsxApply3(sel, ms[0], ms[11], map, mapping, {zero:true});
-      if($('#dlg').open) $('#dlg').close(); S.view='budgetedit'; S.ym=ms[0]; render();
+      if($('#dlg').open) $('#dlg').close(); S.view='budget'; S.ym=ms[0]; render();
       const rows=[...document.querySelectorAll('#bdxl tbody tr:not(.bdsec)')].map(r=>r.querySelector('th .bdcn')?.innerText).filter(Boolean);
       const mob=[...document.querySelectorAll('#bdxl tbody tr')].find(r=>/Mobile/.test(r.innerText))?.children[1]?.innerText;
       const r1 = {fit, fitName:D.cats.find(c=>c.id===fit)?.name, studioArch:!!D.cats.find(c=>c.id==='tstudio').archived, studioPlan:+(D.plan.tstudio?.[ms[3]]||0),
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     print('H – Internet & TV und Mobile getrennt')
     p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
     h = p.evaluate("""()=>{ D.cats = D.cats.filter(c=>!/internet|mobile|handy|\\btv\\b/i.test(c.name)); D.flags.tel1974 = false; D.settings.bdPin = []; calc();
-      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budgetedit'; S.ym=Y+'-01'; render();
+      const Y=ymAdd(TODAY,1).slice(0,4); S.view='budget'; S.ym=Y+'-01'; render();
       const rows0=[...document.querySelectorAll('#bdxl tbody th .bdcn')].map(e=>e.innerText);
       const net=D.cats.find(c=>c.name==='Internet & TV'), mob=D.cats.find(c=>c.name==='Mobile');
       // falsch gelernte Zuordnung: Internet & TV → Mobile
@@ -309,6 +309,43 @@ with sync_playwright() as pw:
         check('L6 Daten & Sicherheit zeigt «Als Windows-App installieren» mit Anleitung', 'Als Windows-App installieren' in card and 'Edge' in card, '')
     else:
         check('L0 Android-/iPhone-Build ohne Manifest und Offline-Teil', not (root / 'manifest.webmanifest').exists() and not (root / 'sw.js').exists(), '')
+
+    # Geldfluss-Diagramm (1.99.0): Budget und echte Buchungen, Durchlauf über das Sparkonto (Steuern)
+    print('M – Geldfluss-Diagramm')
+    p.evaluate(r"""() => { if($('#dlg').open) $('#dlg').close();
+      D = blank(); const T = TODAY, at = new Date().toISOString();
+      D.accounts.forEach(a=>a.startYm = ymAdd(T,-13));
+      D.accounts.push({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, startYm:ymAdd(T,-13), start:0, out:0, outM:{}, abos:false});
+      D.cats.push({id:'steuern', name:'Steuern', group:'fix', acc:'spar'}, {id:'restaurant', name:'Restaurant', group:'freizeit', acc:null});
+      let n = 0; const tx = (d,acc,c,a,x={}) => D.tx.push(Object.assign({id:'g'+(n++), d, acc, c, a, n:'Test', created:at}, x));
+      for(let i=-12;i<=12;i++){ const ym = ymAdd(T,i); D.income[ym] = 6000; const P = (c,v) => ((D.plan[c] ??= {})[ym] = v);
+        P('miete',1500); P('lebensmittel',600); P('sparen',400); P('steuern',500); P('restaurant',250); }
+      for(let i=-12;i<=-1;i++){ const ym = ymAdd(T,i);
+        tx(ym+'-25','pf','_inc',6000); tx(ym+'-02','pf','miete',1500); tx(ym+'-05','kk','lebensmittel',550); tx(ym+'-12','kk','restaurant',300);
+        tx(ym+'-26','pf',null,0,{c:BK_TRANSFER,ta:900,toAcc:'spar'}); tx(ym+'-27','pf',null,0,{c:BK_TRANSFER,ta:850,toAcc:'kk'}); }
+      tx(ymAdd(T,-4)+'-15','spar','steuern',6000);
+      _ntgC.k = null; calc(); S.gdCat = false; return true; }""")
+    GD = r"""(m) => { S.gdMode = m; S.gdYm = TODAY; const G = gdBuild(m), Lay = gdLayout(G, 1000), s = gdSummary(G), L = {};
+      for(const l of (Lay ? Lay.links : [])) L[l.S.l + '>' + l.T.l] = Math.round(l.v);
+      return {L, s:{inc:Math.round(s.inc), aus:Math.round(s.aus), spar:Math.round(s.spar), rest:Math.round(s.rest)}, n:G.months.length}; }"""
+    g = p.evaluate(GD, 'monat')
+    m = p.evaluate("() => { const m = C.m[TODAY]; return {inc:m.inc, out:m.out}; }")
+    check('M1 Monat: Lohn → Privatkonto = Einkommen laut Budget', g['L'].get('Lohn>Privatkonto') == round(m['inc']), g['L'])
+    check('M2 Monat: Steuern laufen übers Sparkonto (Privatkonto → Sparkonto 900, Sparkonto → Steuern 500)', g['L'].get('Privatkonto>Sparkonto') == 900 and g['L'].get('Sparkonto>Steuern') == 500, g['L'])
+    check('M3 Monat: Restaurant und Lebensmittel über die Karte (wie bisher bezahlt)', g['L'].get('Privatkonto>Test Visa') == 850 and g['L'].get('Test Visa>Freizeit') == 250, g['L'])
+    check('M4 Monat: gleiche Summen wie Budget › Übersicht', near(g['s']['aus'] + g['s']['spar'], m['out']) and near(g['s']['rest'], m['inc'] - m['out']) and g['s']['spar'] == 400, (g['s'], m))
+    g = p.evaluate(GD, 'ist')
+    check('M5 Bisher: Ø 12 Monate, Steuern Ø 500 vom Sparkonto', g['n'] == 12 and g['L'].get('Sparkonto>Steuern') == 500 and g['L'].get('Einkommen>Privatkonto') == 6000, g)
+    check('M6 Bisher: Steuern nicht doppelt als Sparen gezählt (gespart 400 = 900 − 500)', g['s']['spar'] == 400 and g['s']['aus'] == 2850 and g['s']['rest'] == 2750, g['s'])
+    g = p.evaluate(GD, 'zukunft')
+    check('M7 Zukunft: Ø der nächsten 12 Monate aus dem Budget', g['n'] == 12 and g['L'].get('Sparkonto>Steuern') == 500, g)
+    e0 = len(errs)
+    btn = p.evaluate("() => { S.view = 'geldfluss'; render(); return !!document.querySelector('#main [data-go=flbild]'); }")
+    check('M8 Knopf «Geldfluss-Diagramm erstellen» im Geldfluss; Kästchen-Plan bleibt', btn, '')
+    for mode in ['ist', 'monat', 'zukunft']:
+        ok = p.evaluate("m => { S.gdMode = m; S.gdCat = true; S.view = 'flbild'; render(); return !!document.querySelector('#main .gdsvg path.gdl') && document.querySelectorAll('#main .gdsvg rect').length > 3; }", mode)
+        check(f'M9 Diagramm «{mode}» wird gezeichnet (auch mit Kategorien)', ok and len(errs) == e0, errs[-1:])
+    p.evaluate("() => { S.gdCat = false; }")
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

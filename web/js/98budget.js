@@ -62,12 +62,7 @@ function bkMerge(){
   if(parts.length) D.settings.mieteTeile = parts;
   calc(); save(); S.undo = {snap, label: 'Unter Miete zusammengefasst'}; render(); toastMsg('Zusammengefasst – zählt nur noch einmal');
 }
-TITLES.budget = 'Budget';
-CUSTOM_V.budget = vBudgetKlar;
+// 1.99.0: Auf Wunsch wieder die bisherige Budget-Übersicht mit Karten (wie bis 1.97.8). vBudgetKlar wird nicht mehr angezeigt.
 document.addEventListener('click', e => { const a = e.target.closest('[data-act="bkm"],[data-act="bkmerge"]'); if(!a || !D) return; e.stopPropagation();
   if(a.dataset.act === 'bkmerge') return bkMerge(); if(!a.dataset.m) return; S.bkM = a.dataset.m; render(); }, true);
-// Die Tabelle «Aufbau wie deine Excel-Tabelle» steht neu unter Budget › Planen (nicht mehr auf der Übersicht).
-render = (prev => function(){ const r = prev.apply(this, arguments);
-  try{ if(D && !S.locked && S.view === 'budgetedit' && !$('#bdxl') && typeof bdXlHtml === 'function'){ const m = $('#main'), t = m?.querySelector(':scope > .hubtabs');
-    const h = bdXlHtml((S.ym || TODAY).slice(0, 4)); t ? t.insertAdjacentHTML('afterend', h) : m?.insertAdjacentHTML('afterbegin', h); } }catch(e){ console.warn(e); }
-  return r; })(render);
+// 1.99.0: Die Tabelle «Aufbau wie deine Excel-Tabelle» steht wieder auf der Übersicht (wie bis 1.97.8), nicht unter Planen.

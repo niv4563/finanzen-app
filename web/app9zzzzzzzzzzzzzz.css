@@ -1,0 +1,19 @@
+/* 1.99.0 Geldfluss-Diagramm: Kästchen wie im Geldfluss-Plan, Ströme nach Betrag */
+.gdwrap{overflow-x:auto;padding:12px}
+.gdsvg{display:block;max-width:none;font-family:inherit}
+.gdl{fill:none;stroke-opacity:.32;cursor:pointer;transition:stroke-opacity .15s}
+.gdl:hover,.gdl.on{stroke-opacity:.6}
+.gdn{cursor:pointer}
+.gdbox{fill:var(--card);stroke-width:1.5;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.gdn:hover .gdbox,.gdn.on .gdbox{stroke-width:2.5}
+.gdt0{font-size:10.5px;font-weight:650;letter-spacing:.02em}
+.gdt1{font-size:13.5px;font-weight:700;fill:var(--ink)}
+.gdt2{font-size:12px;fill:var(--ink)}
+.gdt3{font-size:11px;fill:var(--muted)}
+.gdks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.gdk{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.gdk b{font-size:17px}
+.gdcta{border-left:4px solid var(--acc)}
+.gdcmp td:first-child{text-align:left}
+.gdcmp .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.gdcmp tr.gdsp td{border-top:2px solid var(--line)}
