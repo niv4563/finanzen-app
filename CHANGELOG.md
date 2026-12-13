@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.5
+
+- **Fremdwährungskonten richtig (z. B. Revolut EUR):** Beim Hochladen wurden EUR-Beträge bisher übernommen, als wären es CHF. Jetzt rechnet die App in CHF um – zum Kurs aus deinen eigenen, schon vorhandenen Buchungen (Wallet hat sie in CHF), sonst zum Tageskurs oder deinem eigenen Kurs. Der Originalbetrag bleibt sichtbar (z. B. «EUR 20.00»). Früher falsch übernommene EUR-Buchungen werden beim nächsten Hochladen umgerechnet (Teil von «alte Fehler beheben», Rückgängig möglich). Der Kontostand bleibt in EUR und wird für die Summen umgerechnet.
+- **Abschied von Wallet:** Unter Daten › Ohne Wallet arbeiten «Wallet abschliessen» – danach fragt die App bei einem Wallet-Export nach (nur noch als Archiv). Deine Wallet-Buchungen bleiben unverändert.
+- Statistiken wie in Wallet sind unter Analyse › Rückblick (Saldo, Ausblick, Cashflow, Ausgaben, Kredit) und Bericht vorhanden.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 23 Bankabgleich-, 20 Doppelte-, 13 Rechen- und 21 Wallet-Tests, alle bestanden.
+
 ## 1.99.4
 
 - **Wie Wallet – was bisher fehlte:**

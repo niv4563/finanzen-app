@@ -82,6 +82,7 @@ SEED = r"""() => { D = blank(); const add = (id, name, x) => D.accounts.push(Obj
   tx('2026-06-08', 'pf', -42.5, 'Giro · Testladen');
   tx('2026-06-08', 'rc', 50.75, 'Revolut Aufladung', BK_TRANSFER);
   tx('2026-06-06', 're', -21.4, 'Giro · Testbistro Paris');
+  D.fx = {manual:{EUR:1.07}};   // eigener Kurs (erfunden), damit der Test ohne Internet läuft
   calc(); render(); return true; }"""
 
 fails = []; passed = 0
@@ -144,6 +145,9 @@ with sync_playwright() as pw:
     check('B11 Kontostand aus der Datei (UBS, Revolut ohne ausstehende), PostFinance ohne Saldo bleibt',
           bal['hh'] == 1350 and bal['hs'] == 400 and bal['rc'] == 40.5 and bal['re'] == 20 and bal['pf'] is None, bal)
     check('B12 Abschluss zeigt Kontostände laut Datei', 'Kontostände' in t and 'laut Datei EUR 20.00' in t and 'Datei ohne Kontostand' in t, t[-700:])
+    r = p.evaluate("()=>D.tx.filter(t=>t.bacc==='re' && t.src==='bank').map(t=>[t.n.slice(0,30), t.sa, t.oa, t.ocur])")
+    check('B15 Fremdwährung: neue EUR-Buchung in CHF umgerechnet (10 EUR × 1.07 = 10.70), Originalbetrag bleibt', any('Testmarkt' in x[0] and x[1] == -10.7 and x[2] == -10 and x[3] == 'EUR' for x in r), r)
+    check('B16 Abschluss nennt den Kurs', 'Fremdwährung in CHF umgerechnet' in t and '1 EUR = CHF 1.0700' in t, t[-500:])
     p.evaluate(CLOSE); n1 = p.evaluate("()=>D.tx.length")
     p.evaluate("(fs)=>bkImportFiles(Object.entries(fs).map(([n,t])=>new File([t],n)))", FILES); p.wait_for_timeout(1200)
     p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(1000)

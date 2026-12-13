@@ -100,6 +100,10 @@ with sync_playwright() as pw:
     check('W18 Karte «Ohne Wallet arbeiten»: Privatkonto aktuell', 'Ohne Wallet arbeiten' in t and '✓ aktuell' in t, t)
     r = p.evaluate("()=>notifyItems().filter(x=>x.id===2100).map(x=>new Date(x.at).toISOString().slice(0,10))")
     check('W19 Erinnerung «Kontoauszüge hochladen» am 1. des nächsten Monats', r == ['2027-01-01'] or r == ['2026-12-31'], r)
+    # W20 Wallet abschliessen
+    p.evaluate("()=>{ S.view='daten'; render(); }"); p.wait_for_timeout(300)
+    p.click('[data-act="wldone"]'); p.wait_for_timeout(200); p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(300)
+    check('W20 Wallet abschliessen: Datum festgehalten, Hinweis sichtbar', p.evaluate("()=>D.settings.walletDone==='2026-12-13' && /Wallet abgeschlossen/.test($('#wldone')?.innerText||'')"))
     check('Keine JavaScript-Fehler', not errs, errs[:3])
     b.close()
 
