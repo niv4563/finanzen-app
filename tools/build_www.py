@@ -28,12 +28,17 @@ vendor = {
     # PDF lesen (Verträge, Rechnungen): Mozilla pdf.js – als .js abgelegt, damit jeder Server den richtigen Typ meldet
     'pdfjs-dist/build/pdf.min.mjs': 'vendor/pdf/pdf.min.js',
     'pdfjs-dist/build/pdf.worker.min.mjs': 'vendor/pdf/pdf.worker.min.js',
+    # Schriften (SIL Open Font License, lokal – kein Nachladen aus dem Internet)
+    '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2': 'vendor/fonts/source-sans-3.woff2',
+    '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2': 'vendor/fonts/source-serif-4.woff2',
 }
 for a, b in vendor.items():
     assert (nm / a).is_file(), f'{a} fehlt – zuerst «npm install» ausführen'
     (out / b).parent.mkdir(parents=True, exist_ok=True); shutil.copy(nm / a, out / b)
 for d in ['cmaps', 'standard_fonts']:
     shutil.copytree(nm / 'pdfjs-dist' / d, out / 'vendor' / 'pdf' / d)
+for lic in ['@fontsource-variable/source-sans-3/LICENSE', '@fontsource-variable/source-serif-4/LICENSE']:
+    if (nm / lic).is_file(): shutil.copy(nm / lic, out / 'vendor' / 'fonts' / (lic.split('/')[1] + '-LICENSE.txt'))
 for lic in ['tesseract.js/LICENSE.md', 'tesseract.js-core/LICENSE', 'jsqr/LICENSE', 'pdfjs-dist/LICENSE']:
     if (nm / lic).is_file(): shutil.copy(nm / lic, out / 'vendor' / (lic.split('/')[0] + '-LICENSE.txt'))
 (out / 'vendor' / 'qrcode-generator-LICENSE.txt').write_text('QR Code Generator for JavaScript\nCopyright (c) 2009 Kazuhiko Arase\nLicensed under the MIT license: https://opensource.org/licenses/MIT\nThe word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.\n', encoding='utf-8')
@@ -70,7 +75,7 @@ if channel == 'web':
                   {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
                   {'src': 'icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
     (out / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8')
-    shell = ['./', 'index.html', 'app.js', 'app.css', 'build-info.js', 'manifest.webmanifest'] + icons
+    shell = ['./', 'index.html', 'app.js', 'app.css', 'build-info.js', 'manifest.webmanifest', 'vendor/fonts/source-sans-3.woff2', 'vendor/fonts/source-serif-4.woff2'] + icons
     sw = (pathlib.Path(__file__).resolve().parent / 'sw_template.js').read_text(encoding='utf-8')
     sw = sw.replace('__CACHE__', json.dumps('finanzen-' + version + '-' + (build or '0'))).replace('__SHELL__', json.dumps(shell))
     (out / 'sw.js').write_text(sw, encoding='utf-8')

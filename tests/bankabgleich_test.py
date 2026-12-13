@@ -166,10 +166,10 @@ with sync_playwright() as pw:
           L == ['Testversicherung|true', 'Testgarage|true', 'Testabo|false'], L)
     p.evaluate("()=>{ S.view='start'; S.stab='konten'; render(); }"); p.wait_for_timeout(300)
     t = p.evaluate("()=>$('#zkcard')?.innerText || ''")
-    check('Z2 Karte auf der Startseite mit überfälligen Zahlungen', '2 überfällig' in t and 'Testgarage' in t and 'fällig seit' in t, t)
+    check('Z2 Karte auf der Startseite mit überfälligen Zahlungen, Summe richtig (80 + 240 + 15 = 335)', '2 überfällig' in t and 'Testgarage' in t and 'fällig seit' in t and 'CHF 335.00' in t, t)
     N = p.evaluate("()=>notifyItems().filter(x=>x.id>=1950).map(x=>[new Date(x.at).toISOString().slice(0,10), x.title, x.text])")
     check('Z3 Mitteilung: Abo noch nicht bezahlt (2 Tage nach Datum) und Übersicht 3 Tage vor Monatsende',
-          any(x[1] == 'Noch nicht bezahlt' and 'Testabo' in x[2] and x[0] == '2026-06-30' for x in N) and any(x[1] == 'Bis Monatsende noch offen' and x[0] == '2026-06-27' and '3 Zahlungen' in x[2] for x in N), N)
+          any(x[1] == 'Noch nicht bezahlt' and 'Testabo' in x[2] and x[0] == '2026-06-30' for x in N) and any(x[1] == 'Bis Monatsende noch offen' and x[0] == '2026-06-27' and '3 Zahlungen, zusammen CHF 335.00' in x[2] for x in N), N)
     N2 = p.evaluate("()=>{ D.settings.notifyDetail = false; const r = notifyItems().filter(x=>x.id>=1950).map(x=>x.title+' '+x.text); D.settings.notifyDetail = true; return r; }")
     check('Z4 Ohne «Namen und Beträge zeigen» keine Namen in der Mitteilung', N2 and all('Test' not in x and 'CHF' not in x for x in N2), N2)
     p.evaluate("()=>{ D.tx.push({id:'zz1', d:'2026-06-17', c:'versicherungen', a:80, sa:-80, n:'Testversicherung AG', acc:'pf'}); D.bills.find(b=>b.id==='bz1').status='bezahlt'; calc(); render(); }")

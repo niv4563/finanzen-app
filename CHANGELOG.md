@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.3
+
+- **Neues Erscheinungsbild «ruhig & edel».** Helle Kopfzeile statt dunklem Balken, eine Akzentfarbe (Tannengrün), Linien statt Schatten, mehr Ruhe zwischen den Flächen. Neue Schrift (Source Sans 3 für die Oberfläche, Source Serif 4 für Seitentitel und grosse Beträge) – in der App enthalten, kein Nachladen aus dem Internet. Ausgaben stehen in normaler Schrift; Rot nur noch bei echten Warnungen (z. B. über Budget, überfällig).
+- **Gleiche Farben überall:** Fixe Ausgaben, Grundbedürfnisse, Freizeit und Sparen haben jetzt in allen Balken, Tabellen und Diagrammen dieselbe Farbe (vorher z. B. «Fixe Ausgaben» grün im Budget-Balken, blau in der Tabelle). Diagrammfarben neu und geprüft: gut unterscheidbar, auch bei Farbsehschwäche.
+- Ruhigere Bedienelemente: Reiter als Unterstreichung, Woche/Monat/Jahr und Monatswahl hell statt dunkel, geplante Zahlungen ohne gestrichelte Kästen, Seitenleiste mit klaren Gruppen.
+- **Fehler behoben:**
+  - Kategorie-Symbole fehlten überall (leere Kreise) – eine zweite Symboltabelle hatte die erste überschrieben.
+  - «Noch offen im …» zeigte die Summe hundertmal zu klein (CHF 2.40 statt 240.00).
+  - Vorgemerkte Einnahmen (z. B. Lohn mit Datum in der Zukunft) erschienen als Ausgabe «(−6'200.00)»; «Bis zum Lohn» zählte sie als Ausgabe und schätzte zusätzlich einen Lohn. Jetzt Einnahme mit «+».
+  - Buchungen ohne gültige Kategorie zeigten «undefined».
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 19 Doppelte- und 13 Rechen-Tests, alle bestanden.
+
 ## 1.99.2
 
 - **Kontoauszüge aller Banken auf einmal hochladen und abgleichen.** Unter Daten › Bankdatei importieren mehrere CSV-Dateien zusammen wählen – UBS, PostFinance Konto, PostFinance Kreditkarte, Revolut (CHF und EUR) und andere Banken mit Datum und Betrag. Die App erkennt selbst, zu welchem Konto eine Datei gehört (IBAN, Kartenkonto, schon vorhandene Buchungen) und merkt es sich.
