@@ -13,3 +13,6 @@
 .atlist{border-top:1px solid var(--line)}
 .atrow{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .atrow .small{grid-column:1/-1}
+.fiprev{border-top:1px solid var(--line)}
+.firow{display:grid;grid-template-columns:1fr;padding:6px 0;border-bottom:1px solid var(--line)}
+.ficats{max-height:40vh;overflow:auto}

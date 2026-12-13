@@ -352,6 +352,50 @@ with sync_playwright() as pw:
       const after = D.tx.filter(t=>isTr(t)).length; render(); $('[data-act="undo"]')?.click(); const back = D.tx.filter(t=>isTr(t)).length; return {n, before, after, back, undo:!!S.undo}; }""")
     check('N9 Als Übertrag markieren – und Rückgängig stellt alles wieder her', mk['n'] >= 26 and mk['after'] == mk['before'] + mk['n'] and mk['back'] == mk['before'], mk)
     p.evaluate("() => { D.settings.flAutoTr = false; }")
+
+    # Sammeldatei «Finanzen-Import» (1.99.0): mehrere Konten, schon Vorhandenes erkennen, Überträge, regelmässige Zahlungen
+    print('P – Sammeldatei mit mehreren Konten')
+    p.evaluate(r"""() => { if($('#dlg').open) $('#dlg').close();
+      D = blank(); const at = new Date().toISOString();
+      D.accounts[0].name = 'Testbank Privatkonto'; D.accounts[1].name = 'Testbank Sparkonto';
+      D.accounts.push({id:'kk', name:'Test Visa', kind:'debt', grp:'karte', rate:12, startYm:'2026-01', start:0, out:0, outM:{}, abos:false});
+      D.cats.push({id:'abos', name:'Abos & Kommunikation', group:'fix'});
+      D.tx.push({id:'w1', d:'2026-11-12', acc:'pf', bacc:'pf', c:'_offen', a:40, sa:-40, imp:true, n:'TESTLADEN', created:at});            // schon da, ohne Kategorie
+      D.tx.push({id:'w2', d:'2026-11-20', acc:'pf', bacc:'pf', c:'_offen', a:300, sa:-300, imp:true, n:'LADUNG KARTE', created:at});         // schon da, kein Übertrag
+      calc(); return true; }""")
+    FI = r"""async () => {
+      const H = ['Datum','Betrag','Text','Kategorie','Übertrag','Gegenkonto','Saldo','Transaktions-Nr','Status','Hinweis'];
+      const sh = (name, meta, rows) => ({name, rows:[['Finanzen-Import:','Konto'], ['Kontoname:', name], ...meta, ['Währung:','CHF'], [], H, ...rows]});
+      const u8 = xlsxBuild([
+        sh('Testbank Privatkonto', [['IBAN:','CH00 0000 0000 0000 0000 1']], [
+          ['2026-11-12', -40, 'TESTLADEN', 'Lebensmittel', '', '', 960, '', '', ''],
+          ['2026-11-20', -300, 'LADUNG KARTE', 'Übertrag', 'ja', 'Test Visa', 660, '', '', ''],
+          ['2026-11-25', 5000, 'LOHN TESTFIRMA', 'Einnahmen', '', '', 5660, '', '', ''],
+          ['2026-11-26', -500, 'SPAREN', 'Übertrag', 'ja', 'Testbank Sparkonto', 5160, '', '', ''],
+          ['2026-11-28', -19.9, 'TESTSTREAM ABO', 'Abos & Kommunikation', '', '', 5140.1, '', '', '']]),
+        sh('Testbank Sparkonto', [['IBAN:','CH00 0000 0000 0000 0000 2']], [['2026-11-26', 500, 'SPAREN', 'Übertrag', 'ja', 'Testbank Privatkonto', 1500, '', '', '']]),
+        sh('Test Visa', [['Kartenkonto:','0000 1111 2222 3333']], [['2026-11-21', 300, 'LADUNG KARTENKONTO', 'Übertrag', 'ja', 'Testbank Privatkonto', '', '', '', ''], ['2026-11-22', -12.5, 'TESTCAFE', 'Restaurant', '', '', '', '', '', '']]),
+        {name:'Regelmässig', rows:[['Finanzen-Import:','Regelmässig'], [], ['Name','Art','Von Konto','Nach Konto','Betrag','Rhythmus','Tag','Kategorie','Erkennen an','Zuletzt','Nächstes Mal'],
+          ['Teststream', 'Zahlung', 'Testbank Privatkonto', '', 19.9, 'monatlich', 28, 'Abos & Kommunikation', 'teststream', '2026-11-28', '2026-12-28'],
+          ['Sparen', 'Übertrag', 'Testbank Privatkonto', 'Testbank Sparkonto', 500, 'monatlich', 26, 'Übertrag', 'sparen', '2026-11-26', '2026-12-26']]}]);
+      const sheets = (await xlsxRead(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength))).map(s => ({name:s.name, rows:(s.rows||[]).map(r => Array.from(r||[], c => c == null ? '' : c))}));
+      const P = fiParse(sheets), accOf = {}, catOf = {};
+      for(const a of P.accs) accOf[a.key] = fiGuessAcc(a);
+      for(const c of ['Lebensmittel','Einnahmen','Abos & Kommunikation','Restaurant']) catOf[c] = fiGuessCat(c) || '_offen';
+      const X = fiPlan(P, accOf, catOf); const n0 = D.tx.length; fiApply(P, X, true); if($('#dlg').open) $('#dlg').close();
+      const X2 = fiPlan(P, accOf, catOf);
+      const lad = D.tx.find(t => t.id === 'w2'), sp = D.tx.find(t => t.bacc === 'pf' && t.sa === -500), w1 = D.tx.find(t => t.id === 'w1');
+      return {isFile:fiIsFile(sheets), accs:P.accs.map(a => [a.name, a.list.length, accOf[a.key]]), rec:P.rec.length, neu:X.neu, da:X.da, besser:X.besser, added:D.tx.length - n0,
+        w1:w1.c, lad:[lad.c, lad.toAcc], sp:[sp?.c, sp?.toAcc], inc:catOf['Einnahmen'], plans:(D.plans||[]).filter(p => p.fi).map(p => [p.type, p.acc, p.to || '', p.freq]), neu2:X2.neu, rec2:X2.rec.filter(r => !r.exist).length,
+        bal:D.bal.pf?.v, balSpar:D.bal.spar?.v}; }"""
+    r = p.evaluate(FI)
+    check('P1 Sammeldatei erkannt: 3 Konten über IBAN/Kartenkonto bzw. Namen zugeordnet, Blatt «Regelmässig»', r['isFile'] and [a[2] for a in r['accs']] == ['pf', 'spar', 'kk'] and r['rec'] == 2, r)
+    check('P2 Schon Vorhandenes erkannt (gleiches Konto, Betrag, ±3 Tage) – nur Neues übernommen', r['da'] + r['besser'] == 2 and r['neu'] == 6 and r['added'] == 6, r)
+    check('P3 Bestehende Buchungen verbessert: Kategorie gesetzt, Ladung als Übertrag auf die Karte', r['w1'] == 'lebensmittel' and r['lad'] == ['_transfer', 'kk'], r)
+    check('P4 Übertrag zwischen eigenen Konten mit Gegenkonto (Privatkonto → Sparkonto)', r['sp'] == ['_transfer', 'spar'], r['sp'])
+    check('P5 Regelmässige Zahlungen als geplante Zahlung bzw. Übertrag übernommen', sorted(r['plans']) == [['out', 'pf', '', 'M'], ['tr', 'pf', 'spar', 'M']], r['plans'])
+    check('P6 Kontostand aus der Saldo-Spalte übernommen', abs((r['bal'] or 0) - 5140.1) < .01 and abs((r['balSpar'] or 0) - 1500) < .01, (r['bal'], r['balSpar']))
+    check('P7 Zweites Hochladen derselben Datei: nichts doppelt', r['neu2'] == 0 and r['rec2'] == 0, r)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

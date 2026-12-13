@@ -11,8 +11,13 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
   - **Vergleich Bisher · Jetzt · Zukunft** als zuklappbare Karte unter dem Geldfluss: Ø echte Buchungen der letzten 12 Monate, Budget dieses Monats und Ø Budget der nächsten 12 Monate, mit Prozent vom Einkommen.
   - **Zwecke über Zwischenkonten** (z. B. Steuern übers Sparkonto) zählen nicht mehr als «gespart».
 - Erkannte Überträge zählen im Alltagsbudget nie als Ausgabe.
+- **Neu: Sammeldatei mit mehreren Konten.** Unter «Bankdatei hochladen» lässt sich eine Excel-Sammeldatei «Finanzen-Import» mit einem Blatt pro Konto hochladen – alle Konten auf einmal. Die App erkennt jedes Konto über IBAN, Kartenkonto oder Namen (einmal fragen, auch «neues Konto anlegen») und ordnet die Kategorien aus der Datei den eigenen Kategorien zu (wird gemerkt).
+  - **Vorschau vor dem Import:** pro Konto, wie viele Buchungen neu sind, wie viele schon in der App sind (gleiches Konto, gleicher Betrag, höchstens 3 Tage auseinander – auch aus Wallet) und welche bestehenden verbessert werden (Kategorie ergänzt oder als Übertrag erkannt).
+  - **Überträge** zwischen eigenen Konten kommen gepaart mit Gegenkonto – auch Umtausch CHF ↔ EUR mit verschiedenen Beträgen.
+  - **Regelmässige Zahlungen** (Blatt «Regelmässig») werden geplante Zahlungen bzw. Überträge. Danach zeigt die App, was diesen Monat schon abgebucht ist und was noch kommt.
+  - Kontostand aus der Saldo-Spalte, zweites Hochladen derselben Datei ergibt nichts doppelt, Rückgängig möglich.
 - Der Geldfluss-Plan mit Kästchen und Drähten bleibt so, wie er seit 1.95 aussieht.
-- 94 Kern-Tests (neu: 9 Tests zu Alltagsbudget und Automatik), Tests zur Budget-Übersicht angepasst – alle bestanden.
+- 101 Kern-Tests (neu: 9 Tests zu Alltagsbudget und Automatik, 7 zur Sammeldatei), Tests zur Budget-Übersicht angepasst – alle bestanden.
 
 ## 1.98.0
 
