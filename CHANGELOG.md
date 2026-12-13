@@ -2,6 +2,19 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.4
+
+- **Wie Wallet – was bisher fehlte:**
+  - **Rechner im Betragsfeld:** «12.50+8.20» oder «3*4.50» tippen – die App zeigt «= 20.70» und speichert das Ergebnis.
+  - **Vorlagen:** Buchung öffnen → «Als Vorlage». Bei «Neue Buchung» stehen die Vorlagen oben – antippen, und Betrag, Kategorie, Konto, Notiz und Labels sind ausgefüllt. Verwalten (umbenennen, entfernen) unter «Vorlagen verwalten».
+  - **Duplizieren:** eine Buchung als neue Buchung mit heutigem Datum übernehmen.
+  - **Beleg an der Buchung:** Foto oder Bild anhängen (verkleinert, mit den Daten verschlüsselt auf dem Gerät); in der Liste mit 📎 markiert.
+  - **Bestätigen:** Buchung als geprüft markieren (✓), z. B. nach dem Vergleich mit der Bank.
+  - **Mehrere Buchungen auf einmal:** In Buchungen «Auswählen» → antippen → Kategorie, Konto oder Label für alle setzen, bestätigen oder ins Archiv legen (Rückgängig möglich).
+  - **Garantien:** unter Kaufen erfassen (auch direkt aus der Kauf-Buchung), Erinnerung 30 Tage vor Ablauf und am Ablauftag.
+- **Ohne Wallet arbeiten:** Unter Daten zeigt «Ohne Wallet arbeiten» pro Konto, ob Kontoauszug und Kontostand aktuell sind. Am 1. jedes Monats erinnert die App ans Hochladen der Kontoauszüge.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 20 Doppelte-, 13 Rechen- und 20 Wallet-Tests, alle bestanden.
+
 ## 1.99.3
 
 - **Neues Erscheinungsbild «ruhig & edel».** Helle Kopfzeile statt dunklem Balken, eine Akzentfarbe (Tannengrün), Linien statt Schatten, mehr Ruhe zwischen den Flächen. Neue Schrift (Source Sans 3 für die Oberfläche, Source Serif 4 für Seitentitel und grosse Beträge) – in der App enthalten, kein Nachladen aus dem Internet. Ausgaben stehen in normaler Schrift; Rot nur noch bei echten Warnungen (z. B. über Budget, überfällig).

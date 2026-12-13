@@ -150,3 +150,8 @@ dialog,#dlg{border:1px solid var(--line)!important;border-radius:16px!important;
 .psrange{background:transparent!important;border-radius:8px!important;font-family:var(--serif);font-size:16px!important}
 /* Kategorie-Punkte in Listen: rund und ruhig */
 .wic{border-radius:50%!important}
+
+/* ---------- Mehrere Buchungen auswählen (98wallet.js) ---------- */
+#wlselbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 84px);z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px rgba(15,25,22,.18);max-width:calc(100vw - 24px)}
+@media (min-width:821px){#wlselbar{bottom:24px}}
+.wlsel-on{background:var(--acc-soft)!important}
