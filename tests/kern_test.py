@@ -346,6 +346,21 @@ with sync_playwright() as pw:
         ok = p.evaluate("m => { S.gdMode = m; S.gdCat = true; S.view = 'flbild'; render(); return !!document.querySelector('#main .gdsvg path.gdl') && document.querySelectorAll('#main .gdsvg rect').length > 3; }", mode)
         check(f'M9 Diagramm «{mode}» wird gezeichnet (auch mit Kategorien)', ok and len(errs) == e0, errs[-1:])
     p.evaluate("() => { S.gdCat = false; }")
+    # Überträge automatisch erkennen, auch ohne Markierung «Übertrag» (Bankimport, Wallet)
+    p.evaluate(r"""() => { const m = ymAdd(TODAY,-2), at = new Date().toISOString(); D.accMap = {'id:CH9300762011623852957':'spar'};
+      const imp = (id, d, acc, c, sa, n) => D.tx.push({id, d, acc, bacc:acc, c, a:Math.abs(sa), sa, imp:true, n, created:at});
+      imp('ga1', m+'-10', 'pf', '_offen', -1200, 'Auftrag 4711');  imp('ga2', m+'-11', 'spar', '_inc', 1200, 'Gutschrift');          // Gegenbuchung, als «Einkommen» geführt
+      imp('ga3', m+'-12', 'pf', '_offen', -600, 'Zahlung an CH93 0076 2011 6238 5295 7');                                            // eigene IBAN im Text
+      (D.plans ??= []).push({id:'gdp', type:'tr', name:'Test Dauerauftrag', acc:'pf', to:'spar', amount:240, freq:'M', start:m+'-15', day:15});
+      imp('ga4', m+'-15', 'pf', '_offen', -240, 'Dauerauftrag');                                                                       // Dauerauftrag
+      calc(); return true; }""")
+    g = p.evaluate(GD, 'ist')
+    trl = p.evaluate("() => { const T = gdTransfers(gdIstMonths()); return T.list.filter(x=>x.why!=='manuell').map(x=>x.why).sort(); }")
+    check('M10 Überträge ohne Markierung erkannt: Gegenbuchung, eigene IBAN, Dauerauftrag', trl == ['dauer', 'paar', 'text'], trl)
+    check('M11 Erkannte Überträge fliessen aufs Sparkonto (900 + 100 + 50 + 20 = Ø 1070)', g['L'].get('Privatkonto>Sparkonto') == 1070, g['L'])
+    check('M12 …und zählen nicht als Einnahme oder Ausgabe', g['L'].get('Einkommen>Privatkonto') == 6000 and 'Einkommen>Sparkonto' not in g['L'] and not any('Ohne Kategorie' in k for k in g['L']) and g['s']['aus'] == 2850, g)
+    e0 = len(errs); txt = p.evaluate("() => { S.gdMode = 'ist'; S.view = 'flbild'; render(); return $('#main').innerText; }")
+    check('M13 Liste «Erkannte Überträge» sichtbar', 'Erkannte Überträge' in txt and '3 davon automatisch erkannt' in txt and len(errs) == e0, errs[-1:])
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

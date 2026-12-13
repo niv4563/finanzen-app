@@ -71,9 +71,51 @@ function gdPlanInto(G, ym, f, IA, payers){
 }
 
 /* Echte Buchungen eines Monats mit Gewicht f; Überträge werden gesammelt und am Ende verrechnet */
-function gdIstInto(G, ym, f, pairs){
+/* ---------- Überträge zwischen eigenen Konten automatisch erkennen ----------
+   Auch wenn die Bank oder Wallet eine Buchung nicht als «Übertrag» markiert hat:
+   1. Gegenbuchung: gleicher Betrag geht auf einem Konto weg und kommt auf einem anderen eigenen Konto an (höchstens 3 Tage auseinander)
+   2. Zielkonto in der Buchung angegeben (bei eigenen Überträgen)
+   3. eigene IBAN oder eigener Kontoname im Buchungstext
+   4. passender Dauerauftrag (geplanter Übertrag gleicher Betrag, gleiches Konto, ± 4 Tage)
+   5. Zahlung an die Kreditkarte (Text wie «Zahlung Kreditkarte»), wenn es genau eine Karte gibt
+   Erkannte Buchungen zählen im Diagramm nicht mehr als Ausgabe oder Einnahme, sondern als Übertrag. */
+var GD_WHY = {paar:'Gegenbuchung auf dem anderen Konto', ziel:'Zielkonto in der Buchung', text:'eigene IBAN oder Kontoname im Text', dauer:'Dauerauftrag', karte:'Zahlung an die Kreditkarte', manuell:'als Übertrag erfasst'};
+function gdTransfers(ms){
+  const R = {by:{}, used:new Set(), list:[]}; if(!ms.length) return R;
+  const from = dAdd(ms[0] + '-01', -3), to = dAdd(mEnd(ms.at(-1)), 3), inM = new Set(ms);
+  const add = (t, A, B, v, why, other) => { if(!A || !B || A === B || !(v > 0)) return; const ym = t.d.slice(0, 7); R.used.add(t.id); if(other) R.used.add(other.id);
+    if(!inM.has(ym)) return; const k = A + '>' + B; (R.by[ym] ??= {})[k] = (R.by[ym][k] || 0) + v; R.list.push({d:t.d, f:A, t:B, v, why, n:t.n || ''}); };
+  const L = D.tx.filter(t => t.d >= from && t.d <= to && !t.planned && !t.vorm && gdAccOk(bkAcc(t)));
+  // eigene, von Hand erfasste Überträge (wie bisher)
+  for(const t of L) if(isTr(t) && !t.imp && t.ta && t.acc && t.toAcc) add(t, t.acc, t.toAcc, +t.ta, 'manuell');
+  const cand = L.filter(t => !R.used.has(t.id) && !(isTr(t) && !t.imp) && Math.abs(sv(t)) > 0.004);
+  const outs = cand.filter(t => sv(t) < 0).sort((a, b) => a.d.localeCompare(b.d)), ins = cand.filter(t => sv(t) > 0);
+  // 1. Gegenbuchung (markierte Überträge zuerst)
+  for(const o of [...outs.filter(isTr), ...outs.filter(t => !isTr(t))]){ const A = bkAcc(o), v = -sv(o);
+    if(!isTr(o) && v < 20) continue;
+    const m = ins.filter(i => !R.used.has(i.id) && bkAcc(i) !== A && Math.abs(sv(i) - v) < 0.02 && Math.abs(dDiff(i.d, o.d)) <= 3 && (isTr(o) || isTr(i) || v >= 20))
+      .sort((a, b) => (isTr(b) - isTr(a)) || Math.abs(dDiff(a.d, o.d)) - Math.abs(dDiff(b.d, o.d)))[0];
+    if(m) add(o, A, bkAcc(m), v, 'paar', m); }
+  // 2.–5. nur eine Seite vorhanden
+  const ibans = Object.entries(D.accMap || {}).filter(([k, v]) => /^id:(CH|LI)/i.test(k) && gdAccOk(v)).map(([k, v]) => [k.slice(3).replace(/\s/g, '').toUpperCase(), v]);
+  const names = D.accounts.filter(a => !a.archived && bkNorm(a.name).length >= 6 && /konto|karte|3a|depot|spar|visa|master/i.test(a.name)).map(a => [bkNorm(a.name), a.id]);
+  const cards = D.accounts.filter(a => !a.archived && gdGrpOf(a.id) === 'karte' && !isLoanAcc(a));
+  const ownIn = (t, self) => { const raw = String(t.n || '').replace(/\s/g, '').toUpperCase(), nn = bkNorm(t.n);
+    return (ibans.find(([ib, a]) => a !== self && raw.includes(ib)) || names.find(([nm, a]) => a !== self && nn.includes(nm)) || [])[1]; };
+  for(const o of outs){ if(R.used.has(o.id)) continue; const A = bkAcc(o), v = -sv(o);
+    if(o.toAcc && gdAccOk(o.toAcc)){ add(o, A, o.toAcc, v, 'ziel'); continue; }
+    const B = ownIn(o, A); if(B){ add(o, A, B, v, 'text'); continue; }
+    const p = (D.plans || []).find(p => p.type === 'tr' && !p.off && p.acc === A && p.to && gdAccOk(p.to) && Math.abs((+p.amount || 0) - v) <= Math.max(0.02, v * 0.01)
+      && Math.abs(+o.d.slice(8) - (+p.day || +String(p.start || '').slice(8) || +o.d.slice(8))) <= 4);
+    if(p){ add(o, A, p.to, v, 'dauer'); continue; }
+    if(cards.length === 1 && cards[0].id !== A && (isTr(o) || BK_TRANSFER_RX.test(o.n || '')) && /kredit|karte|visa|master|amex|lsv/i.test(o.n || '')) add(o, A, cards[0].id, v, 'karte'); }
+  for(const i of ins){ if(R.used.has(i.id) || !isTr(i)) continue; const B = bkAcc(i), A = ownIn(i, B); if(A) add(i, A, B, sv(i), 'text'); }
+  return R;
+}
+
+function gdIstInto(G, ym, f, pairs, TR){
   for(const t of flMonthTx(ym)){
-    if(isTr(t)) continue;
+    if(isTr(t) || TR.used.has(t.id)) continue;
     if(brIsInc(t)){ const v = sv(t); if(v > 0){ G.node('i:all', {l:'Einkommen', k:'inc', c:GD_COL.inc}); G.link('i:all', G.accNode(bkAcc(t)), v * f); G.sum.inc += v * f; } continue; }
     const v = kSpend(t); if(!v) continue; const A = bkAcc(t), c = gdCat(bhKey(t.c)), w = v * f;
     const an = G.accNode(A);
@@ -81,7 +123,7 @@ function gdIstInto(G, ym, f, pairs){
     const gk = gSec(c).k; G.addG(gk, w);
     if(gk !== 'spar' && gdIsSave(A)) G.addG('spar', -w);                   // vom Sparkonto bezahlt (z. B. Steuern): war schon als «gespart» gezählt
     G.link(an, gdIsPass(A) || gk === 'spar' ? G.catNode(c) : G.grpNode(gk), w); }
-  for(const [k, v] of Object.entries(flTrMatrix(ym))) pairs[k] = (pairs[k] || 0) + v * f;
+  for(const [k, v] of Object.entries(TR.by[ym] || {})) pairs[k] = (pairs[k] || 0) + v * f;
 }
 function gdIstPairs(G, pairs){
   const done = new Set();
@@ -109,9 +151,9 @@ function gdMonthYm(){ const ms = C.months || []; let ym = S.gdYm && C.m[S.gdYm] 
 function gdBuild(mode){
   const G = gdNew(), det = !!S.gdCat, catFlows = {};
   if(mode === 'ist'){
-    const ms = gdIstMonths(); G.months = ms; if(!ms.length) return G; const f = 1 / ms.length, pairs = {};
-    for(const ym of ms){ gdIstInto(G, ym, f, pairs);
-      if(det) for(const t of flMonthTx(ym)){ if(isTr(t) || brIsInc(t)) continue; const v = kSpend(t), c = gdCat(bhKey(t.c)); if(!v || !c) continue; const gk = gSec(c).k; (catFlows[gk] ??= {})[c.id] = (catFlows[gk][c.id] || 0) + v * f; } }
+    const ms = gdIstMonths(); G.months = ms; if(!ms.length) return G; const f = 1 / ms.length, pairs = {}, TR = gdTransfers(ms); G.tr = TR;
+    for(const ym of ms){ gdIstInto(G, ym, f, pairs, TR);
+      if(det) for(const t of flMonthTx(ym)){ if(isTr(t) || TR.used.has(t.id) || brIsInc(t)) continue; const v = kSpend(t), c = gdCat(bhKey(t.c)); if(!v || !c) continue; const gk = gSec(c).k; (catFlows[gk] ??= {})[c.id] = (catFlows[gk][c.id] || 0) + v * f; } }
     gdIstPairs(G, pairs);
     G.sum.rest = G.sum.inc - Object.values(G.sum.g).reduce((a, x) => a + x, 0);
   } else {
@@ -225,10 +267,19 @@ function vFlBild(){
       <label class="chk small" style="margin-top:8px"><input type="checkbox" data-act="gdcat" ${S.gdCat ? 'checked' : ''}> Kategorien einzeln zeigen</label></div>
     <div class="card mt gdwrap">${Lay ? gdSvg(Lay, sm.inc) : `<p class="muted">${empty}</p>`}</div>
     <p class="small" id="gdinfo" aria-live="polite" style="margin:6px 4px 0">${Lay ? 'Tippe auf einen Strom oder ein Kästchen für Details.' + (innerWidth < 700 ? ' Das Bild lässt sich seitlich wischen.' : '') : ''}</p>
-    <p class="small muted" style="margin:4px 4px 0">${mode === 'ist' ? `Durchschnitt deiner echten Buchungen ${gdRangeLabel('ist', G.months)}. Überträge zwischen eigenen Konten sind verrechnet (hin minus zurück).`
+    <p class="small muted" style="margin:4px 4px 0">${mode === 'ist' ? `Durchschnitt deiner echten Buchungen ${gdRangeLabel('ist', G.months)}. Überträge zwischen eigenen Konten werden automatisch erkannt (auch ohne Markierung «Übertrag») und verrechnet (hin minus zurück).`
       : `Aus deinem Budget – gleiche Zahlen wie unter Budget › Übersicht. Welches Konto zahlt: Konto der Budget-Kategorie, sonst Geldfluss-Plan, sonst das Konto, das bisher meistens bezahlt hat.`}
       Geld, das über ein Zwischenkonto für einen Zweck läuft (z. B. Steuern übers Sparkonto), steht mit dem Zweck am Ende. Flüsse unter CHF ${GD_MIN} sind ausgeblendet.</p>
+    ${mode === 'ist' && G.tr?.list.length ? gdTrList(G.tr) : ''}
     ${cmp}`;
+}
+function gdTrList(TR){
+  const auto = TR.list.filter(x => x.why !== 'manuell'), by = {};
+  for(const x of TR.list){ const k = x.f + '>' + x.t; (by[k] ??= {f:x.f, t:x.t, v:0, n:0, why:{}}); by[k].v += x.v; by[k].n++; by[k].why[x.why] = (by[k].why[x.why] || 0) + 1; }
+  const rows = Object.values(by).sort((a, b) => b.v - a.v).map(r => `<tr><td>${esc(accName(r.f))} → ${esc(accName(r.t))}</td><td class="num">${r.n}</td><td class="num">${chf0(r.v)}</td><td class="small muted" style="text-align:left">${Object.keys(r.why).map(w => esc(GD_WHY[w])).join(', ')}</td></tr>`).join('');
+  return `<details class="card mt gdtr"><summary><b>Erkannte Überträge zwischen deinen Konten (${TR.list.length})</b>${auto.length ? ` <span class="small muted">· ${auto.length} davon automatisch erkannt</span>` : ''}</summary>
+    <div class="ytable"><table class="gdcmp"><thead><tr><th>Von → Nach</th><th class="num">Anzahl</th><th class="num">Total CHF</th><th style="text-align:left">Erkannt an</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted" style="margin:6px 0 0">Gilt nur fürs Diagramm. Deine Buchungen und Kategorien bleiben unverändert.</p></details>`;
 }
 TITLES.flbild = 'Geldfluss-Diagramm';
 CUSTOM_V.flbild = vFlBild;
