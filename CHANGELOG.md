@@ -2,6 +2,19 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.1
+
+- **Geldfluss: Zeigen, wie das Geld nach einer Ausgabe weiterfliesst.** Am Ausgang eines Ausgaben-Kästchens einen Draht zu weiteren Ausgaben ziehen – z. B. von «Miete» zu «Hypothek» und «Nebenkosten». Das Kästchen zeigt «↳ fliesst weiter CHF … · bleibt CHF …», das Ziel «CHF … fliesst von Miete weiter». Nur Anzeige: zählt weder im Total noch in einer Sammelbox doppelt; Budget und Planen ändern sich nicht.
+- **Mitteilung, wenn ein Budget fast aufgebraucht ist** – jetzt auch auf dem Handy: einmal bei 90 % und einmal bei 100 % pro Kategorie und Monat (Lebenskosten und Freizeit). Ohne «Namen und Beträge zeigen» nur «Ein Budget ist fast aufgebraucht».
+- **Kreditkarten-Abzahlung nur noch aus einer Quelle.** Steht im Budget eine «Rückzahlung Kreditkarte», gilt dieser Betrag überall (Mein Plan, Coach, Kreditkarten-Wächter, Geldfluss). Änderst du den Abzahlbetrag in Mein Plan, wird er ab diesem Monat ins Budget übernommen. Beim ersten Start wird nichts überschrieben.
+- **Monatsabschluss mit zwei neuen Schritten:** «Kontostand mit Bankauszug vergleichen» – Abweichungen werden mit Grund festgehalten, Kontostände und Buchungen bleiben unverändert. «Nicht ausgegebenes Budget verteilen» – Rest bei Lebenskosten und Freizeit dem Notgroschen oder Eigenheim im nächsten Monat zuteilen (mit Rückgängig) oder bewusst auf dem Konto lassen.
+- **Sicherung prüfen:** Nach jeder Sicherung und sonst jede Woche prüft die App auf dem Handy, ob sich die neueste Sicherungsdatei öffnen lässt und vollständig ist. Ergebnis unter Daten & Sicherheit, bei einem Problem mit «Jetzt sichern». Es wird nichts verändert.
+- **Planen aufgeräumt:** ohne die Karten, die schon auf der Übersicht stehen (Abstimmung, Monatsbalken); das Einkommen verweist auf den Reiter «Einkommen».
+- **Geldfluss auf dem Handy:** zeigt jetzt die Liste aller Verbindungen des Plans (bearbeiten weiterhin am PC).
+- **Geld genau rechnen:** Summen in den neuen Teilen werden in ganzen Rappen gerechnet – keine Rundungsfehler wie 0.1 + 0.2 = 0.30000000000000004.
+- Die fachlichen Tests (Kern, Budget, Einkommen, Geldfluss, Funktionen) laufen jetzt bei jeder Veröffentlichung automatisch mit und stoppen sie bei einem Fehler.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss- und 21 Funktions-Tests, alle bestanden.
+
 ## 1.99.0
 
 - **Budget-Übersicht wieder wie vorher.** Die Übersicht zeigt wieder die Karten wie bis 1.97.8: Monatsbalken, Tabelle «Aufbau wie deine Excel-Tabelle» und die Monatsliste. Der eine Block aus 1.98.0 ist entfernt. Die Excel-Tabelle steht wieder auf der Übersicht statt unter Planen. Der Boxplot bleibt unter Planen, Einkommen und Analyse.

@@ -23,7 +23,7 @@ flCanLink = (prev => function(a, b){
 })(flCanLink);
 // Total «in Ausgaben»: Weiterfluss nicht doppelt zählen
 flSum = (prev => function(ym, P){ const r = prev.apply(this, arguments);
-  r.toExp -= FL().edges.filter(e => flIsWf(e) && (P.N[e.t]?.need || 0) < 0.5).reduce((a, e) => a + (P.E[e.id] || 0), 0); return r; })(flSum);
+  r.toExp = subRp(r.toExp, sumRp(FL().edges.filter(e => flIsWf(e) && (P.N[e.t]?.need || 0) < 0.5), e => P.E[e.id] || 0)); return r; })(flSum);
 // Neuer Weiterfluss-Draht: Ziel ohne Budget → fester Betrag statt «Deckt das Budget» (sonst stünde 0)
 flSync = (prev => function(){ try{ const ym = flYm();
   for(const e of FL().edges) if(flIsWf(e) && !e.wf){ e.wf = 1; const t = flN(e.t); if(e.mode === 'deckt' && flBud(flExpCats(t), ym) < 0.5 && !(+e.a)){ e.mode = 'fix'; e.a = 0; } } }catch(err){ console.warn(err); }
@@ -33,7 +33,7 @@ flNodeHtml = (prev => function(n, P){ let h = prev.apply(this, arguments);
   if(n.t !== 'exp') return h;
   const outs = flOut(n.id), v = P.N[n.id] || {in: 0, out: 0, need: 0};
   const wfIn = flIn(n.id).filter(flIsWf);
-  if(wfIn.length && (v.need || 0) < 0.5){ const amt = wfIn.reduce((a, e) => a + (P.E[e.id] || 0), 0), from = [...new Set(wfIn.map(e => flName(flN(e.f))))].join(', ');
+  if(wfIn.length && (v.need || 0) < 0.5){ const amt = sumRp(wfIn, e => P.E[e.id] || 0), from = [...new Set(wfIn.map(e => flName(flN(e.f))))].join(', ');
     h = h.replace(/<div class="fnv"><b>CHF [^<]*<\/b><span>Budget[^<]*<\/span><\/div>/, `<div class="fnv"><b>CHF ${chf0(amt)}</b><span>fliesst von ${esc(from)} weiter</span></div>`); }
   if(outs.length){ const got = Math.max(v.need || 0, v.in || 0), d = got - v.out;
     const line = `<div class="fnv2 fwf">↳ fliesst weiter CHF ${chf0(v.out)}${d > 1 ? ` · bleibt CHF ${chf0(d)}` : d < -1 ? ` · <span class="neg">CHF ${chf0(-d)} mehr weiter als rein</span>` : ''}</div>`;

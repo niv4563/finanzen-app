@@ -19,7 +19,7 @@ function bpCatRows(){ const ms = bpMonths(); if(ms.length < 3) return {ms, rows:
     const st = bpStats(ms.map(x => +(C.ist?.[c.id]?.[x]) || 0)); if(!st || st.max < 1) continue;
     rows.push({id: c.id, name: c.name, st, bud: +(m.plan?.[c.id]) || 0}); }
   rows.sort((a, b) => b.st.med - a.st.med); return {ms, rows}; }
-function bpIncRow(){ const ms = bpMonths(); const st = bpStats(ms.map(x => D.tx.filter(t => t.d.startsWith(x) && (t.c === '_inc' || (typeof brIsInc === 'function' && brIsInc(t)))).reduce((s, t) => s + (typeof inAmt === 'function' ? inAmt(t) : Math.abs(+t.a || 0)), 0)));
+function bpIncRow(){ const ms = bpMonths(); const st = bpStats(ms.map(x => D.tx.filter(t => t.d.startsWith(x) && (t.c === '_inc' || (typeof brIsInc === 'function' && brIsInc(t)))).map(t => typeof inAmt === "function" ? inAmt(t) : Math.abs(+t.a || 0)).reduce((s, v) => s + rp(v), 0) / 100));
   return {ms, rows: st && st.max >= 1 ? [{id: '_inc', name: 'Einkommen', st, bud: +(D.income?.[TODAY]) || 0}] : []}; }
 function bpHtml(title, R, opt = {}){
   const {ms, rows} = R;

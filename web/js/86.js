@@ -229,7 +229,7 @@ function flIssues(){
   return out;
 }
 function vGeldfluss(){
-  if(NATIVE) return `<div class="card"><h3>Geldfluss</h3><p class="small muted">Den Geldfluss-Plan bearbeitest du in der PC-Version. Die geplanten Überträge daraus siehst du hier unter «Kommende Zahlungen».</p></div>`;
+  if(NATIVE && !FL().nodes.length) return `<div class="card"><h3>Geldfluss</h3><p class="small muted">Den Geldfluss-Plan bearbeitest du in der PC-Version. Die geplanten Überträge daraus siehst du hier unter «Kommende Zahlungen».</p></div>`;
   const F = FL(), ym = flYm();
   if(!F.nodes.length) return `<div class="card flintro"><h3>Geldfluss-Plan</h3>
     <p>Zeichne, wie dein Geld fliesst: vom Lohn aufs Privatkonto, von dort aufs Sparkonto, in Töpfe wie Eigenheim oder Auto und in die Ausgaben. Auf jedem Draht steht, wie viel pro Monat fliesst – jeden Monat auch anders.</p>
