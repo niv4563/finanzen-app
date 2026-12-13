@@ -5,13 +5,8 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 ## 1.99.0
 
 - **Budget-Übersicht wieder wie vorher.** Die Übersicht zeigt wieder die Karten wie bis 1.97.8: Monatsbalken, Tabelle «Aufbau wie deine Excel-Tabelle» und die Monatsliste. Der eine Block aus 1.98.0 ist entfernt. Die Excel-Tabelle steht wieder auf der Übersicht statt unter Planen. Der Boxplot bleibt unter Planen, Einkommen und Analyse.
-- **Neu: Geldfluss-Diagramm.** Ein Knopf unter Budget › Geldfluss («Geldfluss-Diagramm erstellen») zeichnet automatisch, wie dein Geld fliesst: vom Lohn über deine Konten in die Ausgaben, ins Sparen und zu einzelnen Zwecken. Die Kästchen sehen aus wie im Geldfluss-Plan, die Ströme dazwischen sind so dick wie der Betrag. So siehst du auf einen Blick, wohin dein Geld geht.
-- **Bisher, Monat, Zukunft:** «Bisher» zeigt den Durchschnitt deiner echten Buchungen der letzten 12 Monate, «Monat» dein Budget für einen gewählten Monat (gleiche Zahlen wie in der Budget-Übersicht) und «Zukunft» den Durchschnitt des Budgets der nächsten 12 Monate. Eine Tabelle darunter vergleicht alle drei mit Prozent vom Einkommen.
-- **Überträge werden automatisch erkannt:** «Bisher» erkennt Überträge zwischen deinen Konten auch dann, wenn Bank oder Wallet sie nicht als «Übertrag» markiert haben. Erkannt wird an der Gegenbuchung auf dem anderen Konto (gleicher Betrag, höchstens 3 Tage auseinander), an der eigenen IBAN oder am eigenen Kontonamen im Buchungstext, an einem passenden Dauerauftrag oder an einer Zahlung an die Kreditkarte. Solche Buchungen zählen dann nicht mehr als Ausgabe oder Einnahme. Die Liste «Erkannte Überträge» zeigt, was erkannt wurde und woran. Deine Buchungen bleiben unverändert.
-- **Zwischenkonten werden berücksichtigt:** Läuft Geld für einen Zweck zuerst auf ein anderes Konto und wird von dort bezahlt (z. B. Steuern: Privatkonto → Sparkonto → Steuern), zeigt das Diagramm die ganze Kette. Steuern, die vom Sparkonto bezahlt werden, zählen dabei nicht als «gespart». Käufe mit der Kreditkarte laufen über die Karte.
-- «Kategorien einzeln zeigen» klappt die Ausgaben bis zu den einzelnen Budget-Kategorien auf. Antippen eines Stroms oder Kästchens zeigt die Beträge.
-- Der Geldfluss-Plan mit Kästchen und Drähten bleibt unverändert. Das Diagramm ist nur eine Anzeige und ändert nichts.
-- 100 Kern-Tests, alle bestanden (neu: 15 Tests zum Geldfluss-Diagramm), dazu angepasste Tests zur Budget-Übersicht.
+- Der Geldfluss-Plan mit Kästchen und Drähten bleibt so, wie er seit 1.95 aussieht.
+- Tests angepasst an die bisherige Budget-Übersicht – alle bestanden.
 
 ## 1.98.0
 
