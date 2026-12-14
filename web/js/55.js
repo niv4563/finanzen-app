@@ -22,7 +22,7 @@ function fcEvents(until){
     if(b.status==='offen') pushAt({d:b.due||today, n:b.creditor, sub:'Rechnung', v:Math.abs(b.amount), c:b.cat, k:'bill', go:'rechnungen', ref:b.id});
     else if(b.status==='angewiesen') pushAt({d:dAdd(b.paid||today,2), n:b.creditor, sub:'Rechnung angewiesen', v:Math.abs(b.amount), c:b.cat, k:'bill', go:'rechnungen', ref:b.id});
   }
-  for(const p of D.pend||[]) if(p.d<=until) pushAt({d:p.d, n:p.n, sub:'vorgemerkt', v:Math.abs(p.a), c:p.c, k:'pend', go:'buchungen'});
+  for(const p of D.pend||[]) if(p.d<=until) pushAt({d:p.d, n:p.n, sub:'vorgemerkt', v:p.c==='_inc' ? -Math.abs(p.a) : Math.abs(p.a), c:p.c, k:p.c==='_inc' ? 'inc' : 'pend', go:'buchungen'});   // vorgemerkte Einnahme (z. B. Lohn) = Einnahme
   for(const x of planOcc(dAdd(today,-10), until)) pushAt({...x, k:x.v<0?'inc':'plan'});
   for(const x of wbPlannedOcc(dAdd(today,-10), until))
     if(!ev.some(y=>Math.abs(Math.abs(y.v)-Math.abs(x.v))<1 && Math.abs(dDiff(y.d,x.d))<=3)) pushAt({...x, k:x.v<0?'inc':'plan'});

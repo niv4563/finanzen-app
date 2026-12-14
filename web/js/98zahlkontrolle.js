@@ -18,7 +18,7 @@ function zkItems(ym){
     out.push({key:'b:' + b.id, kind:'bill', d:b.due, n:b.creditor || 'Rechnung', v:Math.abs(+b.amount || 0), inc:false, over:b.due < today, overAt:dAdd(b.due, 1), go:'rechnungen', id:b.id}); }
   return out.sort((a, b) => a.d.localeCompare(b.d));
 }
-function zkSum(L){ return fromRp(sumRp(L.filter(x => !x.inc).map(x => x.v))); }
+function zkSum(L){ return sumRp(L.filter(x => !x.inc).map(x => x.v)); }   // sumRp gibt schon Franken zurück
 function cardZahlkontrolle(){
   const L = zkItems(); if(!L.length) return '';
   const over = L.filter(x => x.over), rest = L.filter(x => !x.over), row = x => `<div class="li small zkli${x.over ? ' zkover' : ''}" data-go="${x.go}">

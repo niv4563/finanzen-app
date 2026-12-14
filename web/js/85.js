@@ -33,8 +33,9 @@ var AI = {
 };
 var aic = (n, cls='', st='') => `<svg class="aic ${cls}" viewBox="0 0 24 24" aria-hidden="true" ${st?`style="${st}"`:''}>${AI[n]||''}</svg>`;
 
-/* Kategorie-Symbole (eigene Zeichnungen) und Farben */
-var CI = {
+/* Kategorie-Symbole (eigene Zeichnungen) und Farben – Hauptgruppen wie Wallet.
+   Eigener Name WCI: hiess früher «CI» und überschrieb damit die Symbole aller Kategorien (leere Kreise). */
+var WCI = {
   'Essen & Trinken':['#e5484d','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5h3.5"/>'],
   'Einkaufen':['#3e9fe0','<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'],
   'Wohnen':['#f0a12c','<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/>'],
@@ -49,8 +50,8 @@ var CI = {
   'Einkommen':['#f0b21a','<ellipse cx="12" cy="6.5" rx="6" ry="2.5"/><path d="M6 6.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4M6 10.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4M6 14.5v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/>'],
   'Überweisungen':['#7a8796','<path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/>'],
 };
-CI['Essen & Getränke'] = CI['Essen & Trinken'];
-var catIco = name => { const c = CI[name] || ['#8792a2', '<circle cx="12" cy="12" r="3"/>']; return `<span class="brci" style="--c:${c[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${c[1]}</svg></span>`; };
+WCI['Essen & Getränke'] = WCI['Essen & Trinken'];
+var catIco = name => { const c = WCI[name] || ['#8792a2', '<circle cx="12" cy="12" r="3"/>']; return `<span class="brci" style="--c:${c[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${c[1]}</svg></span>`; };
 var BR_ORDER_O = ['Essen & Trinken','Einkaufen','Wohnen','Transport','Fahrzeug','Leben & Unterhaltung','Kommunikation, PC','Finanzausgaben','Investitionen','Sonstiges','Unbekannt'];
 var BR_ORDER_I = ['Einkommen'];
 

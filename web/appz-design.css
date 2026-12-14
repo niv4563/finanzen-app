@@ -1,0 +1,157 @@
+/* =====================================================================
+   DESIGN 2.0 – «ruhig & edel» (1.99.3)
+   Letzte Stil-Ebene: legt Farben, Schrift, Abstände und Flächen einheitlich fest.
+   Leitidee: wie ein Kontoauszug einer Privatbank – viel Ruhe, eine Akzentfarbe (Tannengrün),
+   Zahlen gross und ruhig, Rot nur für echte Warnungen, Linien statt Schatten.
+   Schrift: Source Sans 3 (Oberfläche) und Source Serif 4 (Seitentitel und grosse Beträge),
+   beide lokal in der App (SIL Open Font License), kein Nachladen aus dem Internet.
+   ===================================================================== */
+@font-face{font-family:"Finanzen Sans";src:url("vendor/fonts/source-sans-3.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Finanzen Serif";src:url("vendor/fonts/source-serif-4.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+
+:root{
+  --bg:#F3F4F2; --card:#FFFFFF; --ink:#1A2127; --muted:#66707A; --line:#E1E4E1; --line2:#EDEFEC;
+  --acc:#1F4D45; --acc-2:#2B6358; --acc-soft:#E5EEEB; --gold:#8C6F33;
+  --bar:#FFFFFF; --bar-ink:#1A2127;
+  --ok:#2E6B4E; --warn:#8F6512; --bad:#A63D2F; --in:#2E6B4E; --out:#1A2127; --tr:#7A848C;
+  --fix:#2F6DB5; --leben:#1E9A72; --frei:#C9632F; --spar:#6656C4; --sch:#C04A48;
+  --r:12px; --radius:12px; --shadow:none;
+  --sans:"Finanzen Sans","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --serif:"Finanzen Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12171A; --card:#181E22; --ink:#E8ECEA; --muted:#9AA4A8; --line:#283035; --line2:#20272B;
+    --acc:#7FB8A8; --acc-2:#9CCBBE; --acc-soft:#1D2C29; --gold:#C9A961;
+    --bar:#181E22; --bar-ink:#E8ECEA;
+    --ok:#7CC29E; --warn:#D9AE5B; --bad:#E58A7C; --in:#7CC29E; --out:#E8ECEA; --tr:#8C969B;
+    --fix:#3987E5; --leben:#199E70; --frei:#D95926; --spar:#9085E9; --sch:#E66767;
+  }
+}
+
+/* ---------- Grundschrift ---------- */
+html,body{font-family:var(--sans);font-size:15.5px;line-height:1.5;letter-spacing:.005em;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font-family:inherit}
+.num,td.num,b.num,span.num{font-variant-numeric:tabular-nums lining-nums}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+h3{letter-spacing:0}
+.small{font-size:13.5px}
+.muted,p.muted,span.muted,td.muted{color:var(--muted)}
+a,.link{color:var(--acc)}
+
+/* ---------- Kopfzeile: hell, mit feiner Linie statt dunklem Balken ---------- */
+body header{background:var(--bar)!important;color:var(--bar-ink)!important;box-shadow:none!important;border-bottom:1px solid var(--line)}
+body header h1{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--ink)!important;letter-spacing:-.01em}
+body header .bell,body header .hamb,body header .ibtn{color:var(--ink)!important}
+body header .mnav{background:var(--bg)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+body header .mnav .ibtn,body header .mnav b{color:var(--ink)!important}
+
+/* ---------- Seitenleiste (PC) ---------- */
+nav.side{background:transparent;border-right:1px solid var(--line)}
+nav.side .dhead{border-bottom:1px solid var(--line);padding:10px 12px 14px;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+nav.side .dhead b{font-family:var(--serif);font-size:19px;font-weight:600;width:100%}
+nav.side .dhead .small{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav.side a{border-radius:8px;color:var(--ink);font-weight:500}
+nav.side a:hover{background:var(--line2)}
+nav.side a.on{background:var(--acc-soft)!important;color:var(--acc)!important;font-weight:650}
+nav.side a.on svg{color:var(--acc)}
+nav.side svg,nav.side .ico{color:var(--muted)}
+nav.side h4,nav.side .grp > b,nav.side .gh{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:none;letter-spacing:.01em}
+
+/* ---------- Unterleiste (Handy) ---------- */
+nav.bottom{background:var(--card)!important;border-top:1px solid var(--line)!important;box-shadow:none!important}
+nav.bottom a,nav.bottom button{color:var(--muted)!important}
+nav.bottom a.on,nav.bottom button.on{color:var(--acc)!important}
+nav.bottom a.on .i{background:var(--acc-soft)!important;border-radius:14px}
+
+/* ---------- Flächen: Linien statt Schatten, ein Radius ---------- */
+.card,.xcard,.wcard,section.card,details.card{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:none!important}
+@media (min-width:821px){.card,.xcard,.wcard{padding:20px 24px!important}}
+.card h3,.xcard h3,.wcard h3{font-size:16.5px;font-weight:650;color:var(--ink)}
+.card + .card,.card + .xcard,.xcard + .card{margin-top:14px}
+/* farbige Seitenbalken (Heute, Alltagsbudget) zurückhaltender */
+.card[style*="border-left"],.xcard[style*="border-left"]{border-left-width:3px!important}
+
+/* ---------- Reiter und Umschalter ---------- */
+.hubtabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:22px!important}
+.hubtabs a{background:transparent!important;border-radius:0!important;padding:10px 2px!important;color:var(--muted)!important;border-bottom:2px solid transparent;font-weight:600}
+.hubtabs a.on{color:var(--ink)!important;border-bottom-color:var(--acc)}
+.seg{background:var(--line2)!important;border:0!important;border-radius:10px!important;padding:3px!important}
+.seg button,.seg a{border-radius:8px!important;color:var(--muted)!important;font-weight:600;background:transparent!important;box-shadow:none!important}
+.seg button.on,.seg a.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)!important}
+/* Startseite: Konten | Budgets & Ziele als ruhige Unterstreichung */
+.stabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin-bottom:14px!important}
+.stabs button{background:transparent!important;color:var(--muted)!important;font-weight:600;border-radius:0!important;box-shadow:none!important}
+.stabs button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+.stabs button::after,.stabs button.on::after{display:none!important}
+/* Gruppen in der Seitenleiste: nur Text */
+nav.side .sec.tog{background:transparent!important;padding:14px 12px 4px!important;font-size:12.5px;font-weight:650;color:var(--muted)!important;border:0!important}
+
+/* ---------- Knöpfe ---------- */
+.btn{border-radius:10px!important;font-weight:600;box-shadow:none!important}
+.btn.pri,button.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.btn.pri:hover{background:var(--acc-2)!important}
+@media (prefers-color-scheme:dark){.btn.pri,button.pri{color:#10201C!important}}
+.btn.ghost,.btn:not(.pri):not(.danger){background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chip{border-radius:999px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:none!important}
+.chip.on{background:var(--acc-soft)!important;border-color:var(--acc-soft)!important;color:var(--acc)!important}
+.fab{background:var(--acc)!important;box-shadow:0 4px 14px rgba(20,40,35,.22)!important;width:54px!important;height:54px!important}
+.fab::before{line-height:54px!important;font-weight:300!important}
+
+/* ---------- Listen und Buchungen ---------- */
+.wic{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important}
+.wic svg{width:18px;height:18px}
+.wrow{border-bottom:1px solid var(--line2)}
+.wrow:last-child{border-bottom:0}
+.wrow .wmid b{font-weight:600}
+.wrow .wmid span,.wrow .wend span{color:var(--muted)}
+/* geplante Zahlungen: keine gestrichelten Kästen mehr, nur ruhiger */
+.wrow.plan,.li.plan,[data-id].plan{border:0!important;border-bottom:1px solid var(--line2)!important;border-radius:0!important;background:transparent!important;margin:0!important;opacity:1!important}
+.wrow.plan .wmid b{font-weight:500}
+.wrow.plan .wic{opacity:.7!important}
+/* Ausgaben in normaler Schrift, Einnahmen grün, Rot nur bei Warnungen */
+.num.out,b.out,span.out,.wend b.num.out{color:var(--ink)!important}
+.num.in,b.in,span.in{color:var(--in)!important}
+.over,.neg,.bad,td.over,b.bad,.late{color:var(--bad)!important}
+.pos{color:var(--ok)!important}
+
+/* ---------- Tabellen ---------- */
+table{border-collapse:collapse}
+th{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:none;letter-spacing:.01em}
+td,th{border-color:var(--line2)!important}
+td.cur,th.cur{background:var(--acc-soft)!important}
+tr.bdsec td,tr.ygrp td{background:transparent!important;font-weight:650}
+
+/* ---------- Grosse Beträge in der Serifenschrift ---------- */
+.big,.big2,.hero .v,.stat .v{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+
+/* ---------- Hinweisflächen ---------- */
+.hint,.warn,.synccard,.info{border-radius:var(--r)!important;box-shadow:none!important}
+.synccard{background:var(--acc-soft)!important;border:1px solid transparent!important}
+
+/* ---------- Fortschrittsbalken: schmaler, ruhiger ---------- */
+.bar,.lbbar,.bdbar{border-radius:999px!important;background:var(--line2)!important}
+
+/* ---------- Dialoge ---------- */
+dialog,#dlg{border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 20px 60px rgba(15,25,22,.18)!important}
+#dlg h3{font-family:var(--serif);font-size:21px;font-weight:600}
+
+/* ---------- Fokus sichtbar (Tastatur) ---------- */
+:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Zeitraum (Woche/Monat/Jahr) und Monatswahl: leicht statt dunkler Balken ---------- */
+.pspre{border:0!important;background:var(--line2)!important;border-radius:10px!important;padding:3px!important;gap:3px}
+.pspre button{border:0!important;border-radius:8px!important;color:var(--muted)!important;min-height:34px!important}
+.pspre button.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)!important}
+.psrow{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:2px!important}
+.psnav{color:var(--ink)!important;border-radius:8px!important}
+.psnav:hover{background:var(--line2)!important}
+.psrange{background:transparent!important;border-radius:8px!important;font-family:var(--serif);font-size:16px!important}
+/* Kategorie-Punkte in Listen: rund und ruhig */
+.wic{border-radius:50%!important}
+
+/* ---------- Mehrere Buchungen auswählen (98wallet.js) ---------- */
+#wlselbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 84px);z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px rgba(15,25,22,.18);max-width:calc(100vw - 24px)}
+@media (min-width:821px){#wlselbar{bottom:24px}}
+.wlsel-on{background:var(--acc-soft)!important}

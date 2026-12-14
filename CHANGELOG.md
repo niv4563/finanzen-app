@@ -2,6 +2,43 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.5
+
+- **Fremdwährungskonten richtig (z. B. Revolut EUR):** Beim Hochladen wurden EUR-Beträge bisher übernommen, als wären es CHF. Jetzt rechnet die App in CHF um – zum Kurs aus deinen eigenen, schon vorhandenen Buchungen (Wallet hat sie in CHF), sonst zum Tageskurs oder deinem eigenen Kurs. Der Originalbetrag bleibt sichtbar (z. B. «EUR 20.00»). Früher falsch übernommene EUR-Buchungen werden beim nächsten Hochladen umgerechnet (Teil von «alte Fehler beheben», Rückgängig möglich). Der Kontostand bleibt in EUR und wird für die Summen umgerechnet.
+- **Abschied von Wallet:** Unter Daten › Ohne Wallet arbeiten «Wallet abschliessen» – danach fragt die App bei einem Wallet-Export nach (nur noch als Archiv). Deine Wallet-Buchungen bleiben unverändert.
+- Statistiken wie in Wallet sind unter Analyse › Rückblick (Saldo, Ausblick, Cashflow, Ausgaben, Kredit) und Bericht vorhanden.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 23 Bankabgleich-, 20 Doppelte-, 13 Rechen- und 21 Wallet-Tests, alle bestanden.
+
+## 1.99.4
+
+- **Wie Wallet – was bisher fehlte:**
+  - **Rechner im Betragsfeld:** «12.50+8.20» oder «3*4.50» tippen – die App zeigt «= 20.70» und speichert das Ergebnis.
+  - **Vorlagen:** Buchung öffnen → «Als Vorlage». Bei «Neue Buchung» stehen die Vorlagen oben – antippen, und Betrag, Kategorie, Konto, Notiz und Labels sind ausgefüllt. Verwalten (umbenennen, entfernen) unter «Vorlagen verwalten».
+  - **Duplizieren:** eine Buchung als neue Buchung mit heutigem Datum übernehmen.
+  - **Beleg an der Buchung:** Foto oder Bild anhängen (verkleinert, mit den Daten verschlüsselt auf dem Gerät); in der Liste mit 📎 markiert.
+  - **Bestätigen:** Buchung als geprüft markieren (✓), z. B. nach dem Vergleich mit der Bank.
+  - **Mehrere Buchungen auf einmal:** In Buchungen «Auswählen» → antippen → Kategorie, Konto oder Label für alle setzen, bestätigen oder ins Archiv legen (Rückgängig möglich).
+  - **Garantien:** unter Kaufen erfassen (auch direkt aus der Kauf-Buchung), Erinnerung 30 Tage vor Ablauf und am Ablauftag.
+- **Ohne Wallet arbeiten:** Unter Daten zeigt «Ohne Wallet arbeiten» pro Konto, ob Kontoauszug und Kontostand aktuell sind. Am 1. jedes Monats erinnert die App ans Hochladen der Kontoauszüge.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 20 Doppelte-, 13 Rechen- und 20 Wallet-Tests, alle bestanden.
+
+## 1.99.3
+
+- **Neues Erscheinungsbild «ruhig & edel».** Helle Kopfzeile statt dunklem Balken, eine Akzentfarbe (Tannengrün), Linien statt Schatten, mehr Ruhe zwischen den Flächen. Neue Schrift (Source Sans 3 für die Oberfläche, Source Serif 4 für Seitentitel und grosse Beträge) – in der App enthalten, kein Nachladen aus dem Internet. Ausgaben stehen in normaler Schrift; Rot nur noch bei echten Warnungen (z. B. über Budget, überfällig).
+- **Gleiche Farben überall:** Fixe Ausgaben, Grundbedürfnisse, Freizeit und Sparen haben jetzt in allen Balken, Tabellen und Diagrammen dieselbe Farbe (vorher z. B. «Fixe Ausgaben» grün im Budget-Balken, blau in der Tabelle). Diagrammfarben neu und geprüft: gut unterscheidbar, auch bei Farbsehschwäche.
+- Ruhigere Bedienelemente: Reiter als Unterstreichung, Woche/Monat/Jahr und Monatswahl hell statt dunkel, geplante Zahlungen ohne gestrichelte Kästen, Seitenleiste mit klaren Gruppen.
+- **Fehler behoben:**
+  - Kategorie-Symbole fehlten überall (leere Kreise) – eine zweite Symboltabelle hatte die erste überschrieben.
+  - «Noch offen im …» zeigte die Summe hundertmal zu klein (CHF 2.40 statt 240.00).
+  - Vorgemerkte Einnahmen (z. B. Lohn mit Datum in der Zukunft) erschienen als Ausgabe «(−6'200.00)»; «Bis zum Lohn» zählte sie als Ausgabe und schätzte zusätzlich einen Lohn. Jetzt Einnahme mit «+».
+  - Buchungen ohne gültige Kategorie zeigten «undefined».
+- **Hochladen der Kontoauszüge, weitere Korrekturen:**
+  - Ein früheres Hochladen ins falsche Konto hatte dort auch den **Kontostand** gesetzt (z. B. Privatkonto mit dem Stand eines Revolut-Kontos). Beim erneuten Hochladen wird dieser falsche Stand jetzt zurückgesetzt.
+  - Gemerkte Konto-Zuordnungen aus dem fehlerhaften Hochladen (alle Dateien → ein Konto) werden nicht mehr übernommen; die App erkennt das richtige Konto neu.
+  - Im Dialog wird markiert, wenn zwei Dateien auf dasselbe Konto zeigen oder bei einer Datei kein Konto gewählt ist.
+  - Deutlich schneller bei vielen Buchungen (Kontoerkennung bei über 7000 Buchungen von 2.4 s auf unter 0.1 s).
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 21 Bankabgleich-, 20 Doppelte- und 13 Rechen-Tests, alle bestanden.
+
 ## 1.99.2
 
 - **Kontoauszüge aller Banken auf einmal hochladen und abgleichen.** Unter Daten › Bankdatei importieren mehrere CSV-Dateien zusammen wählen – UBS, PostFinance Konto, PostFinance Kreditkarte, Revolut (CHF und EUR) und andere Banken mit Datum und Betrag. Die App erkennt selbst, zu welchem Konto eine Datei gehört (IBAN, Kartenkonto, schon vorhandene Buchungen) und merkt es sich.

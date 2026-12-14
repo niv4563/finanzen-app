@@ -13,6 +13,16 @@
       Zahlungen vorgeschlagen – Grundlage für die Zahlungskontrolle (98zahlkontrolle.js).
    Revolut: Gebühren werden mit abgezogen, stornierte Zahlungen nicht übernommen, ausstehende markiert.
    Wallet-Exporte und unbekannte Formate laufen wie bisher. Die Dateien bleiben auf dem Gerät. */
+// Schneller Zugriff auf die Buchungen eines Kontos bzw. eines Betrags (bei 7000+ Buchungen spürbar schneller).
+// Index wird neu gebaut, sobald sich die Buchungen ändern (Anzahl oder letzte Buchung).
+var TXI = null;
+function txIdx(){ const k = D.tx.length + '|' + (D.tx[D.tx.length - 1]?.id || '') + '|' + (D.tx[0]?.id || '');
+  if(TXI && TXI.k === k && TXI.tx === D.tx) return TXI;
+  const byAcc = {}, byAmt = {};
+  for(const t of D.tx){ (byAcc[t.bacc || t.acc] ??= []).push(t); const v = t.imp ? +t.sa : sv(t); if(isFinite(v)) (byAmt[Math.round(Math.abs(v) * 100)] ??= []).push(t); }
+  return TXI = {k, tx:D.tx, byAcc, byAmt}; }
+var txOfAcc = acc => txIdx().byAcc[acc] || [];
+var txOfAmt = v => txIdx().byAmt[Math.round(Math.abs(+v) * 100)] || [];
 var bxN = s => bkNorm(String(s || ''));
 var bxIban = s => String(s || '').replace(/[\s"=]/g, '').toUpperCase();
 function bxMeta(rows, hi){ const m = {}; for(const r of rows.slice(0, hi)){ const k = String(r[0] || '').replace(/[:\s]+$/, '').trim(); if(k) m[bxN(k)] = String(r[1] ?? '').replace(/^="?|"$/g, '').trim(); } return m; }
@@ -133,7 +143,7 @@ fiDone = (prev => function(st){ const r = prev.apply(this, arguments);
 fiGuessAcc = (prev => function(a){
   const m = D.accMap?.[a.key]; if(m && D.accounts.some(x => x.id === m)) return m;
   try{ if(a.list?.length){ const L = D.accounts.filter(x => !x.archived), sample = a.list.slice(-60);
-      const score = L.map(x => ({x, s:sample.filter(r => D.tx.some(t => (t.bacc || t.acc) === x.id && Math.abs((t.imp ? +t.sa : sv(t)) - r.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.d)) <= 3)).length})).sort((p, q) => q.s - p.s);
+      const score = L.map(x => ({x, s:sample.filter(r => txOfAmt(r.sa).some(t => (t.bacc || t.acc) === x.id && Math.abs((t.imp ? +t.sa : sv(t)) - r.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.d)) <= 3)).length})).sort((p, q) => q.s - p.s);
       if(score[0] && score[0].s >= Math.min(5, Math.ceil(sample.length * 0.3)) && score[0].s > (score[1]?.s || 0)) return score[0].x.id;
       const z = a.list.filter(r => isFinite(r.saldo)).at(-1);
       if(z){ const hit = L.filter(x => D.bal?.[x.id] && Math.abs(+D.bal[x.id].v - z.saldo) < 0.011); if(hit.length === 1) return hit[0].id; } } }catch(e){ console.warn(e); }
@@ -144,12 +154,12 @@ fiGuessAcc = (prev => function(a){
 var bxWords = s => bkNorm(String(s || '')).split(' ').filter(w => w.length > 3 && !/^(kartenbezahlung|giro|zahlung|einzahlung|belastung|transfer|umtausch)$/.test(w));
 fiMatch = (prev => function(acc, x, used){
   // genauer Treffer: bei mehreren den mit dem nächsten Datum
-  const ex = D.tx.filter(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.abs((t.imp ? +t.sa : sv(t)) - x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, x.d)) <= 3)
+  const ex = txOfAcc(acc).filter(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.abs((t.imp ? +t.sa : sv(t)) - x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, x.d)) <= 3)
     .sort((p, q) => Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d)))[0];
   if(ex) return ex;
   const m = prev.apply(this, arguments); if(m) return m;
   const tol = Math.min(3, Math.max(0.05, Math.abs(x.sa) * 0.02)), wx = bxWords(x.text);
-  return D.tx.find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.sign(t.imp ? +t.sa : sv(t)) === Math.sign(x.sa)
+  return txOfAcc(acc).find(t => !used.has(t.id) && !t.planned && !t.vorm && (t.bacc || t.acc) === acc && Math.sign(t.imp ? +t.sa : sv(t)) === Math.sign(x.sa)
     && Math.abs((t.imp ? +t.sa : sv(t)) - x.sa) <= tol && Math.abs(bkDayDiff(t.d, x.d)) <= 3
     && ((x.tr && isTr(t)) || (wx.length && bxWords((t.n || '') + ' ' + (t.note || '')).some(w => wx.includes(w))))) || null;
 })(fiMatch);
@@ -159,7 +169,7 @@ fiMatch = (prev => function(acc, x, used){
   const m = prev.apply(this, arguments); if(m) return m;
   const A = D.accounts.find(a => a.id === acc); if(!A || accCur(A) === 'CHF') return null;
   const wx = bxWords(x.text);
-  return D.tx.find(t => { if(used.has(t.id) || t.planned || t.vorm || (t.bacc || t.acc) !== acc || t.src !== 'wallet') return false;
+  return txOfAcc(acc).find(t => { if(used.has(t.id) || t.planned || t.vorm || (t.bacc || t.acc) !== acc || t.src !== 'wallet') return false;
     const v = t.imp ? +t.sa : sv(t), q = x.sa / v; if(!(q >= 0.85 && q <= 1.25) || Math.abs(bkDayDiff(t.d, x.d)) > 2) return false;
     return (x.tr && isTr(t)) || (wx.length && bxWords((t.n || '') + ' ' + (t.note || '')).some(w => wx.includes(w))); }) || null;
 })(fiMatch);

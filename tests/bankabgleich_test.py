@@ -82,6 +82,7 @@ SEED = r"""() => { D = blank(); const add = (id, name, x) => D.accounts.push(Obj
   tx('2026-06-08', 'pf', -42.5, 'Giro · Testladen');
   tx('2026-06-08', 'rc', 50.75, 'Revolut Aufladung', BK_TRANSFER);
   tx('2026-06-06', 're', -21.4, 'Giro · Testbistro Paris');
+  D.fx = {manual:{EUR:1.07}};   // eigener Kurs (erfunden), damit der Test ohne Internet läuft
   calc(); render(); return true; }"""
 
 fails = []; passed = 0
@@ -144,6 +145,9 @@ with sync_playwright() as pw:
     check('B11 Kontostand aus der Datei (UBS, Revolut ohne ausstehende), PostFinance ohne Saldo bleibt',
           bal['hh'] == 1350 and bal['hs'] == 400 and bal['rc'] == 40.5 and bal['re'] == 20 and bal['pf'] is None, bal)
     check('B12 Abschluss zeigt Kontostände laut Datei', 'Kontostände' in t and 'laut Datei EUR 20.00' in t and 'Datei ohne Kontostand' in t, t[-700:])
+    r = p.evaluate("()=>D.tx.filter(t=>t.bacc==='re' && t.src==='bank').map(t=>[t.n.slice(0,30), t.sa, t.oa, t.ocur])")
+    check('B15 Fremdwährung: neue EUR-Buchung in CHF umgerechnet (10 EUR × 1.07 = 10.70), Originalbetrag bleibt', any('Testmarkt' in x[0] and x[1] == -10.7 and x[2] == -10 and x[3] == 'EUR' for x in r), r)
+    check('B16 Abschluss nennt den Kurs', 'Fremdwährung in CHF umgerechnet' in t and '1 EUR = CHF 1.0700' in t, t[-500:])
     p.evaluate(CLOSE); n1 = p.evaluate("()=>D.tx.length")
     p.evaluate("(fs)=>bkImportFiles(Object.entries(fs).map(([n,t])=>new File([t],n)))", FILES); p.wait_for_timeout(1200)
     p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(1000)
@@ -166,10 +170,10 @@ with sync_playwright() as pw:
           L == ['Testversicherung|true', 'Testgarage|true', 'Testabo|false'], L)
     p.evaluate("()=>{ S.view='start'; S.stab='konten'; render(); }"); p.wait_for_timeout(300)
     t = p.evaluate("()=>$('#zkcard')?.innerText || ''")
-    check('Z2 Karte auf der Startseite mit überfälligen Zahlungen', '2 überfällig' in t and 'Testgarage' in t and 'fällig seit' in t, t)
+    check('Z2 Karte auf der Startseite mit überfälligen Zahlungen, Summe richtig (80 + 240 + 15 = 335)', '2 überfällig' in t and 'Testgarage' in t and 'fällig seit' in t and 'CHF 335.00' in t, t)
     N = p.evaluate("()=>notifyItems().filter(x=>x.id>=1950).map(x=>[new Date(x.at).toISOString().slice(0,10), x.title, x.text])")
     check('Z3 Mitteilung: Abo noch nicht bezahlt (2 Tage nach Datum) und Übersicht 3 Tage vor Monatsende',
-          any(x[1] == 'Noch nicht bezahlt' and 'Testabo' in x[2] and x[0] == '2026-06-30' for x in N) and any(x[1] == 'Bis Monatsende noch offen' and x[0] == '2026-06-27' and '3 Zahlungen' in x[2] for x in N), N)
+          any(x[1] == 'Noch nicht bezahlt' and 'Testabo' in x[2] and x[0] == '2026-06-30' for x in N) and any(x[1] == 'Bis Monatsende noch offen' and x[0] == '2026-06-27' and '3 Zahlungen, zusammen CHF 335.00' in x[2] for x in N), N)
     N2 = p.evaluate("()=>{ D.settings.notifyDetail = false; const r = notifyItems().filter(x=>x.id>=1950).map(x=>x.title+' '+x.text); D.settings.notifyDetail = true; return r; }")
     check('Z4 Ohne «Namen und Beträge zeigen» keine Namen in der Mitteilung', N2 and all('Test' not in x and 'CHF' not in x for x in N2), N2)
     p.evaluate("()=>{ D.tx.push({id:'zz1', d:'2026-06-17', c:'versicherungen', a:80, sa:-80, n:'Testversicherung AG', acc:'pf'}); D.bills.find(b=>b.id==='bz1').status='bezahlt'; calc(); render(); }")

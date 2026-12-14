@@ -60,7 +60,7 @@ function pendRow(p){
 upcoming = (prev => function(days=35){
   const l = prev(days), today = todayIso(), until = dAdd(today, days);
   for(const b of D.bills||[]) if(b.status==='angewiesen' && !l.some(x=>x.billId===b.id)) l.push({d:b.paid||today, n:b.creditor, sub:'angewiesen · wartet auf Abbuchung', v:b.amount, c:b.cat, go:'rechnungen', billId:b.id});
-  for(const p of D.pend||[]) if(p.d<=until) l.push({d:p.d, n:p.n, sub:'vorgemerkt', v:p.a, c:p.c, go:'buchungen'});
+  for(const p of D.pend||[]) if(p.d<=until) l.push({d:p.d, n:p.n, sub:'vorgemerkt', v:p.c==='_inc' ? -Math.abs(p.a) : p.a, c:p.c, go:'buchungen'});   // Einnahme: negatives v
   return l.sort((a,b)=>a.d.localeCompare(b.d));
 })(upcoming);
 upRow = (prev => x => prev(x).replace('<div class="wrow"', '<div class="wrow plan"').replace(/(<b class="num [^"]*">)([^<]*)(<\/b>)/, '$1($2)$3'))(upRow);
