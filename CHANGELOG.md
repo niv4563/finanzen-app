@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.6
+
+- **Doppelte aus allen Quellen erkennen.** Bisher wurden nur Paare «Bankdatei ↔ Wallet/von Hand» erkannt. Neu auch:
+  - eine **bezahlte Rechnung, ein fotografierter Beleg oder ein von Hand erfasster Eintrag** und dieselbe Zahlung aus Wallet oder der Bankdatei – auch wenn sie mit der Kreditkarte bezahlt wurde (anderes Konto). Die Bank- bzw. Wallet-Buchung bleibt; Kategorie, Notiz, Labels, Beleg und Rechnungs-Verknüpfung gehen auf sie über.
+  - dieselbe Bankzeile zweimal (früherer Import und Bankabgleich).
+  - Zwei gleiche Zahlungen aus derselben Datei (z. B. zweimal derselbe Kaffee am selben Tag) bleiben – das sind echte Zahlungen. Bargeld-Einträge werden nie mit Kontozahlungen verwechselt.
+- **Beim Hochladen ersetzt die Bankbuchung den eigenen Eintrag** (Rechnung bezahlt, Beleg, von Hand) statt ihn zu verdoppeln – in der Vorschau angezeigt, Rückgängig möglich.
+- «Doppelte Buchungen prüfen»: Grund pro Paar sichtbar; Knopf **«Auch ältere als 2 Monate prüfen»**.
+- Unter Daten zusätzlich: **Überträge ohne Gegenbuchung** und **Buchungen ohne Kategorie** der letzten 2 Monate.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 23 Bankabgleich-, 28 Doppelte-, 13 Rechen- und 21 Wallet-Tests, alle bestanden.
+
 ## 1.99.5
 
 - **Fremdwährungskonten richtig (z. B. Revolut EUR):** Beim Hochladen wurden EUR-Beträge bisher übernommen, als wären es CHF. Jetzt rechnet die App in CHF um – zum Kurs aus deinen eigenen, schon vorhandenen Buchungen (Wallet hat sie in CHF), sonst zum Tageskurs oder deinem eigenen Kurs. Der Originalbetrag bleibt sichtbar (z. B. «EUR 20.00»). Früher falsch übernommene EUR-Buchungen werden beim nächsten Hochladen umgerechnet (Teil von «alte Fehler beheben», Rückgängig möglich). Der Kontostand bleibt in EUR und wird für die Summen umgerechnet.
