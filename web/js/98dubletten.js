@@ -150,7 +150,8 @@ dupFind = (prev => function(){
     const L = (idx[Math.round(Math.abs(v) * 100)] || []).filter(t => t.id !== b.id && !used.has(t.id) && (t.bacc || t.acc) !== acc && Math.sign(dupVal(t)) === Math.sign(v) && Math.abs(bkDayDiff(t.d, b.d)) <= 3);
     // a) Bankimport ↔ Wallet/von Hand im anderen Konto: gleicher Betrag und gleicher Händler
     const trx = t => isTr(t) || BK_TRANSFER_RX.test(t.n || '') || /dauerauftrag|übertrag|uebertrag|gutschrift|einzahlung|ladung/i.test(t.n || '');
-    let k = (trx(b) ? [] : L).find(t => dupSrc(t) !== 'bank' && !trx(t) && !t.bkLink && bxWords(x.text).some(w => bxWords((t.n || '') + ' ' + (t.note || '')).includes(w)));
+    // nur frühere Bankimporte ohne Bankabgleich (fi) können im falschen Konto liegen; Gegenstück muss aus Wallet sein
+    let k = (trx(b) || b.fi ? [] : L).find(t => dupSrc(t) === 'wallet' && !trx(t) && !t.bkLink && bxWords(x.text).some(w => bxWords((t.n || '') + ' ' + (t.note || '')).includes(w)));
     // b) zweimal dieselbe Bankzeile in verschiedenen Konten: die aus dem Bankabgleich bleibt
     if(!k && !b.fi) k = L.find(t => dupSrc(t) === 'bank' && t.fi && t.d === b.d && bkNorm(t.n || '').slice(0, 40) === bkNorm(b.n || '').slice(0, 40));
     if(k){ used.add(k.id); used.add(b.id); pairs.push({dup:b, keep:k, other:true}); } }
@@ -284,3 +285,92 @@ fiAccDialog = (prev => function(P){ const r = prev.apply(this, arguments);
   setTimeout(() => { if(S._bxP === P){ const h = $('#dlgbody h3'); if(h) h.textContent = `Kontoauszüge: ${P.accs.length} Konten, ${P.accs.reduce((s, a) => s + a.list.length, 0)} Buchungen`; } fiAccCheck(); }, 20);
   return r; })(fiAccDialog);
 document.addEventListener('change', e => { if(e.target?.matches?.('#dlg select[id^=fia]')) fiAccCheck(); });
+
+// ---- 6. Doppelte aus allen Quellen (1.99.6) ----
+// Bisher wurden nur Paare «Bankdatei ↔ Wallet/von Hand» erkannt. Doppelt entsteht aber auch so:
+//   • eine Rechnung als bezahlt markiert, ein Beleg fotografiert oder von Hand erfasst – und dieselbe Zahlung kommt
+//     danach aus Wallet oder der Bankdatei (oft in einem anderen Konto, z. B. Kreditkarte),
+//   • derselbe Wallet-Export bzw. dieselbe Bankdatei zweimal mit leicht anderem Text übernommen.
+// Rangfolge: Bankdatei > Wallet > Rechnung/Beleg/von Hand/MenuPilot. Die Buchung mit dem höheren Rang bleibt,
+// Kategorie, Notiz, Labels und Beleg der anderen gehen auf sie über.
+var dupRank = t => dupSrc(t) === 'bank' ? 3 : dupSrc(t) === 'wallet' ? 2 : 1;
+var dupLow = t => dupRank(t) === 1;
+// Konto passt: gleiches Konto – oder ein Beleg/eine Rechnung/MenuPilot ohne bewusst gewähltes Konto (Standardkonto),
+// die in Wirklichkeit z. B. mit der Kreditkarte bezahlt wurde. Bewusst gewählte Konten (z. B. Bargeld) nie quer.
+var dupAccOk = (low, acc) => (low.bacc || low.acc) === acc || (!low.bacc && low.acc === mainAcc().id && ['rechnung', 'foto', 'menupilot'].includes(low.src));
+function dupMergeInto(keep, dup){
+  if(isTr(dup) && !isTr(keep)){ keep.c = BK_TRANSFER; keep.a = 0; }
+  else if((!keep.c || keep.c === '_offen') && dup.c && dup.c !== '_offen'){ keep.c = dup.c; keep.a = dup.c === '_inc' ? Math.abs(dupVal(keep)) : dup.c === BK_TRANSFER ? 0 : -dupVal(keep); }
+  if(dup.tags?.length) keep.tags = [...new Set([...(keep.tags || []), ...dup.tags])];
+  if(dup.note && !keep.note) keep.note = dup.note;
+  if(D.att?.[dup.id] && !D.att[keep.id]){ D.att[keep.id] = D.att[dup.id]; delete D.att[dup.id]; }
+  if(dup.bill){ const b = (D.bills || []).find(x => x.id === dup.bill); if(b) b.tx = keep.id; keep.bill = dup.bill; }
+  if(dup.ok) keep.ok = 1;
+}
+dupFind = (prev => function(){
+  const pairs = prev.apply(this, arguments), used = new Set(pairs.flatMap(p => [p.dup.id, p.keep.id])), from = S.dupAll ? '0000' : dupFrom();
+  const L = D.tx.filter(t => !t.planned && !t.vorm && !used.has(t.id) && t.d >= dAdd(from, -7));
+  const words = t => bxWords((t.n || '') + ' ' + (t.note || ''));
+  // a) eigene Einträge (Rechnung, Beleg, von Hand, MenuPilot) ↔ Wallet/Bankdatei – auch in anderem Konto
+  for(const low of L.filter(dupLow)){ if(used.has(low.id) || low.d < from || isTr(low)) continue; const v = dupVal(low), wl = words(low);
+    const k = txOfAmt(v).filter(t => t !== low && !used.has(t.id) && !t.planned && !dupLow(t) && !isTr(t) && Math.sign(dupVal(t)) === Math.sign(v) && Math.abs(dupVal(t) - v) < 0.011 && Math.abs(bkDayDiff(t.d, low.d)) <= 7
+      && dupAccOk(low, t.bacc || t.acc) && (Math.abs(bkDayDiff(t.d, low.d)) <= 2 || wl.some(w => words(t).includes(w)) || (low.c && low.c !== '_offen' && low.c === t.c)))
+      .sort((p, q) => dupRank(q) - dupRank(p) || Math.abs(bkDayDiff(p.d, low.d)) - Math.abs(bkDayDiff(q.d, low.d)))[0];
+    if(k){ used.add(k.id); used.add(low.id); pairs.push({dup:low, keep:k, own:true}); } }
+  // b) dieselbe Bankzeile zweimal: einmal über den früheren Import, einmal über den Bankabgleich (fi).
+  //    Zwei gleiche Zeilen aus derselben Datei sind echte Zahlungen (z. B. zweimal derselbe Kaffee) – nie doppelt.
+  const seen = new Map();
+  for(const t of L){ if(used.has(t.id) || t.d < from || dupSrc(t) !== 'bank') continue; const key = [t.bacc || t.acc, t.d, Math.round(dupVal(t) * 100)].join('|');
+    const o = (seen.get(key) || []).find(o => !used.has(o.id) && !!o.fi !== !!t.fi && bxWords(o.n || '').some(w => bxWords(t.n || '').includes(w)));
+    if(o){ const keep = o.fi ? o : t, dup = keep === o ? t : o; used.add(o.id); used.add(t.id); pairs.push({dup, keep, twice:true}); } else seen.set(key, [...(seen.get(key) || []), t]); }
+  return pairs.sort((p, q) => q.dup.d.localeCompare(p.dup.d)); })(dupFind);
+// Bereinigen: Angaben übernehmen (zusätzlich zur bisherigen Übernahme von Kategorie/Übertrag)
+dupClean = (prev => function(pairs){ for(const p of pairs) try{ dupMergeInto(p.keep, p.dup); }catch(e){ console.warn(e); } return prev.apply(this, arguments); })(dupClean);
+// Dialog: Grund pro Paar und «auch ältere prüfen»
+dupDialog = (prev => function(auto){ const r = prev.apply(this, arguments);
+  setTimeout(() => { const P = S._dupP || []; if(!$('#dlg')?.open) return;
+    document.querySelectorAll('#dlg [data-dup]').forEach(cb => { const p = P[+cb.dataset.dup]; const em = cb.closest('label')?.querySelector('em'); if(!p || !em || em.dataset.wh) return; em.dataset.wh = 1;
+      em.insertAdjacentHTML('beforeend', p.own ? ' · eigener Eintrag (Rechnung/Beleg/von Hand) – die Bank- bzw. Wallet-Buchung bleibt' : p.twice ? ' · dieselbe Bankzeile zweimal übernommen (früherer Import und Bankabgleich)' : ''); });
+    if(!S.dupAll) $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', '<p class="small"><button class="btn sm ghost" data-act="dupall">Auch ältere als 2 Monate prüfen</button></p>'); }, 20);
+  return r; })(dupDialog);
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="dupall"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); S.dupAll = true; $('#dlg').close(); setTimeout(() => dupDialog(false), 30); }, true);
+// Bei «Keine doppelten» trotzdem «ältere prüfen» anbieten
+vDaten2 = (prev => function(){ const h = prev.apply(this, arguments);
+  return h.replace(/(<section class="card mt" id="dupcard">[\s\S]*?)(<\/section>)/, (m, a, b) => a + (S.dupAll ? '' : '<p class="small"><button class="btn sm ghost" data-act="dupall">Auch ältere als 2 Monate prüfen</button></p>') + b); })(vDaten2);
+
+// ---- 7. Beim Hochladen: eigene Einträge ersetzen statt verdoppeln ----
+// Neue Bankzeile, zu der es schon einen eigenen Eintrag gibt (Rechnung bezahlt, Beleg, von Hand – auch in einem
+// anderen Konto): genau gleicher Betrag, ± 7 Tage, gleicher Händler oder ± 2 Tage. Die Bankbuchung wird übernommen,
+// der eigene Eintrag kommt ins Archiv; Kategorie, Notiz, Labels und Beleg gehen über.
+fiPlan = (prev => function(P, accOf, catOf){ const X = prev.apply(this, arguments); X.repl = 0;
+  try{ const used = new Set(X.rows.filter(r => r.m).map(r => r.m.id).concat(X.rows.filter(r => r.unsure).map(r => r.unsure.id)));
+    for(const r of X.rows){ if(r.m || r.unsure || !r.acc || r.x.tr) continue; const wx = bxWords(r.x.text);
+      const t = txOfAmt(r.x.sa).find(t => !used.has(t.id) && dupLow(t) && !t.planned && !isTr(t) && Math.abs(dupVal(t) - r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 7
+        && dupAccOk(t, r.acc) && (wx.some(w => bxWords((t.n || '') + ' ' + (t.note || '')).includes(w)) || (['rechnung', 'foto', 'menupilot'].includes(t.src) && Math.abs(bkDayDiff(t.d, r.x.d)) <= 2)));
+      if(t){ used.add(t.id); r.repl = t; if((!r.cat || r.cat === '_offen') && t.c && t.c !== '_offen') r.cat = t.c; X.repl++; } } }catch(e){ console.warn(e); }
+  return X; })(fiPlan);
+fiPreview = (prev => function(){ const r = prev.apply(this, arguments);
+  setTimeout(() => { const X = S._fiX; if(!X?.repl || !$('#dlg')?.open || $('#firepl')) return;
+    $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small" id="firepl"><b>${X.repl} eigene Einträge</b> (Rechnung bezahlt, Beleg, von Hand) werden durch die Bankbuchung ersetzt – nicht doppelt. Kategorie und Beleg bleiben erhalten.</p>`); }, 30);
+  return r; })(fiPreview);
+fiApply = (prev => function(P, X, withRec){ const snap = JSON.stringify(D); const out = prev.apply(this, arguments);
+  try{ const at = new Date().toISOString(), ids = new Set(); let n = 0;
+    for(const r of X.rows){ if(!r.repl || !D.tx.includes(r.repl)) continue;
+      const nt = txOfAcc(r.acc).find(t => t.fi && t.d === r.x.d && Math.abs(+t.sa - r.x.sa) < 0.011 && !ids.has(t.id)); if(!nt) continue;
+      dupMergeInto(nt, r.repl); (D.txArchiv ??= []).push({...r.repl, archAt:at, archWhy:'ersetzt-durch-bank', dupOf:nt.id}); markDel(r.repl.id); ids.add(r.repl.id); n++; }
+    if(n){ D.tx = D.tx.filter(t => !ids.has(t.id)); if(S.undo) S.undo.snap = snap; calc(); save(); S._replN = n; } }catch(e){ console.warn(e); }
+  return out; })(fiApply);
+fiDone = (prev => function(st){ const r = prev.apply(this, arguments); const n = S._fiX?.repl || 0;
+  if(n) setTimeout(() => $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', `<p class="small"><b>${n} eigene Einträge</b> durch die Bankbuchung ersetzt (im Archiv) – nicht doppelt.</p>`), 50);
+  return r; })(fiDone);
+// ---- 8. Weitere Prüfung unter Daten: Überträge ohne Gegenbuchung, ohne Kategorie (letzte 2 Monate) ----
+function chkData(){
+  const from = dupFrom(), L = D.tx.filter(t => !t.planned && !t.vorm && t.d >= from && t.d <= todayIso());
+  const own = new Set(D.accounts.map(a => a.id));
+  const trOpen = L.filter(t => isTr(t) && fxCurOf(t.bacc || t.acc) === 'CHF' && !txOfAmt(dupVal(t)).some(u => u !== t && isTr(u) && (u.bacc || u.acc) !== (t.bacc || t.acc) && own.has(u.bacc || u.acc) && Math.abs(dupVal(u) + dupVal(t)) < 0.011 && Math.abs(bkDayDiff(u.d, t.d)) <= 4));
+  return {trOpen, noCat:L.filter(t => !t.c || t.c === '_offen')};
+}
+vDaten2 = (prev => function(){ const h = prev.apply(this, arguments);
+  try{ const c = chkData(); if(!c.trOpen.length && !c.noCat.length) return h;
+    const box = `<p class="small" style="margin-top:8px"><b>Weitere Hinweise (letzte 2 Monate):</b>${c.trOpen.length ? `<br>${c.trOpen.length} Überträge ohne Gegenbuchung auf einem anderen eigenen Konto – z. B. ${c.trOpen.slice(0, 3).map(t => esc(dShort(t.d) + ' CHF ' + chf(dupVal(t)))).join(', ')}. Meist fehlt der Kontoauszug des anderen Kontos.` : ''}${c.noCat.length ? `<br>${c.noCat.length} Buchungen ohne Kategorie – <a href="#" data-go="buchungen">in Buchungen zuordnen</a>.` : ''}</p>`;
+    return h.replace(/(<section class="card mt" id="dupcard">[\s\S]*?)(<\/section>)/, (m, a, b) => a + box + b); }catch(e){ console.warn(e); return h; } })(vDaten2);

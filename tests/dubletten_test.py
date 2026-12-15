@@ -147,6 +147,39 @@ with sync_playwright() as pw:
     check('D13 Wallet-Import: aus der Bankdatei schon Vorhandenes nicht nochmals (1 von 2 neu)', p.evaluate("()=>D.tx.length") == n0 + 1 and 'schon da und wurden nicht nochmals' in t, (p.evaluate("()=>D.tx.length") - n0, t[:400]))
     p.evaluate(CLOSE)
 
+    # D19–D25: Doppelte aus allen Quellen (1.99.6)
+    p.evaluate(SEED); p.evaluate(CLOSE)
+    p.evaluate("""()=>{ D.accounts.push({id:'bar', name:'Testbargeld', kind:'asset', rate:0, startYm:'2026-01', start:0, out:0, outM:{}, abos:false}, {id:'kk', name:'Testkarte', kind:'debt', rate:0, startYm:'2026-01', start:0, out:0, outM:{}, abos:false});
+      const w = (id, d, acc, sa, n, x) => D.tx.push(Object.assign({id, d, c:'_offen', a:-sa, sa, n, src:'wallet', imp:true, bacc:acc, acc:'pf'}, x||{}));
+      D.tx.push({id:'h1', d:'2026-06-10', c:'restaurant', a:5.5, n:'Testcafé', acc:'pf', tags:['znüni']});                  // von Hand
+      w('w5', '2026-06-11', 'pf', -5.5, 'Giro · Testcafé');                                                             // dieselbe Zahlung aus Wallet
+      D.bills = [{id:'bb1', creditor:'Testgarage', amount:240, due:'2026-06-05', status:'bezahlt', tx:'r1'}];
+      D.tx.push({id:'r1', d:'2026-06-05', c:'auto', a:240, n:'Testgarage · Rechnung 7', acc:'pf', src:'rechnung', bill:'bb1'});
+      D.tx.push({id:'k1', d:'2026-06-08', c:'_offen', a:240, sa:-240, n:'TESTGARAGE AG', src:'bank', imp:true, bacc:'kk', acc:'pf', fi:1});   // mit Kreditkarte bezahlt
+      D.tx.push({id:'c1', d:'2026-06-10', c:'_offen', a:4.5, n:'Kaffee', acc:'bar'});                                     // Bargeld …
+      w('w6', '2026-06-10', 'pf', -4.5, 'Giro · Kiosk');                                                                // … und eine andere Zahlung
+      w('w7', '2026-06-12', 'pf', -18.9, 'Giro · Testbuch'); w('w8', '2026-06-12', 'pf', -18.9, 'Giro · Testbuch');      // zweimal gleich – kann echt sein
+      D.tx.push({id:'o1', d:'2026-06-13', c:'_offen', a:7, sa:-7, n:'TESTKIOSK BERN', src:'bank', imp:true, bacc:'pf', acc:'pf'}, {id:'o2', d:'2026-06-13', c:'_offen', a:7, sa:-7, n:'TESTKIOSK BERN Karte 1234', src:'bank', imp:true, bacc:'pf', acc:'pf', fi:1});   // früherer Import + Bankabgleich
+      D.tx.push({id:'h9', d:'2026-02-03', c:'_offen', a:30, n:'Testalt', acc:'pf'}); w('w9', '2026-02-03', 'pf', -30, 'Giro · Testalt');   // älter als 2 Monate
+      D.att = {h1:'data:image/jpeg;base64,AA=='}; calc(); }""")
+    P = p.evaluate("()=>dupFind().map(x=>x.dup.id+'>'+x.keep.id)")
+    check('D19 Von Hand + Wallet = doppelt (Wallet bleibt)', 'h1>w5' in P, P)
+    check('D20 Bezahlte Rechnung + Kreditkarten-Bankbuchung = doppelt (Bank bleibt)', 'r1>k1' in P, P)
+    check('D21 Bargeld-Eintrag wird nicht mit einer Kontozahlung verwechselt', not any(x.startswith('c1>') or x.endswith('>c1') for x in P), P)
+    check('D22 Dieselbe Bankzeile über alten Import und Bankabgleich = doppelt; zwei gleiche Wallet-Zahlungen bleiben (können echt sein)', 'o1>o2' in P and not any(x in P for x in ['w8>w7', 'w7>w8']), P)
+    check('D23 Älter als 2 Monate erst mit «auch ältere prüfen»', 'h9>w9' not in P and 'h9>w9' in p.evaluate("()=>{ S.dupAll=true; const r=dupFind().map(x=>x.dup.id+'>'+x.keep.id); S.dupAll=false; return r; }"), P)
+    p.evaluate("()=>dupClean(dupFind())")
+    r = p.evaluate("()=>{ const w5=D.tx.find(t=>t.id==='w5'), k1=D.tx.find(t=>t.id==='k1'); return {w5c:w5.c, w5tags:w5.tags, w5att:!!D.att.w5, k1c:k1.c, bill:D.bills[0].tx, left:D.tx.map(t=>t.id).sort().join(',')}; }")
+    check('D24 Bereinigen übernimmt Kategorie, Labels, Beleg und Rechnungs-Verknüpfung', r['w5c'] == 'restaurant' and r['w5tags'] == ['znüni'] and r['w5att'] and r['k1c'] == 'auto' and r['bill'] == 'k1' and 'h1' not in r['left'] and 'r1' not in r['left'] and 'c1' in r['left'], r)
+    # D25: beim Hochladen ersetzt die Bankzeile den eigenen Eintrag
+    p.evaluate(SEED); p.evaluate(CLOSE)
+    p.evaluate("()=>{ D.tx.push({id:'r2', d:'2026-06-08', c:'auto', a:270, n:'Testperson Muster · Rechnung 9', acc:'pf', src:'rechnung'}); D.accMap={'id:CH000000000000000001A':'hh'}; calc(); }")
+    p.evaluate("(t)=>bkImportFiles([new File([t],'ubs.csv')])", UBS); p.wait_for_timeout(900); p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(900)
+    t = p.evaluate("()=>$('#dlg').innerText")
+    check('D25 Vorschau: eigener Eintrag wird durch die Bankbuchung ersetzt', '1 eigene Einträge' in t, t[:800])
+    p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(1200); p.evaluate(CLOSE)
+    r = p.evaluate("()=>({r2:D.tx.some(t=>t.id==='r2'), arch:(D.txArchiv||[]).some(t=>t.id==='r2'&&t.archWhy==='ersetzt-durch-bank'), bank:D.tx.find(t=>t.src==='bank'&&t.sa===-270)?.c})")
+    check('D26 Danach nur die Bankbuchung, mit der Kategorie der Rechnung', not r['r2'] and r['arch'] and r['bank'] == 'auto', r)
     check('Keine JavaScript-Fehler', not errs, errs[:3])
     b.close()
 
