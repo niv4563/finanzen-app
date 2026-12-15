@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.7
+
+- **Kontostand: übernommene Buchungen werden jetzt eingerechnet.** Drei Fehler gefunden und behoben:
+  - **Konto ohne bekannten Stand** (z. B. PostFinance – deren Dateien enthalten keinen Kontostand): Angezeigt wurde ein aus dem Budget-Plan hochgerechneter Wert; Buchungen veränderten ihn nicht. Jetzt: Startwert des Kontos + alle Buchungen. Solche Konten sind mit «⚠ Stand eintragen» markiert – einmal den Stand aus der Bank-App eintragen, dann stimmt er genau.
+  - **Stand aus Wallet** (Wallet-Verbindung): Buchungen aus Bankdateien nach diesem Stand wurden übersprungen. Jetzt eingerechnet.
+  - **Fremdwährungskonto** (z. B. Revolut EUR): Buchungen nach dem Stand wurden nie eingerechnet. Jetzt in EUR eingerechnet.
+  - Zusätzlich zählen von Hand erfasste Buchungen nach dem Stichtag auch bei einem Stand aus der Bankdatei.
+- 101 Kern-, 11 Budget-, 7 Einkommen-, 12 Geldfluss-, 21 Funktions-, 23 Bankabgleich-, 28 Doppelte-, 18 Rechen- und 21 Wallet-Tests, alle bestanden.
+
 ## 1.99.6
 
 - **Doppelte aus allen Quellen erkennen.** Bisher wurden nur Paare «Bankdatei ↔ Wallet/von Hand» erkannt. Neu auch:

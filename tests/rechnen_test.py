@@ -56,6 +56,25 @@ with sync_playwright() as pw:
     check('K11 Neue Schrift aktiv (lokal, kein Internet)', 'Finanzen Sans' in r, r)
     r = p.evaluate("async ()=>{ await document.fonts.ready; return [...document.fonts].filter(f=>/Finanzen/.test(f.family) && f.status==='loaded').length; }")
     check('K12 Schriftdateien werden aus der App geladen', r >= 1, r)
+    # K13–K17: Kontostand – übernommene Buchungen werden eingerechnet (1.99.7)
+    r = p.evaluate("""()=>{ const A = id => D.accounts.find(a=>a.id===id); D.accounts.push({id:'te', name:'Testkonto EUR', kind:'asset', cur:'EUR', rate:0, startYm:'2026-01', start:0, out:0, outM:{}, abos:false});
+      D.fx = {manual:{EUR:0.95}}; delete D.bal; D.tx = [];
+      const pf = A('pf'); pf.start = 1000; pf.startYm = '2026-11';
+      D.tx.push({id:'m1', d:'2026-11-10', c:'lebensmittel', a:100, n:'Testladen', acc:'pf'}, {id:'b1', d:'2026-12-02', c:'lebensmittel', a:30, sa:-30, n:'TESTBANK', src:'bank', imp:true, bacc:'pf', acc:'pf'});
+      const ohne = accValRaw(pf);
+      D.bal = {pf:{v:2000, d:'2026-12-05'}};
+      D.tx.push({id:'b2', d:'2026-12-08', c:'lebensmittel', a:40, sa:-40, n:'TESTBANK 2', src:'bank', imp:true, bacc:'pf', acc:'pf'}, {id:'m2', d:'2026-12-09', c:'_inc', a:15, n:'Rückzahlung von Hand', acc:'pf'}, {id:'b0', d:'2026-12-04', c:'lebensmittel', a:99, sa:-99, n:'vor dem Stichtag', src:'bank', imp:true, bacc:'pf', acc:'pf'});
+      const mit = accValRaw(pf);
+      D.bal.pf = {v:500, d:'2026-12-05', src:'wallet', at:'2026-12-05T20:00:00Z'}; const wal = accValRaw(pf);
+      D.bal.te = {v:100, d:'2026-12-01'}; D.tx.push({id:'e1', d:'2026-12-03', c:'restaurant', a:19, sa:-19, oa:-20, ocur:'EUR', n:'Testbistro', src:'bank', imp:true, bacc:'te', acc:'pf', fi:1}, {id:'e2', d:'2026-12-04', c:'restaurant', a:9.5, sa:-9.5, n:'Wallet-Buchung CHF', src:'wallet', imp:true, bacc:'te', acc:'pf'});
+      const eur = accValRaw(A('te'));
+      delete D.bal.pf; calc(); S.view='start'; S.stab='konten'; render(); const miss = !!document.querySelector('[data-id="pf"] .balmiss');
+      return {ohne, mit, wal, eur, miss}; }""")
+    check('K13 Ohne Stand: Startwert + Buchungen (1000 − 100 − 30 = 870), nicht mehr ein Planwert', r['ohne'] == 870, r)
+    check('K14 Mit Stand aus Bankdatei/von Hand: Buchungen danach eingerechnet, auch von Hand (2000 − 40 + 15 = 1975), Buchung vor dem Stichtag nicht', r['mit'] == 1975, r)
+    check('K15 Stand aus Wallet: Bankdatei-Buchungen danach eingerechnet, eigene wie bisher (500 − 40 + 15 = 475)', r['wal'] == 475, r)
+    check('K16 Fremdwährung: Buchungen danach in EUR eingerechnet (100 − 20 − 9.50/0.95 = 70)', r['eur'] == 70, r)
+    check('K17 Konto ohne Stand ist markiert («Stand eintragen»)', r['miss'], r)
     check('Keine JavaScript-Fehler', not errs, errs[:3])
     b.close()
 
