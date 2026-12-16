@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.8
+
+- **Kategorien lernen aus dem Buchungstext.** Die App lernt aus deinen bisherigen Zuordnungen, welche Wörter zu welcher Kategorie gehören (z. B. ein Händlername), und ordnet neue Buchungen danach zu:
+  - Allerweltswörter wie «Karten Nr», «TWINT», «Lastschrift», «Zahlung» oder Nummern zählen nicht mehr – sie führten bisher dazu, dass fast nichts sicher erkannt wurde.
+  - Ist die App sicher genug (≥ 75 %), wird automatisch zugeordnet – auch direkt beim Hochladen der Bankdateien. Sonst bleibt es ein Vorschlag in «Zuordnen».
+  - Neuere Zuordnungen zählen mehr; Einnahmen und Ausgaben werden getrennt gelernt. Jede Korrektur von dir verbessert das Lernen.
+  - Budget zeigt neu, wie viele Ausgaben im Monat noch ohne Kategorie sind, mit «Jetzt zuordnen».
+  - Alles läuft nur auf dem Gerät, nichts wird an einen Dienst gesendet.
+- 9 neue Kategorien-Tests; alle bisherigen Tests bestanden.
+
 ## 1.99.7
 
 - **Kontostand: übernommene Buchungen werden jetzt eingerechnet.** Drei Fehler gefunden und behoben:
