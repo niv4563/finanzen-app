@@ -47,7 +47,8 @@ body header .mnav{background:var(--bg)!important;border:1px solid var(--line)!im
 body header .mnav .ibtn,body header .mnav b{color:var(--ink)!important}
 
 /* ---------- Seitenleiste (PC) ---------- */
-nav.side{background:transparent;border-right:1px solid var(--line)}
+nav.side{background:var(--card)!important;border-right:1px solid var(--line)}
+@media (max-width:820px){ body.drawer nav.side{box-shadow:0 0 0 1px var(--line),8px 0 32px rgba(0,0,0,.22)} body.drawer #scrim{background:rgba(10,14,16,.45)!important} }
 nav.side .dhead{border-bottom:1px solid var(--line);padding:10px 12px 14px;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
 nav.side .dhead b{font-family:var(--serif);font-size:19px;font-weight:600;width:100%}
 nav.side .dhead .small{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -155,3 +156,24 @@ dialog,#dlg{border:1px solid var(--line)!important;border-radius:16px!important;
 #wlselbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 84px);z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px rgba(15,25,22,.18);max-width:calc(100vw - 24px)}
 @media (min-width:821px){#wlselbar{bottom:24px}}
 .wlsel-on{background:var(--acc-soft)!important}
+
+/* ---------- 1.99.9 Sichtbarkeit: alle Texte gut lesbar (Hell und Dunkel) ---------- */
+:root{--muted:#5B6570}
+@media (prefers-color-scheme:dark){ :root{--muted:#A9B2B6} }
+/* farbige Marken: kräftigere Töne, damit weisse Schrift lesbar bleibt */
+header .bell i{background:#B3261E!important}
+.mbwtag.muss,.mbwsel button.on.muss{background:#B3261E!important}
+.mbwtag.brauch,.mbwsel button.on.brauch{background:#8A5A00!important}
+.mbwtag.will,.mbwsel button.on.will{background:#0F7B55!important}
+.st.na{background:var(--line2)!important;color:var(--ink)!important}
+/* Hinweisleisten: Hintergrund aus der Farbpalette statt fest hell */
+.sstat{background:color-mix(in srgb,var(--acc) 10%,var(--card))!important;color:var(--ink)!important}
+.sstat.warn{background:color-mix(in srgb,#d98a1c 16%,var(--card))!important}
+/* Reiter (Tabs): inaktive Reiter dunkler */
+.stabs button,.tabs button,.seg button{color:var(--muted)}
+/* Handy: grössere Tippflächen */
+@media (max-width:820px){
+  #main input[type=checkbox],#main input[type=radio]{width:22px;height:22px;min-width:22px}
+  #main .btn.sm,#main .bokc,#main .ibtn,#main .psgrip{min-height:38px;min-width:38px}
+  #main select{min-height:38px}
+}

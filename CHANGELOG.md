@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.9
+
+- **PC ↔ Handy verbinden funktioniert wieder.** Ursache gefunden: Der freie Übertragungsdienst (ntfy.sh) nimmt von deinem Netz aus keine Daten mehr an – Empfangen geht, Senden wird abgewiesen. Im Browser erschien nur «Failed to fetch».
+  - Das Handy versucht es weiter zuerst über den Dienst. Klappt das nicht, erstellt es eine **Übertragungsdatei** (verschlüsselt nur für genau diesen PC) und öffnet «Teilen» – z. B. Quick Share, E-Mail an dich selbst oder Google Drive. Am PC im Fenster «Mit Handy anmelden»: **«Datei vom Handy öffnen»**.
+  - Auch der Rückweg geht per Datei: am PC «Aufs Handy übertragen» › **«Als Datei ans Handy»**, am Handy unter «PC verbinden» › **«Datei vom PC öffnen»**. Änderungen auf dem Handy bleiben erhalten (Drei-Wege-Abgleich).
+  - Kein neuer Dienst, keine Kosten, alles Ende-zu-Ende verschlüsselt.
+  - Verständliche Meldungen statt «Failed to fetch» – überall in der App.
+- **Darstellung:** Menü links ist wieder deckend weiss (im dunklen Modus dunkel) statt durchsichtig. Alle Texte in allen 29 Ansichten, im Menü und in Dialogen sind gut lesbar – hell und dunkel, PC und Handy (automatisch geprüft). Im dunklen Modus war weisse Schrift auf hellen Flächen teils unlesbar; farbige Marken (Muss/Brauch/Will, Mitteilungszahl) kräftiger; Hinweisleisten passen sich dem dunklen Modus an.
+- **Handy:** grössere Tippflächen (Kästchen, kleine Knöpfe, Auswahlfelder); Bedienfelder für Bildschirmleser beschriftet.
+- Keine unnötige Server-Abfrage mehr beim Start (Fehler 404).
+- Neue Tests: Verbindung PC ↔ Handy (15, mit nachgebildetem Dienst – erreichbar und blockiert) und Sichtbarkeit (12). Alle bisherigen Tests bestanden; jede Schaltfläche in allen Ansichten (inkl. Dialoge) auf PC und Handy ohne Fehler angeklickt.
+
 ## 1.99.8
 
 - **Kategorien lernen aus dem Buchungstext.** Die App lernt aus deinen bisherigen Zuordnungen, welche Wörter zu welcher Kategorie gehören (z. B. ein Händlername), und ordnet neue Buchungen danach zu:
