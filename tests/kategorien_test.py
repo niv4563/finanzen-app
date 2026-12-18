@@ -51,6 +51,10 @@ with sync_playwright() as pw:
     p.evaluate("()=>{ S.view='budget'; S.ym='2026-06'; render(); }"); p.wait_for_timeout(300)
     t = p.evaluate("()=>$('#klopen')?.innerText || ''")
     check('L8 Budget zeigt Ausgaben ohne Kategorie (1 · CHF 22.00) mit «Jetzt zuordnen»', '1 Ausgaben ohne Kategorie' in t and 'CHF 22.00' in t and 'Jetzt zuordnen' in t, t)
+    r = p.evaluate("""()=>{ const L=[]; for(let i=0;i<6;i++) L.push({id:'z'+i, d:'2026-05-0'+(i+1), c:'abo', a:9, sa:-9, n:'TESTFALSCH '+i, imp:true, src:'bank', ai:2});
+      const a = klPredict({n:'TESTFALSCH', sa:-9, imp:true, c:'_offen', d:'2026-06-14'}, klModel(L));
+      L.forEach(t=>t.acOk=1); const b = klPredict({n:'TESTFALSCH', sa:-9, imp:true, c:'_offen', d:'2026-06-14'}, klModel(L)); return [a, b && b.c]; }""")
+    check('L9 Eigene unbestätigte Automatik-Zuordnungen lernen nicht mit, bestätigte schon', r[0] is None and r[1] == 'abo', r)
     check('Keine JavaScript-Fehler', not errs, errs[:3])
     b.close()
 

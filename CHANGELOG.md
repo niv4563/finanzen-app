@@ -8,9 +8,10 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
   - Allerweltswörter wie «Karten Nr», «TWINT», «Lastschrift», «Zahlung» oder Nummern zählen nicht mehr – sie führten bisher dazu, dass fast nichts sicher erkannt wurde.
   - Ist die App sicher genug (≥ 75 %), wird automatisch zugeordnet – auch direkt beim Hochladen der Bankdateien. Sonst bleibt es ein Vorschlag in «Zuordnen».
   - Neuere Zuordnungen zählen mehr; Einnahmen und Ausgaben werden getrennt gelernt. Jede Korrektur von dir verbessert das Lernen.
+  - Gelernt wird nur aus Kategorien, die du gesetzt oder bestätigt hast – nicht aus eigenen, unbestätigten Automatik-Zuordnungen. So kann sich ein Fehler nicht selbst verstärken.
   - Budget zeigt neu, wie viele Ausgaben im Monat noch ohne Kategorie sind, mit «Jetzt zuordnen».
   - Alles läuft nur auf dem Gerät, nichts wird an einen Dienst gesendet.
-- 9 neue Kategorien-Tests; alle bisherigen Tests bestanden.
+- 10 neue Kategorien-Tests; alle bisherigen Tests bestanden.
 
 ## 1.99.7
 

@@ -22,7 +22,8 @@ function klModel(list){
   const L = list || D.tx, key = list ? null : D.tx.length + '|' + (D.savedAt || '') + '|' + TODAY;
   if(key && klCache.k === key) return klCache.m;
   const now = Date.parse(todayIso()), m = {};
-  for(const t of L){ if(!acOk(t.c) || isTr(t) || t.planned) continue; const w = 0.3 + Math.exp(-Math.max(0, now - Date.parse(t.d)) / 864e5 / 365), d = klDir(t);
+  // Nur von dir gesetzte oder bestätigte Kategorien lernen – eigene, unbestätigte Automatik-Zuordnungen nicht (sonst verstärkt sich ein Fehler selbst)
+  for(const t of L){ if(!acOk(t.c) || isTr(t) || t.planned || (t.ai === 2 && !t.acOk)) continue; const w = 0.3 + Math.exp(-Math.max(0, now - Date.parse(t.d)) / 864e5 / 365), d = klDir(t);
     for(const tok of klTokens(t)){ const o = m[d + tok] ??= {n:0, w:0, c:{}}; o.n++; o.w += w; o.c[t.c] = (o.c[t.c] || 0) + w; } }
   if(key) klCache = {k:key, m}; return m;
 }
