@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.10
+
+- **Vorausschau – die App erkennt kommende Ausgaben, bevor du sie erfasst.** Sie sucht in deinen Buchungen nach Zahlungen mit Rhythmus (wöchentlich, alle 2 Wochen, monatlich, vierteljährlich, jährlich) und zeigt im Budget und auf der Startseite: «Das kommt in den nächsten 30 Tagen auf dich zu» mit Datum, Betrag («ca.», wenn der Betrag schwankt) und Sicherheit.
+  - Bereits gebuchte Zahlungen und solche, die schon als Plan/Dauerauftrag hinterlegt sind, werden nicht doppelt gezählt; kleine Beträge unter CHF 5 und Einkäufe ohne Rhythmus werden ignoriert.
+  - Es sind nur Schätzungen: Es wird nichts gebucht oder geplant. Alles rechnet auf dem Gerät, in Rappen.
+  - 14 neue Tests mit erfundenen Daten (`tests/vorausschau_test.py`).
+- **Verbindung PC ↔ Handy (Nachbesserung nach unabhängiger Prüfung):**
+  - Der Rückweg per Datei funktionierte nur beim ersten Mal, wenn der PC der Neuere war – das Handy verlor dabei den Rückweg-Schlüssel. Behoben; neue Tests für zweite Datei und Wiederholung.
+  - Die Rückweg-Schlüssel stehen nicht mehr in Sicherungen, Monatsarchiv, Zweit-Handy-Übertragung und QR-Übertragung.
+  - Eine abgewiesene Datei beendet das Warten auf das Handy nicht mehr; dieselbe Datei kann nicht ein zweites Mal übernommen werden; beschädigte Daten ergeben eine verständliche Meldung.
+- Kategorie-Lernen: Fehlzuordnungen aus Wörtern werden jetzt bei Korrekturen mitgezählt; Summe «ohne Kategorie» in Rappen gerechnet.
+
 ## 1.99.9
 
 - **PC ↔ Handy verbinden funktioniert wieder.** Ursache gefunden: Der freie Übertragungsdienst (ntfy.sh) nimmt von deinem Netz aus keine Daten mehr an – Empfangen geht, Senden wird abgewiesen. Im Browser erschien nur «Failed to fetch».

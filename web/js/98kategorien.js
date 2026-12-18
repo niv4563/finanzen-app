@@ -35,7 +35,7 @@ function klPredict(t, model){
     if(pur < 0.6 || !acOk(c)) continue; votes[c] = 1 - (1 - (votes[c] || 0)) * (1 - s); (why[c] ??= []).push(`«${tok}» ${o.n}×`); }
   const R = Object.entries(votes).sort((a, b) => b[1] - a[1]); if(!R.length) return null;
   let [c, p] = R[0]; if(R[1]) p *= 1 - R[1][1] * 0.6;          // widersprechende Wörter senken die Sicherheit
-  return {c, p:Math.min(0.97, p), src:`gelernt aus früheren Buchungen (${why[c].slice(0, 2).join(', ')})`};
+  return {c, p:Math.min(0.97, p), src:`wie frühere Buchung – gelernt aus Wörtern (${why[c].slice(0, 2).join(', ')})`};
 }
 // In die bestehende Zuordnung einhängen: das Wort-Lernen ist eine weitere, oft die stärkste Quelle
 acBest = (prev => function(t){
@@ -53,7 +53,7 @@ fiPlan = (prev => function(P, accOf, catOf){ const X = prev.apply(this, argument
     if(b && b.p >= AC_AUTO){ r.cat = b.c; n++; } } }catch(e){ console.warn(e); }
   X.klN = n; return X; })(fiPlan);
 // Budget: Ausgaben ohne Kategorie sichtbar machen – sie zählen sonst nirgends
-function klOpenSum(ym){ let n = 0, v = 0; for(const t of D.tx){ if(!t.d.startsWith(ym) || t.planned || isTr(t) || (t.c && t.c !== '_offen') || acIn(t)) continue; n++; v += Math.abs(t.imp ? +t.sa : +t.a) || 0; } return {n, v:r2(v)}; }
+function klOpenSum(ym){ let n = 0, v = 0; for(const t of D.tx){ if(!t.d.startsWith(ym) || t.planned || isTr(t) || (t.c && t.c !== '_offen') || acIn(t)) continue; n++; v += rp(Math.abs(t.imp ? +t.sa : +t.a) || 0); } return {n, v:fromRp(v)}; }
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked && S.view === 'budget' && !$('#klopen')){ const ym = S.ym || TODAY, o = klOpenSum(ym);
     if(o.n) $('#main')?.insertAdjacentHTML('afterbegin', `<section class="card" id="klopen" style="margin-bottom:14px"><b>${o.n} Ausgaben ohne Kategorie im ${esc(MN[+ym.slice(5) - 1])}: CHF ${chf(o.v)}</b>

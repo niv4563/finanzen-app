@@ -102,6 +102,18 @@ with sync_playwright() as pw:
     check('V12 Handy übernimmt PC-Änderung, eigene Änderung bleibt (keine Doppelten)', r['pc'] and r['ph'] and r['n'] == n + 2 and 'Fertig' in r['st'], r)
     pc.click('[data-act="xfbackok"]'); pc.wait_for_timeout(500)
     check('V13 PC: nach «Handy hat übernommen» keine Warnung «nur auf diesem PC» mehr', pc.evaluate("() => !pcDirty()"))
+    # ---------- Rückweg zweimal hintereinander, PC ist der Neuere (Prüfer-Fund) ----------
+    pc.evaluate("() => { D.tx.push({id:'pcneu2', d:'2026-06-14', c:D.cats[0].id, a:11, n:'Zweiter Kauf am PC'}); D.savedAt = new Date(Date.now()+60000).toISOString(); calc(); save(); }")
+    pc.evaluate("() => pcSendShow()"); pc.wait_for_timeout(1200)
+    with pc.expect_download() as dl2: pc.click('[data-act="xfbackdl"]')
+    back2 = open(dl2.value.path(), encoding='utf-8').read()
+    ph.evaluate("() => { if($('#dlg').open) $('#dlg').close(); S.view='pcverbinden'; render(); }"); ph.wait_for_timeout(300)
+    ph.set_input_files('#xfbackfile', files=[{'name': 'zwei.txt', 'mimeType': 'text/plain', 'buffer': back2.encode()}]); ph.wait_for_timeout(1500)
+    r = ph.evaluate("() => ({ok: D.tx.some(t=>t.id==='pcneu2'), xr: (D._xr||[]).length, st: $('#xfbackst')?.innerText||''})")
+    check('V14 Zweite Datei vom PC wird übernommen, Rückweg-Schlüssel bleibt erhalten', r['ok'] and r['xr'] >= 1, r)
+    ph.set_input_files('#xfbackfile', files=[{'name': 'zwei.txt', 'mimeType': 'text/plain', 'buffer': back2.encode()}]); ph.wait_for_timeout(800)
+    check('V15 Dieselbe Datei nochmals wird abgewiesen (kein Wiederholen)', 'schon übernommen' in ph.evaluate("() => $('#xfbackst')?.innerText||''"))
+    check('V16 Rückweg-Schlüssel stehen nicht in der Sicherungsdatei', pc.evaluate("() => { const j = JSON.stringify(D, (k,v)=>(k==='_p'||k==='_xr'||k==='_xrPc')?undefined:v); return !j.includes(D._xrPc); }"))
     pcx.close()
 
     # ---------- 3. Datei gehört zu einem anderen PC-Fenster ----------

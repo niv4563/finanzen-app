@@ -15,6 +15,10 @@ function netText(e){ const m = String(e?.message || e || '');
   if(/Failed to fetch|NetworkError|Load failed|ERR_|network/i.test(m)) return 'Der Übertragungsdienst ist von diesem Netz aus nicht erreichbar.';
   return m; }
 
+// Beim Zusammenführen (Abgleich, Datei vom PC) bleiben die lokalen Rückweg-Schlüssel erhalten
+mergeData = (prev => function(local, remote){ const out = prev.apply(this, arguments);
+  if(local?._xr) out._xr = local._xr; else delete out._xr; if(local?._xrPc) out._xrPc = local._xrPc; else delete out._xrPc; return out; })(mergeData);
+
 /* ---------- Handy: senden – Dienst, sonst Datei ---------- */
 async function xfBuild(text){
   const [topic, pubS] = text.slice(PAIR_PREFIX.length).split('.');
@@ -77,13 +81,14 @@ async function xfOpen(kps, topic, msg, attText){
   const keepR = async () => { if(o.r && D){ D._xrPc = o.r; S.noDirty = true; try{ await save(); }finally{ S.noDirty = false; } } };
   if(o.c){ try{ await webGhLogin(o.c, o.u); await keepR(); return; }catch(err){ if(!o.a) throw err; } }
   const enc = typeof attText === 'function' ? await attText() : attText; if(!enc) throw new Error('Die Daten vom Handy fehlen. Bitte nochmals senden.');
-  const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64u(o.aiv), additionalData:te.encode(topic + '.d')}, key, unb64u(String(enc).trim()));
-  const data = JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  let data; try{ const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64u(o.aiv), additionalData:te.encode(topic + '.d')}, key, unb64u(String(enc).trim()));
+    data = JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+  catch(e){ throw new Error('Die Daten vom Handy sind beschädigt oder unvollständig. Bitte nochmals senden.'); }
   await webDataLogin(data, o.u); await keepR();
 }
 webPairShow = async function(){
   try{ await bkLoadScript('vendor/qrcode.js'); }catch(e){ alert('Der QR-Code kann nicht erstellt werden: ' + netText(e)); return; }
-  let stop = false, timer = null, fails = 0; const kps = new Map();          // alle Schlüssel dieses Fensters (Datei kann auch zu einem älteren Code gehören)
+  let stop = false, timer = null, fails = 0; const kps = new Map(), bad = new Set();          // alle Schlüssel dieses Fensters (Datei kann auch zu einem älteren Code gehören)
   const st = t => { const q = $('#qrs'); if(q) q.textContent = t; };
   const start = async () => {
     const kp = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, false, ['deriveBits']);
@@ -100,13 +105,13 @@ webPairShow = async function(){
         const r = await fetch(PAIR_RELAY + topic + '/json?poll=1&since=10m', {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'}); fails = 0;
         if(r.ok) for(const line of (await r.text()).split('\n')){
           let m; try{ m = JSON.parse(line); }catch(e){ continue; }
-          if(m.event !== 'message' || !String(m.message || '').startsWith(PAIR_REPLY)) continue;
+          if(m.event !== 'message' || !String(m.message || '').startsWith(PAIR_REPLY) || bad.has(m.id)) continue;
           try{
             st('Erkannt – lade deine Daten …'); stop = true; box.style.opacity = '.3';
             await xfOpen(kps, topic, m.message, async () => { const url = String(m.attachment?.url || ''); if(!url.startsWith(PAIR_RELAY + 'file/')) return null;
               try{ return await (await fetch(url, {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'})).text(); }catch(e){ throw new Error(netText(e)); } });
             return;
-          }catch(err){ stop = false; box.style.opacity = ''; st((err.message || String(err)) + ' – oder «Datei vom Handy öffnen».'); }
+          }catch(err){ bad.add(m.id); stop = false; box.style.opacity = ''; st((err.message || String(err)) + ' – oder «Datei vom Handy öffnen».'); timer = setTimeout(poll, 2000); return; }
         }
       }catch(e){ if(++fails >= 2) st('Der Übertragungsdienst ist gerade nicht erreichbar. Du kannst trotzdem verbinden: am Handy scannen, dann «Übertragungsdatei senden» und hier «Datei vom Handy öffnen».'); }
       timer = setTimeout(poll, 2000);
@@ -128,7 +133,8 @@ webPairShow = async function(){
     try{ st('Öffne die Datei …'); const txt = await f.text(); const i = txt.indexOf('\n');
       if(txt.slice(0, i).trim() !== XF_HEAD) throw new Error('Das ist keine Übertragungsdatei der Finanzen-App.');
       const j = JSON.parse(txt.slice(i + 1)); stop = true; await xfOpen(kps, j.t, j.m, j.a); }
-    catch(err){ st(err.message || String(err)); ev.target.value = ''; } });
+    catch(err){ const msg = err.message || String(err); stop = false; ev.target.value = ''; clearTimeout(timer); st(msg);
+      start().then(() => st(msg + ' Es wird weiter auf das Handy gewartet.')).catch(() => {}); } });
   start().catch(e => st('Auf diesem PC geht die Anmeldung per QR-Code nicht: ' + netText(e)));
 };
 
@@ -137,7 +143,7 @@ var xfKeyOf = async r => crypto.subtle.importKey('raw', await crypto.subtle.dige
 var xfIdOf = async r => b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('id|' + r))).slice(0, 9));
 async function xfBackFile(){
   if(!D?._xrPc) throw new Error('Für diesen PC fehlt der Rückweg-Schlüssel. Bitte am PC einmal neu «Mit Handy anmelden» (Version 1.99.9 oder neuer auf dem Handy).');
-  const body = JSON.stringify({d: JSON.parse(JSON.stringify(D, (k, v) => (k === '_p' || k === '_xrPc') ? undefined : v)), b: D._pcb || null});
+  const body = JSON.stringify({d: JSON.parse(JSON.stringify(D, (k, v) => (k === '_p' || k === '_xrPc' || k === '_xr') ? undefined : v)), b: D._pcb || null, ts: Date.now()});
   const gz = await new Response(new Blob([te.encode(body)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   const iv = crypto.getRandomValues(new Uint8Array(12)), key = await xfKeyOf(D._xrPc);
   const c = b64big(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:te.encode(XF_BACK)}, key, gz)));
@@ -151,8 +157,10 @@ async function xfBackOpen(txt){
   let o; try{ const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64u(j.iv), additionalData:te.encode(XF_BACK)}, await xfKeyOf(hit.r), unb64(j.c));
     o = JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
   catch(e){ throw new Error('Die Datei lässt sich nicht öffnen (beschädigt).'); }
-  if(o?.d) delete o.d._xrPc;
-  pcMergeIn(o);
+  if(o?.d){ delete o.d._xrPc; delete o.d._xr; }
+  const last = +localStorage.getItem(KEY + '.xrts.' + hit.r.slice(0, 8)) || 0;
+  if(o.ts && o.ts <= last) throw new Error('Diese Datei wurde schon übernommen.');
+  pcMergeIn(o); if(o.ts) localStorage.setItem(KEY + '.xrts.' + hit.r.slice(0, 8), String(o.ts));
 }
 // PC: im Fenster «Aufs Handy übertragen» zusätzlich «Als Datei ans Handy»
 if(typeof pcSendShow === 'function') pcSendShow = (prev => async function(){ const r = await prev.apply(this, arguments);
