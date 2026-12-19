@@ -91,8 +91,8 @@ function igShort(){
     ${lines.join('')}
     <div class="iggrid">
       ${d ? (d.free < 0 ? `<div><span class="small muted">Bis zum Lohn</span><b class="num neg">−${chf0(-d.free)}</b><span class="small muted">fehlen</span></div>` : `<div><span class="small muted">Heute frei</span><b class="num ${d.left < 0 ? 'neg' : ''}">${chf0(d.left)}</b><span class="small muted">von ${chf0(d.perDay)} pro Tag</span></div>`) : ''}
-      <div><span class="small muted">Ausgaben gegenüber Vormonat</span><b class="num ${t.warn ? 'neg' : t.good ? 'pos' : ''}">${t.p ? (t.pct >= 0 ? '+' : '−') + Math.abs(Math.round(t.pct)) + ' %' : '–'}</b><span class="small muted">am ${t.day}. Tag</span></div>
-      ${sv ? `<div><span class="small muted">Diesen Monat gespart</span><b class="num ${sv.month >= 0 ? 'pos' : 'neg'}">${kvSign(sv.month)}</b>${sv.goal ? igBar(sv.pct, 'ok') + `<span class="small muted">Ziel ${chf0(sv.goal)}</span>` : '<span class="small muted">kein Sparziel</span>'}</div>` : ''}
+      <div><span class="small muted">Gegen Vormonat</span><b class="num ${t.warn ? 'neg' : t.good ? 'pos' : ''}">${t.p ? (t.pct >= 0 ? '+' : '−') + Math.abs(Math.round(t.pct)) + ' %' : '–'}</b><span class="small muted">am ${t.day}. Tag</span></div>
+      ${sv ? `<div><span class="small muted">Gespart im Monat</span><b class="num ${sv.month >= 0 ? 'pos' : 'neg'}">${kvSign(sv.month)}</b>${sv.goal ? igBar(sv.pct, 'ok') + `<span class="small muted">Ziel ${chf0(sv.goal)}</span>` : '<span class="small muted">kein Sparziel</span>'}</div>` : ''}
     </div></div>`;
 }
 function vImgriff(){
@@ -149,7 +149,7 @@ TITLES.imgriff = 'Im Griff';
 CUSTOM_V.imgriff = vImgriff;
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked && S.view === 'start' && S.stab !== 'budgets' && !$('#main .igshort')){ const m = $('#main'); const h = m ? igShort() : '';
-      queueMicrotask(() => { if($('#main .igshort')) return; const a2 = m.querySelector('.htiles') || m.querySelector('.todaycard'); if(a2) a2.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h); }); } }catch(e){ console.warn(e); }
+      queueMicrotask(() => { if($('#main .igshort')) return; const a2 = m.querySelector('.htiles') || m.querySelector(':scope > #abhint'); if(a2) a2.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h); }); } }catch(e){ console.warn(e); }
   return r; })(render);
 document.addEventListener('change', e => { const i = e.target.closest('[data-igyear]'); if(!i || !D) return; const s = igSet(); s.igYear = s.igYear || {}; const v = Math.round(+i.value || 0);
   if(v > 0) s.igYear[i.dataset.igyear] = v; else delete s.igYear[i.dataset.igyear]; save(); render(); }, true);

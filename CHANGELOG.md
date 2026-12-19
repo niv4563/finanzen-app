@@ -2,6 +2,19 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.0.0
+
+**Neue, aufgeräumte Oberfläche.** Keine Funktion fällt weg, deine Daten und Einstellungen bleiben unverändert.
+- **Menü mit 9 statt 18 Einträgen.** Bereiche mit Reitern: Buchungen (Liste, Kalender, Rechnungen, Bankdateien), Budget (Übersicht, Im Griff, Planen, Einkommen, Geldfluss, Ampel), Kommende Zahlungen (Alle, Geplant & Lohn, Abos, Jahreskosten, Vorausschau), Planen (Übersicht, Ziele & Reserve, Steuern, Tipps, Empfehlungen, Frag die App), Gönnen, Analyse, Kategorien & Regeln (inkl. Etiketten), Einstellungen (Konten, Daten & Sicherheit, Wallet).
+- **Handy-Unterleiste:** Start, Buchungen, Budget, Planen, Analyse.
+- **Startseite auf dem Handy rund 60 % kürzer:** Kacheln, «Im Griff», Schnellknöpfe und Überblick; alles Weitere unter «Mehr Übersicht».
+- **Keine doppelten Karten mehr:** «Lohn ist da» nur noch im Budget und auf der Startseite; der Hinweis «Konten ohne Kontostand» nur noch auf der Startseite und kurz.
+- **Ruhigere Seiten:** Überschriften, die den Titel der Kopfzeile wiederholen, sind weg; einleitende Erklärtexte sind auf eine Zeile gekürzt («Mehr erfahren» klappt sie auf); Titel immer gleich gross; Reiter in einer wischbaren Reihe ohne Abschneiden; Platz für den Plus-Knopf; grössere Tippflächen und keine Mini-Schrift auf dem Handy; leere Seiten zeigen die nächste Aktion.
+- **Feinschliff Optik:** Kennzahlen mit drei Feldern stehen in drei gleichen Spalten, Karten in einer Reihe sind gleich hoch und bündig, eine einzelne letzte Karte nimmt die ganze Breite statt allein links zu stehen. Knöpfe in Hinweisen sind gleich breit, Monat und Zeitraumwahl stehen mittig. Grautext ist dunkler (mindestens 4.5:1 Kontrast), Warnungen haben dunklen Text auf getönter Fläche, Zahlen stehen in gleich breiten Ziffern untereinander. Die Liste «Das kommt in den nächsten 30 Tagen» ist sauber ausgerichtet und schneidet auf dem Handy keine Beträge mehr ab; sie steht im Budget unter den Reitern und auf der Startseite unten.
+- **Kontostand anpassen:** Der Dialog zeigt, was die App heute rechnet, und die Differenz zum eingegebenen Stand. Beim Speichern wird der **Anfangsstand des Kontos um die Differenz angepasst**, damit Verlauf und Monatsrechnung ebenfalls stimmen. Jede Anpassung wird mit altem und neuem Wert gespeichert.
+- **Fehler behoben:** Ein eingetragener Kontostand galt für den ganzen Tag. Buchungen, die du am selben Tag *nach* dem Eintragen erfasst oder importiert hast, wurden darum nicht abgezogen. Jetzt merkt sich der Stand, welche Buchungen schon enthalten sind; spätere Buchungen desselben Tages zählen dazu. Gilt auch für «Kontostände abgleichen».
+- Neue Testreihen `ui2` (14 Prüfungen: Menü, jede Seite erreichbar, keine doppelten Karten/Titel) und `kontostand` (11 Prüfungen). Bestehende Tests an die neue Struktur angepasst.
+
 ## 1.99.16
 
 - **Kontoverlauf.** Auf dem Handy sind die Kontokacheln kleiner (4 pro Reihe), vorne steht «Alle Konten». Eine Kachel antippen öffnet den Verlauf des Kontos (Kontostand ändern geht dort mit «Stand eintragen»).
