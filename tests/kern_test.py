@@ -396,6 +396,32 @@ with sync_playwright() as pw:
     check('P5 Regelmässige Zahlungen als geplante Zahlung bzw. Übertrag übernommen', sorted(r['plans']) == [['out', 'pf', '', 'M'], ['tr', 'pf', 'spar', 'M']], r['plans'])
     check('P6 Kontostand aus der Saldo-Spalte übernommen', abs((r['bal'] or 0) - 5140.1) < .01 and abs((r['balSpar'] or 0) - 1500) < .01, (r['bal'], r['balSpar']))
     check('P7 Zweites Hochladen derselben Datei: nichts doppelt', r['neu2'] == 0 and r['rec2'] == 0, r)
+    # Fall Q: Datei-Import Einkaufskosten aus MenuPilot (kostenlose Verbindung ohne Server)
+    print('Q – Datei-Import aus MenuPilot')
+    p.evaluate(SEED, {'pf': 1000, 'spar': 2000, 'eig': 0, 'kk': 0, 'kr': 0, 'billDay': bill, 'dueDay': due, 'tx': [], 'rueck': False})
+    ll = p.evaluate("""()=>{ const d=todayIso(), u=()=>crypto.randomUUID(), A=u(), B=u(), C=u();
+      const file=(asOf, entries)=>JSON.stringify({totals:{}, lifepilot:{schema:'menu.food-costs.v1', as_of:asOf, period:{}, entries}});
+      const e1={purchase_ref:A, kind:'planned', date:d, amount_minor:5200, currency:'CHF', budget_category:'lebensmittel', merchant:'Coop'};
+      const e2={purchase_ref:B, kind:'actual', date:d, amount_minor:4785, currency:'CHF', budget_category:'lebensmittel', merchant:'Migros'};
+      const n0=D.tx.length;
+      const r1=lpImport(file('2027-01-10T10:00:00Z',[e1,e2])), r2=lpImport(file('2027-01-10T10:00:00Z',[e1,e2]));
+      const bad=lpImport(file('2027-01-10T11:00:00Z',[{...e2,purchase_ref:u(),amount_minor:47.85},{...e2,purchase_ref:u(),kontostand:1},{...e2,purchase_ref:u(),date:'2027-02-30'},{...e2,purchase_ref:'x'}]));
+      const older=lpImport(file('2027-01-09T10:00:00Z',[{...e2,amount_minor:9999}])), amtOld=D.lpCosts[B].amount_minor;
+      const newer=lpImport(file('2027-01-11T10:00:00Z',[{...e2,amount_minor:4790}])), amtNew=D.lpCosts[B].amount_minor;
+      const notMp=lpImport(JSON.stringify({hallo:1})), notJson=lpImport('kein json');
+      D.tx.push({id:'bankL', d, acc:'pf', c:'lebensmittel', a:-23.4, n:'Bank'});
+      lpImport(file('2027-01-12T10:00:00Z',[{purchase_ref:C, kind:'actual', date:d, amount_minor:2340, currency:'CHF', budget_category:'lebensmittel'}]));
+      const m=lpMatch(D.lpCosts[C]).status;
+      if($('#dlg').open) $('#dlg').close(); S.view='daten'; render(); const card=document.getElementById('lpcard')?.innerText||'';
+      return {r1, r2, bad, older, amtOld, newer, amtNew, notMp:notMp.ok, notJson:notJson.ok, n:Object.keys(D.lpCosts).length, txAdded:D.tx.length-n0-1, m,
+              card:/Datei von MenuPilot einlesen/.test(card) && /vorgemerkt, nicht gebucht/.test(card) && /mit Bankbuchung abgeglichen/.test(card)}; }""")
+    check('Q1 Import legt Vormerkungen an, bucht nichts', ll['r1']['added'] == 2 and ll['txAdded'] == 0, ll)
+    check('Q2 Gleiche Datei nochmals: keine Wirkung', ll['r2']['added'] == 0 and ll['r2']['same'] == 2, ll['r2'])
+    check('Q3 Manipulierte Einträge (Gleitkomma, Finanzfeld, falsches Datum, falsche Referenz) werden verworfen', ll['bad']['invalid'] == 4 and ll['bad']['added'] == 0 and ll['n'] == 3, ll['bad'])
+    check('Q4 Älterer Export überschreibt nicht, neuerer aktualisiert', ll['amtOld'] == 4785 and ll['amtNew'] == 4790, ll)
+    check('Q5 Keine MenuPilot-Datei / kein JSON wird abgelehnt', not ll['notMp'] and not ll['notJson'], ll)
+    check('Q6 Bank hat schon gebucht → abgeglichen', ll['m'] == 'matched_bank', ll['m'])
+    check('Q7 Karte mit Import-Knopf sichtbar, auch ohne LifePilot-Server', ll['card'], ll)
     check('D6 Keine Programmfehler im ganzen Test', not errs, errs[:3])
     b.close()
 

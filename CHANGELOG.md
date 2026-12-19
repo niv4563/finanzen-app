@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.6.2
+
+- **Einkäufe aus MenuPilot per Datei einlesen – kostenlos, ohne Server.** Unter Einstellungen › «Einkäufe aus MenuPilot» liest du den Finanzexport von MenuPilot (JSON) ein. Einkäufe werden nur vorgemerkt; hat die Bank sie schon gebucht, werden sie abgeglichen, eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Dieselbe Datei zweimal einlesen hat keine Wirkung; ungültige oder veränderte Einträge werden verworfen.
+- 7 neue Kern-Tests (Fall Q).
+
 ## 2.6.1
 
 **Kreditkarten-Auszüge aus Excel, pro Karte eine Datei.**
