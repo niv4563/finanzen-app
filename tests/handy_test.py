@@ -14,7 +14,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 SEED = r"""()=>{ D = blank(); const t0 = todayIso(); const cats = D.cats.filter(c=>!c.archived).slice(0,9);
   D.accounts.push({id:'kk', name:'Kreditkarte', kind:'asset', grp:'alltag', cur:'CHF', rate:0, startYm:'2026-01', start:0, out:0, outM:{}, abos:false});
   D.accounts.push({id:'cash', name:'Bargeld', kind:'asset', grp:'alltag', cur:'CHF', rate:0, startYm:'2026-01', start:60, out:0, outM:{}, abos:false});
-  D.accounts[0].start = 1800; D.accounts[1].start = 7700;
+  D.accounts[0].start = 1800; D.accounts[1].start = 6500;
   const ym = t0.slice(0,7); let i = 0;
   for(let d=44; d>=0; d--){ const day = dAdd(t0, -d);
     if(d%3===0){ const c = cats[i++%cats.length]; D.tx.push({id:'x'+d, d:day, c:c.id, a:12+((d*7)%60), n:'Einkauf '+c.name, acc: d%2?D.accounts[0].id:'kk'}); }

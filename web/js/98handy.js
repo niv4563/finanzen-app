@@ -18,8 +18,9 @@ function hdGauge(frac, label, value, sub, big){
 }
 function hdTiles(){
   const accs = activeAccs().filter(a => !a.archived);
-  return `<div class="htiles">${accs.map(a => { const v = accVal(a), miss = typeof balMissing === 'function' && balMissing(a), dim = !v && !miss;
-    return `<button type="button" class="ht ${dim ? 'dim' : ''}" data-act="baledit" data-id="${a.id}" style="${dim ? '' : 'background:' + wAccColor(a)}"><span class="n">${esc(a.name)}</span><b class="num">${v < 0 ? '−' : ''}${chf0(Math.abs(v))}</b>${miss ? '<span class="m">Stand fehlt</span>' : ''}</button>`; }).join('')}
+  // Genauer Betrag in der Währung des Kontos (wie Bank und Wallet), nicht gerundet und nicht umgerechnet
+  return `<div class="htiles">${accs.map(a => { const cur = accCur(a), raw = +accValRaw(a) || 0, v = accVal(a), miss = typeof balMissing === 'function' && balMissing(a), dim = !v && !miss;
+    return `<button type="button" class="ht ${dim ? 'dim' : ''}" data-act="baledit" data-id="${a.id}" style="${dim ? '' : 'background:' + wAccColor(a)}"><span class="n">${esc(a.name)}</span><b class="num">${cur !== 'CHF' ? '<small>' + esc(cur) + '</small> ' : ''}${raw < 0 ? '−' : ''}${chf(Math.abs(raw))}</b>${miss ? '<span class="m">Stand fehlt</span>' : ''}</button>`; }).join('')}
     <button type="button" class="ht add" data-go="konten"><span class="n">Konten verwalten</span><b>+</b></button></div>`;
 }
 function hdDash(){

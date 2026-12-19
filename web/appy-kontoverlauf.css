@@ -83,3 +83,5 @@ main .card:last-child{margin-bottom:84px}
 .igyear{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:6px}
 .igyear label{display:flex;flex-direction:column;gap:2px;max-width:170px}
 .igyear input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:16px;background:var(--card,#fff);color:var(--ink)}
+.htiles.sm .ht b small{font-size:10px;font-weight:600;opacity:.85}
+.htiles.sm .ht b{font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}

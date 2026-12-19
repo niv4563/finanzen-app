@@ -1,3 +1,18 @@
+/* Schlussstand einer Datei: neuester Tag; bei mehreren Buchungen am selben Tag die zeitlich letzte.
+   Bisher wurde bei gleichem Datum die Zeile genommen, die in der Datei zuletzt steht – bei Dateien mit der neuesten
+   Buchung zuoberst (UBS, PostFinance) war das die ÄLTESTE des Tages. */
+function bkEndSaldo(list, a){
+  if(a && isFinite(a.endSaldo) && a.endDate) return { d: a.endDate, saldo: a.endSaldo };          // «Schlusssaldo» im Dateikopf
+  const L = (list || []).filter(x => isFinite(x.saldo) && !x.pend); if(!L.length) return null;
+  const dmax = L.reduce((m, x) => x.d > m ? x.d : m, ''), S = L.filter(x => x.d === dmax);
+  if(S.length === 1) return { d: dmax, saldo: S[0].saldo };
+  const after = (i, j) => Math.abs(S[i].saldo + (+S[j].sa || 0) - S[j].saldo) < 0.005;              // Zeile j folgt auf Zeile i
+  const end = S.filter((x, i) => !S.some((y, j) => j !== i && after(i, j)));
+  if(end.length === 1) return { d: dmax, saldo: end[0].saldo };
+  const tms = S.filter(x => x.tm); if(tms.length === S.length) return { d: dmax, saldo: S.slice().sort((p, q) => p.tm < q.tm ? -1 : 1).at(-1).saldo };
+  const desc = list[0].d >= list[list.length - 1].d;                                                   // Reihenfolge der Datei
+  return { d: dmax, saldo: (desc ? S[0] : S[S.length - 1]).saldo };
+}
 /* ---------- Bankdateien abgleichen: mehrere Kontoauszüge auf einmal, mit «schon vorhanden»-Erkennung ----------
    Die Kontoauszüge der Banken (UBS, PostFinance Konto, PostFinance Kreditkarte, Revolut und andere
    CSV-Dateien mit Datum/Betrag) werden wie die Sammeldatei behandelt:
@@ -131,7 +146,7 @@ bkImportFiles = (prev => { const f = async function(files){
 fiDone = (prev => function(st){ const r = prev.apply(this, arguments);
   try{ const P = S._bxP, B = S._bxBefore; S._bxP = null; if(!P || !B) return r;
     const rows = P.accs.map(a => { const acc = D.accMap?.[a.key], A = acc && D.accounts.find(x => x.id === acc); if(!A) return '';
-      const L = a.list.filter(x => isFinite(x.saldo) && !x.pend), z = L.at(-1), fileV = z ? z.saldo : a.endSaldo, cur = accCur(A) || a.cur || 'CHF', before = B[acc],
+      const L = a.list.filter(x => isFinite(x.saldo) && !x.pend), z = bkEndSaldo(a.list, a), fileV = z ? z.saldo : a.endSaldo, cur = accCur(A) || a.cur || 'CHF', before = B[acc],
         now = D.bal?.[acc] ? r2(+D.bal[acc].v) : NaN;
       return `<div class="li small" style="gap:8px"><span class="sp"><b>${esc(A.name)}</b><em class="muted" style="display:block;font-style:normal">${isFinite(fileV) ? `laut Datei ${esc(a.cur)} ${chf(fileV)}${z ? ' (' + dShort(z.d) + ')' : ''}` : 'Datei ohne Kontostand – Stand aus Wallet bzw. von Hand'}</em></span>
         <span class="num">${isFinite(now) ? `${isFinite(before) && Math.abs(before - now) >= 0.01 ? `vorher ${chf(before)} → ` : ''}${esc(cur)} ${chf(now)}` : '<span class="muted">kein Stand</span>'}</span></div>`; }).join('');

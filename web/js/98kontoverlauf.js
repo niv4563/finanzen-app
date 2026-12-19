@@ -156,7 +156,7 @@ CUSTOM_V.kverlauf = vKverlauf;
 render = (prev => function(){ if(D && S.view === 'kverlauf'){ const id = S.kvAcc || 'all'; TITLES.kverlauf = id === 'all' ? 'Alle Konten' : ((D.accounts.find(a => a.id === id) || {}).name || 'Kontoverlauf'); } return prev.apply(this, arguments); })(render);
 hdTiles = (prev => function(){ const h = prev.apply(this, arguments);
   try{ const tot = D.accounts.filter(a => !a.archived && inStats(a)).reduce((s, a) => s + accVal(a), 0);
-    return h.replace(/data-act="baledit"/g, 'data-act="kvopen"').replace('<div class="htiles">', `<div class="htiles sm"><button type="button" class="ht all" data-act="kvopen" data-id="all"><span class="n">Alle Konten</span><b class="num">${tot < 0 ? '−' : ''}${chf0(Math.abs(tot))}</b><span class="m">Verlauf</span></button>`).replace('<span class="n">Konten verwalten</span>', '<span class="n">Verwalten</span>'); }
+    return h.replace(/data-act="baledit"/g, 'data-act="kvopen"').replace('<div class="htiles">', `<div class="htiles sm"><button type="button" class="ht all" data-act="kvopen" data-id="all"><span class="n">Alle Konten</span><b class="num">${tot < 0 ? '−' : ''}${chf(Math.abs(tot))}</b><span class="m">Verlauf</span></button>`).replace('<span class="n">Konten verwalten</span>', '<span class="n">Verwalten</span>'); }
   catch(e){ console.warn(e); return h; } })(hdTiles);
 function kvIdx(svg, e){ const box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - box.left) / box.width * vb.width, n = +svg.dataset.n, l = +svg.dataset.l, w = +svg.dataset.w;
   return Math.max(0, Math.min(n - 1, Math.round((x - l) / w * (n - 1)))); }
