@@ -39,7 +39,7 @@ function bxParse(name, text){
     const cB = col('belastung'), cG = col('gutschrift'), cS = col('saldo'), cD = col('buchungsdatum', 'abschlussdatum'), d1 = col('beschreibung1'), d2 = col('beschreibung2'), d3 = col('beschreibung3');
     for(const r of body){ const t3 = String(r[d3] || ''), grund = (t3.match(/Zahlungsgrund:\s*([^;]+)/) || [])[1] || '';
       push({d:csvDate(r[cD]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cB])), saldo:cS >= 0 && String(r[cS]).trim() ? csvNum(r[cS]) : NaN,
-        text:[String(r[d1] || '').split(';')[0], String(r[d2] || '').split(';')[0], grund].filter(Boolean).join(' · '), raw:r.join(' '), cat:''}); }
+        text:[String(r[d1] || '').split(';')[0], String(r[d2] || '').split(';')[0], grund].filter(Boolean).join(' · '), raw:r.join(' '), parts:[r[d1], r[d2], r[d3]], cat:''}); }
     const ss = csvNum(meta.schlusssaldo); A.endSaldo = isFinite(ss) ? ss : NaN; A.endDate = csvDate(meta.bis);
   } else if(col('avisierungstext') >= 0){  // PostFinance Konto
     const iban = bxIban(meta.konto); A = {key:'id:' + iban, iban, name:'PostFinance Konto …' + iban.slice(-4), cur:meta.wahrung || meta['währung'] || 'CHF', art:'Konto', bank:'PostFinance'};

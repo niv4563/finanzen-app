@@ -89,6 +89,7 @@ txDialog = (prev => function(t, preset = {}, onDone){
     try{ if(x){ const pe = document.getElementById('bdpe'), nt = document.getElementById('bdnt');
       if(pe){ const v = pe.value.trim().slice(0, 80); if(v !== (x.pe || '')){ x.pe = v; delete x.pa; } else if(x.pe === undefined) x.pe = v; }
       if(nt){ const v = nt.value.trim().slice(0, 200); if(v) x.nt = v; else delete x.nt; }
+      for(const [k, id, len] of [['kn', 'bdkn', 40], ['bt', 'bdbt', 300], ['wi', 'bdwi', 500]]){ const el = document.getElementById(id); if(el){ const v = el.value.trim().slice(0, len); if(v) x[k] = v; else delete x[k]; } }
       if(isNew){ const a = D.accounts.find(q => q.id === (x.bacc || x.acc));
         if(a) setTimeout(() => { try{ toastMsg('Kontostand «' + a.name + '»: CHF ' + chf(accValRaw(a))); }catch(_){} }, 50); } } }catch(err){ console.error(err); }
     onDone?.(x); });
@@ -96,7 +97,11 @@ txDialog = (prev => function(t, preset = {}, onDone){
     const names = {}; for(const q of D.tx) if(q.pe) names[q.pe] = (names[q.pe] || 0) + 1;
     const top = Object.entries(names).sort((a, b) => b[1] - a[1]).slice(0, 40).map(q => `<option value="${esc(q[0])}">`).join('');
     fn.insertAdjacentHTML('beforebegin', `<label class="f">Empfänger / Zahler<input id="bdpe" list="bdpel" value="${esc(t?.pe || preset?.pe || '')}" placeholder="z. B. Migros, Arbeitgeber"><datalist id="bdpel">${top}</datalist></label>`);
-    fn.insertAdjacentHTML('afterend', `<label class="f">Bemerkung (was wurde bezahlt?)<input id="bdnt" value="${esc(t?.nt || '')}" placeholder="optional, z. B. Geschenk für Anna"></label>`); } }catch(err){ console.warn(err); }
+    fn.insertAdjacentHTML('afterend', `<label class="f">Bemerkung (was wurde bezahlt?)<input id="bdnt" value="${esc(t?.nt || '')}" placeholder="optional, z. B. Geschenk für Anna"></label>
+      <details ${t && (t.kn || t.bt || t.wi) ? 'open' : ''} style="margin:0 0 10px"><summary class="small"><b>Angaben der Bank</b> <span class="muted">Kontonummer, Buchungstext, weitere Information</span></summary>
+      <label class="f">Kontonummer / IBAN der Gegenseite<input id="bdkn" value="${esc(t?.kn || '')}"></label>
+      <label class="f">Buchungstext<input id="bdbt" value="${esc(t?.bt || '')}"></label>
+      <label class="f">Weitere Information<textarea id="bdwi" rows="2">${esc(t?.wi || '')}</textarea></label></details>`); } }catch(err){ console.warn(err); }
   return r; })(txDialog);
 
 // Zeile in der Buchungsliste: Empfänger und Bemerkung zeigen, wenn sie nicht schon im Text stehen
