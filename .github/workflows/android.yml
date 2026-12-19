@@ -122,7 +122,7 @@ jobs:
           python3 tools/build_www.py web 0.0.0 web
           python3 tests/e2e_test.py www 2>&1 | tee dist/tests.log
           # Fachliche Tests (Kern, Budget, Einkommen, Geldfluss, Funktionen) – blockieren die Veröffentlichung bei einem Fehler
-          for t in kern budget einkommen geldfluss funktionen bankabgleich dubletten rechnen wallet kategorien verbindung sichtbar vorausschau zeit buchungsdetails handy abgleich texte ki zeitraum griff ui2 kontostand; do
+          for t in kern budget einkommen geldfluss funktionen bankabgleich dubletten rechnen wallet kategorien verbindung sichtbar vorausschau zeit buchungsdetails handy abgleich texte ki zeitraum griff ui2 kontostand importstand; do
             if [ -f tests/${t}_test.py ]; then echo "== tests/${t}_test.py"; python3 tests/${t}_test.py www 2>&1 | tee -a dist/tests.log; fi
           done
 

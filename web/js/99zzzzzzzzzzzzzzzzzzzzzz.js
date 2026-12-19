@@ -120,8 +120,8 @@ function fiApply(P, X, withRec){
     if(x.pend) t.pend = 1;
     D.tx.push(t); have.add(id); added.push(t); st.neu++; }
   // Kontostand aus der Datei (letzter Saldo pro Konto)
-  for(const a of P.accs){ const acc = X.perAcc[a.key]?.acc; if(!acc) continue; const L = a.list.filter(x => isFinite(x.saldo) && !x.pend).sort((p, q) => p.d.localeCompare(q.d)); const z = L.at(-1);
-    if(z){ const cur = D.bal?.[acc]; if(!cur || !cur.d || cur.d <= z.d) (D.bal ??= {})[acc] = {d:z.d, v:r2(z.saldo), src:'datei'}; } }
+  for(const a of P.accs){ const acc = X.perAcc[a.key]?.acc; if(!acc) continue; const z = bkEndSaldo(a.list, a);
+    if(z){ const cur = D.bal?.[acc]; if(!cur || !cur.d || cur.d <= z.d) (D.bal ??= {})[acc] = {d:z.d, v:r2(z.saldo), src:'datei', ids:D.tx.filter(t => t.d === z.d).map(t => t.id)}; } }
   if(withRec) for(const o of X.rec){ if(o.exist || !o.von) continue; const r = o.r;
     (D.plans ??= []).push({id:'p' + uid(), type:r.tr ? 'tr' : 'out', name:r.name, amount:r.amount, freq:r.freq, start:r.last || r.next || todayIso(), day:r.day || +(r.last || todayIso()).slice(8),
       acc:o.von, ...(r.tr && o.nach ? {to:o.nach, cat:BK_TRANSFER} : {cat:(D.settings.impCatMap?.[r.cat] && D.settings.impCatMap[r.cat] !== '_offen') ? D.settings.impCatMap[r.cat] : ''}), match:r.match || '', fi:1});

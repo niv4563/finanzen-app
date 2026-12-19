@@ -147,18 +147,24 @@ async function bkImportFiles(files){
   // Konten zuordnen, die noch unbekannt sind (einmalig, wird gemerkt)
   const ask=[];
   for(const r of results.filter(r=>r.f)){
-    if(r.f.wallet){ for(const n of new Set(r.list.map(x=>x.wacc||'Wallet'))){ const k='wallet:'+n; if(!D.accMap[k] && !ask.some(x=>x.k===k)) ask.push({k, label:'Wallet-Konto «'+n+'»', guess:bkGuessAcc(n,r.f)}); } }
+    if(r.f.wallet){ for(const n of new Set(r.list.map(x=>x.wacc||'Wallet'))){ const k='wallet:'+n; if(!D.accMap[k] && !ask.some(x=>x.k===k)) ask.push({k, label:'Wallet-Konto «'+n+'»', nm:n, first:r.list.filter(x=>(x.wacc||'Wallet')===n).reduce((m,x)=>x.d<m?x.d:m,todayIso()), guess:bkGuessAcc(n,r.f)}); } }
     else if(!D.accMap[r.f.accKey] && !ask.some(x=>x.k===r.f.accKey)) ask.push({k:r.f.accKey, label:`${r.f.bank}-Datei «${r.file}»${r.f.accKey.startsWith('id:')?' · '+r.f.accKey.slice(3).replace(/^(.{4}).*(.{4})$/,'$1 … $2'):''}`, guess:bkGuessAcc(r.file,r.f)});
   }
   const go = () => bkApply(results);
   if(!ask.length) return go();
-  const opts = sel => activeAccs().map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('');
+  const opts = (sel, nm) => `<option value="_new" ${sel==='_new'?'selected':''}>＋ Neues Konto${nm?' «'+esc(nm)+'»':''}</option>` + activeAccs().map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('');
   dialog(`<h3>Zu welchem Konto gehört die Datei?</h3><p class="small muted" style="margin-top:-8px">Nur beim ersten Mal – danach erkennt die App das Konto selbst.</p>
-    ${ask.map((x,i)=>`<label class="f">${esc(x.label)}<select id="ak${i}">${opts(x.guess)}</select></label>`).join('')}${acts(true)}`,
-  ()=>{ ask.forEach((x,i)=>{ D.accMap[x.k]=val('ak'+i); }); setTimeout(go,30); });
+    ${ask.map((x,i)=>`<label class="f">${esc(x.label)}<select id="ak${i}">${opts(x.guess, x.nm)}</select></label>`).join('')}${acts(true)}`,
+  ()=>{ ask.forEach((x,i)=>{ let v=val('ak'+i);
+      if(v==='_new'){ const id='a'+uid(), nm=x.nm||'Neues Konto', debt=/kredit|karte|card|visa|master|finance|schuld/i.test(nm);
+        D.accounts.push({id, name:nm, kind:debt?'debt':'asset', grp:debt?'karte':/spar|reserve/i.test(nm)?'sparen':/3a|vorsorge|invest|depot/i.test(nm)?'vorsorge':'alltag', cur:'CHF', rate:0, startYm:(x.first||todayIso()).slice(0,7), start:0, out:0, outM:{}, abos:false});
+        v=id; }
+      D.accMap[x.k]=v; }); setTimeout(go,30); });
 }
 function bkGuessAcc(name, f){
   const n=bkNorm(name);
+  const same = D.accounts.find(a=>!a.archived && bkNorm(a.name)===n); if(same) return same.id;               // gleicher Name
+  if(f?.wallet) return '_new';                                                                                 // Wallet-Konto ohne Gegenstück: neu anlegen statt ins Hauptkonto
   if(f?.isCard || /karte|card|visa|master/.test(n)) return D.accounts.find(a=>a.kind==='debt' && /karte|card|kk/i.test(a.id+a.name))?.id || mainAcc().id;
   if(f?.isSaving || /spar/.test(n)) return D.accounts.find(a=>a.notgroschen)?.id || D.accounts.find(a=>/spar/i.test(a.name))?.id || mainAcc().id;
   return mainAcc().id;
@@ -174,7 +180,6 @@ function bkApply(results){
       if(!accId) continue;
       const base = [accId, x.d, x.sa.toFixed(2), bkNorm(x.text).slice(0,60)].join('|'); occ[base]=(occ[base]||0)+1;
       const id = 'b_'+bkHash(base+'|'+occ[base]);
-      if(!latest || x.d>=latest.d) latest = {d:x.d, saldo:x.saldo};
       if(have.has(id)){ stat.doppelt++; continue; }
       const m = r.f.wallet && x.wcat ? x.wcat.toUpperCase().slice(0,40) : bkMerchant(x.text);
       if(D.walletMap?.[m]==='_skip'){ continue; }
@@ -187,6 +192,7 @@ function bkApply(results){
       const t = {id, d:x.d, c:c||'_offen', a: c==='_inc' ? x.sa : -x.sa, sa:x.sa, n:x.text.slice(0,140), wc:m, src:r.f.wallet?'wallet':'bank', imp:true, bacc:accId, acc:mainAcc().id};
       D.tx.push(t); have.add(id); added.push(t); n++; stat.neu++;
     }
+    latest = typeof bkEndSaldo === 'function' ? bkEndSaldo(r.list) : null;
     if(latest && isFinite(latest.saldo)) D.bal[r.f.wallet?D.accMap['wallet:'+(r.list[0]?.wacc||'Wallet')]:D.accMap[r.f.accKey]] = {d:latest.d, v:latest.saldo};
     stat.files.push(`${r.file}: ${n} neu (${r.f.bank}${r.f.isCard?', Kreditkarte':''})`);
   }
