@@ -137,7 +137,7 @@ cardAccCount = function(){
   return `<div class="card" id="acccount"><h3>Konten nach Art</h3>
     <p class="small muted" style="margin-top:-6px">Schalter = zählt im Saldo. Die Art änderst du beim Konto unter «Name, Farbe & Symbol ändern».</p>
     ${ACC_GRP.filter(([g])=>by[g]?.length).map(([g,l])=>`<div class="agh">${l}<small>${esc(ACC_GRP_INFO[g])}</small></div>${by[g].map(row).join('')}`).join('')}
-    <p class="small muted mt">Saldo: <b>CHF ${signChf(accs.filter(inStats).reduce((s,a)=>s+(accVal(a)||0),0))}</b></p></div>`;
+    <p class="small muted mt">Verfügbar: <b>CHF ${signChf(typeof availSum==='function' ? availSum() : accs.filter(inStats).reduce((s,a)=>s+(accVal(a)||0),0))}</b>${typeof reserveSum==='function' ? ` · Reserve (ohne Säule 3a, Invest): <b>CHF ${signChf(reserveSum())}</b>` : ''}</p></div>`;
 };
 render = (prev => function(){
   const r = prev.apply(this, arguments);

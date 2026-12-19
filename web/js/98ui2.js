@@ -26,7 +26,7 @@ function ui2Setup(){
     { k: 'zahl',   n: 'Kommende Zahlungen',  i: icon('zahl'), tabs: [['kommend', 'Alle'], ...T('plaene', 'Geplant & Lohn'), ['abos', 'Abos'], ['jahr', 'Jahreskosten'], ...T('vorschau', 'Vorausschau')] },
     { k: 'plan',   n: 'Planen',              i: all.plan?.[1] || icon('rat'), tabs: [...T('plan', 'Übersicht'), ['ziele', 'Ziele & Reserve'], ...T('steuern', 'Steuern'), ...T('coach', 'Tipps'), ...T('empfehlungen', 'Empfehlungen'), ...T('assistent', 'Frag die App')] },
     { k: 'goenn',  n: 'Gönnen',              i: icon('goenn'), tabs: [['goennen', 'Gönn-Topf'], ['kaufen', 'Kaufliste'], ['wuensche', 'Wünsche']] },
-    { k: 'ana',    n: 'Analyse',             i: icon('ana'), tabs: [...T('bericht', 'Bericht'), ['statistik', 'Rückblick'], ['analyse', 'Ausgaben'], ['prognose', 'Ausblick'], ...T('invest', 'Investitionen')] },
+    { k: 'ana',    n: 'Analyse',             i: icon('ana'), tabs: [...T('bericht', 'Bericht'), ['statistik', 'Rückblick'], ['analyse', 'Ausgaben'], ['prognose', 'Ausblick'], ...T('invest', 'Investitionen'), ...T('gesamt', 'Gesamtvermögen')] },
     { k: 'kat',    n: 'Kategorien & Regeln', i: icon('kat'), tabs: [['mbw', 'Ordnen'], ['zuordnung', 'Zuordnen'], ...T('angaben', 'Angaben ergänzen'), ['autoregeln', 'Regeln'], ...T('labels', 'Etiketten')] },
     { k: 'einst',  n: 'Einstellungen',       i: all.daten?.[1] || ICON.list, tabs: [['konten', 'Konten'], ['daten', 'Daten & Sicherheit'], ...T('wallet', 'Wallet'), ...(all.pcverbinden ? [['pcverbinden', 'PC verbinden']] : [])] });
   const hub = k => { const h = HUBS.find(x => x.k === k); return ['@' + k, h.i, h.n]; };

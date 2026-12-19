@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     b, p, errs = open_app(pw, 390, 844)
     n_acc = p.evaluate("()=>activeAccs().filter(a=>!a.archived).length")
     n_t = p.evaluate("()=>document.querySelectorAll('#main .htiles .ht:not(.add):not(.all)').length")
-    check('H1 Handy: pro Konto eine Kachel (plus «Alle Konten»)', n_t == n_acc and n_t >= 4 and p.evaluate("()=>!!document.querySelector('#main .htiles .ht.all')"), (n_t, n_acc))
+    check('H1 Handy: pro Konto eine Kachel (plus «Verfügbar» und «Reserve»)', n_t == n_acc and n_t >= 4 and p.evaluate("()=>!!document.querySelector('#main .htiles .ht.all')"), (n_t, n_acc))
     order = p.evaluate("()=>[...document.querySelector('#main').children].map(e=>e.className.split(' ')[0])")
     order = [o for o in order if o != 'hint']
     check('H2 Reihenfolge: Reiter, Kacheln, «Im Griff», Schnellknöpfe, Überblick', order[:5] == ['stabs', 'htiles', 'card', 'hchips', 'xcard'] and p.evaluate("()=>!!document.querySelector('#main > .igshort')"), order)
