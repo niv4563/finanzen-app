@@ -54,6 +54,14 @@ function ui2Tidy(){
     if(extra.length){ let det = main.querySelector(':scope > details.hmore');
       if(!det){ det = document.createElement('details'); det.className = 'card mt hmore'; det.innerHTML = '<summary><b>Mehr Übersicht</b> <span class="small muted">Weitere Karten</span></summary>'; const end = main.querySelector(':scope > .homeedit'); end ? main.insertBefore(det, end) : main.appendChild(det); }
       extra.forEach(el => det.appendChild(el)); } }
+  // Vorausschau-Liste: im Budget unter den Reitern, auf der Startseite unten (steht schon in «Im Griff» und «Kommende Zahlungen»)
+  const va = main.querySelector(':scope > #vausschau');
+  if(va){ if(v === 'start'){ const det = main.querySelector(':scope > details.hmore'), end = main.querySelector(':scope > .homeedit'); if(det) det.appendChild(va); else if(end) main.insertBefore(va, end); else main.appendChild(va); }
+    else { const ht = main.querySelector(':scope > .hubtabs'); if(ht && ht.nextElementSibling !== va) ht.after(va); } }
+  // Zweier-Raster mit ungerader Anzahl: letzte sichtbare Karte über die ganze Breite
+  main.querySelectorAll('.g2').forEach(g => { const k = [...g.children].filter(x => x.offsetParent !== null); if(k.length > 2 && k.length % 2) k[k.length - 1].style.gridColumn = '1 / -1'; });
+  // Reiter immer zuoberst
+  const ht0 = main.querySelector(':scope > .hubtabs'); if(ht0 && main.firstElementChild !== ht0) main.prepend(ht0);
   // Hinweis «ohne Kontostand» nur auf der Startseite, dort kurz
   const ab = main.querySelector('#abhint');
   if(ab && v !== 'start') ab.remove();
