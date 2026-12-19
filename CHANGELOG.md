@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.0.2
+
+**Drei Stufen für dein Geld.** Welche Konten zu welcher Stufe gehören, richtet sich nach dem Schalter und der Art des Kontos (Einstellungen › Konten).
+- **Stufe 1 «Verfügbar»:** die Konten mit eingeschaltetem Schalter, z. B. normales Konto, Kreditkarte, Bargeld, also das Geld für normale Ausgaben. Steht immer sichtbar oben im Menü, auf der ersten Kachel und im Kontostandtrend.
+- **Stufe 2 «Reserve»:** alle Konten ausser Säule 3a, Freizügigkeit, Pensionskasse und Invest. Gilt für langfristige Statistik und wichtige Zahlen: zweite Kachel, Tachometer «Reserve» (so viele Monate reicht das Geld), Statistik › Vermögen mit Tagesverlauf über 12 Monate, Kontoverlauf «Reserve».
+- **Stufe 3 «Gesamtvermögen»:** alles. Erscheint nur im eigenen Menü **Analyse › Gesamtvermögen** und erst nach dem **Fingerabdruck**: auf dem Handy der Fingerabdruck der App-Sperre, am PC Windows Hello. Ohne Fingerabdruck auf dem Gerät gilt die PIN der App-Sperre. Säule 3a und Invest zeigen sonst nirgends einen Betrag: keine Kachel, keine Zeile in der Vermögenskarte, «Betrag nur unter Analyse › Gesamtvermögen» in den Einstellungen. Die Seite verdeckt sich wieder, sobald du sie oder die App verlässt, spätestens nach 5 Minuten. Dort trägst du auch den Stand der gebundenen Konten ein.
+- **Fehler behoben:** Ein Konto, das nicht in der Statistik zählt, stand im Kontoverlauf immer auf 0. Jetzt zeigt der Verlauf seinen echten Stand.
+- **Kontostandtrend** in Analyse › Rückblick ist ohne eingetragenen Kontostand nicht mehr leer, sondern zeigt den Tagesverlauf aus den Buchungen.
+- Neue Testreihe `summen` (20 Prüfungen, nur erfundene Daten, Windows Hello mit einem virtuellen Gerät geprüft).
+
 ## 2.0.1
 
 **Kontostand nach dem Import = Bank, und flüssig.** Geprüft mit echten Kontoauszügen (nur lokal, nichts davon im Repository).

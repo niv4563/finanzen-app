@@ -1,5 +1,5 @@
 /* ---------- Kontoverlauf, Monatsvergleich, Tagesverlauf (Entwurf 2.00.00) ----------
-   - Handy-Startseite: kleinere Kontokacheln (4 pro Reihe), vorne «Alle Konten». Antippen öffnet den Verlauf.
+   - Handy-Startseite: kleinere Kontokacheln (4 pro Reihe), vorne «Verfügbar» und «Reserve». Antippen öffnet den Verlauf.
    - Ansicht «Kontoverlauf» (CUSTOM_V.kverlauf):
        Standard ein Monat, Tag für Tag, mit Vormonat und gleichem Monat im Vorjahr als Vergleichslinien.
        Weitere Zeiträume: 3 Monate, 6 Monate, 1 Jahr, alles.
@@ -7,14 +7,17 @@
        Ausgaben im Griff: bis heute gegenüber Vormonat und Vorjahr am gleichen Tag, Ø pro Tag, Hochrechnung,
        Kategorien mit der grössten Veränderung, grösste Ausgaben.
        Monatsverlauf (Zu-/Abflüsse, Stand Monatsende), letzte Buchungen.
-   - «Alle Konten» = Konten, die in der Statistik zählen, in CHF; Umbuchungen zwischen ihnen zählen nicht als Ausgabe.
+   - «Verfügbar» = Konten, die in der Statistik zählen; «Reserve» = alle ausser Säule 3a (siehe 98summen.js). Beide in CHF; Umbuchungen zwischen ihnen zählen nicht als Ausgabe.
    Rechnet nach denselben Regeln wie die App (mit eingetragenem Stand wie balAt, sonst Startwert + Buchungen ab Startmonat). */
 const KV_PER = [['mon', 'Monat'], ['90', '3 Monate'], ['182', '6 Monate'], ['365', '1 Jahr'], ['all', 'Alles']];
 const kvDim = ym => new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
 const kvYmAdd = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 const kvSign = v => (v < 0 ? '−' : '+') + chf0(Math.abs(v));
-function kvAccs(id){ return id === 'all' ? D.accounts.filter(a => !a.archived && inStats(a)) : D.accounts.filter(a => a.id === id); }
-function kvRate(a){ try{ const r = accValRaw(a), c = accVal(a); return r ? c / r : 1; }catch(e){ return 1; } }
+function kvAccs(id){ if(id === 'res' && typeof reserveAccs === 'function') return reserveAccs();
+  if(typeof isL3 === 'function' && D.accounts.some(a => a.id === id && isL3(a))) return [];   // gebundene Konten nur unter Analyse › Gesamtvermögen
+  if(id === 'all' && typeof availAccs === 'function') return availAccs(); return id === 'all' ? D.accounts.filter(a => !a.archived && inStats(a)) : D.accounts.filter(a => a.id === id); }
+// Umrechnung in CHF – unabhängig vom Statistik-Schalter (sonst wäre ein ausgeschaltetes Konto im Verlauf immer 0)
+function kvRate(a){ try{ const r = fxRate(accCur(a)); return r == null ? 0 : +r; }catch(e){ return 1; } }
 function kvDelta(t, a){ const id = a.id; if(t.imp) return t.bacc === id ? (+t.sa || 0) : 0;
   if(isTr(t)){ const v = Math.abs(+t.ta || +t.a || 0); return (t.toAcc === id ? v : 0) - (t.acc === id ? v : 0); }
   return t.acc === id ? (+sv(t) || 0) : 0; }
@@ -107,11 +110,11 @@ function kvSpendCard(accs, ym){
     ${big.length ? `<h4>Grösste Ausgaben</h4>${big.map(x => `<div class="row kvtx" data-act="edittx" data-id="${esc(x.t.id)}"><span class="sp">${esc(kvTxName(x.t))}<br><span class="small muted">${dShort(x.t.d)} · ${esc(typeof catName === 'function' ? catName(x.t.c) : '')}</span></span><b class="num neg">−${chf(x.v)}</b></div>`).join('')}` : ''}</div>`;
 }
 function vKverlauf(){
-  const id = S.kvAcc || 'all', accs = kvAccs(id), all = id === 'all', a0 = accs[0];
+  const id = S.kvAcc || 'all', accs = kvAccs(id), all = id === 'all' || id === 'res', a0 = accs[0];
   if(!accs.length) return '<div class="card"><p class="muted">Kein Konto gefunden.</p></div>';
   const today = todayIso(), per = S.kvPer || 'mon', ym = S.kvYm && S.kvYm <= today.slice(0, 7) ? S.kvYm : today.slice(0, 7);
   const nowV = accs.reduce((s, a) => s + kvNow(a) * kvRate(a), 0), miss = !all && typeof balMissing === 'function' && balMissing(a0);
-  const picker = `<div class="kvacc">${[['all', 'Alle Konten']].concat(D.accounts.filter(a => !a.archived).map(a => [a.id, a.name])).map(([k, n]) => `<button type="button" class="${k === id ? 'on' : ''}" data-act="kvacc" data-id="${esc(k)}">${esc(n)}</button>`).join('')}</div>`;
+  const picker = `<div class="kvacc">${[['all', 'Verfügbar'], ['res', 'Reserve']].concat(D.accounts.filter(a => !a.archived && !(typeof isL3 === 'function' && isL3(a))).map(a => [a.id, a.name])).map(([k, n]) => `<button type="button" class="${k === id ? 'on' : ''}" data-act="kvacc" data-id="${esc(k)}">${esc(n)}</button>`).join('')}</div>`;
   const dd = i => String(i).padStart(2, '0'); let chart, from, statSer;
   if(per === 'mon'){
     const dim = kvDim(ym), pm = kvYmAdd(ym, -1), py = kvYmAdd(ym, -12); from = ym + '-01';
@@ -134,7 +137,7 @@ function vKverlauf(){
   for(let m = mFrom.slice(0, 7); m <= today.slice(0, 7); m = kvYmAdd(m, 1)){ const e = fl.get(m) || { ein: 0, aus: 0 }, last = m === today.slice(0, 7) ? today : m + '-' + dd(kvDim(m)); rows.push({ ym: m, ein: e.ein, aus: e.aus, end: endOf.get(last) }); }
   const txs = all ? [] : D.tx.filter(t => t.d && t.d <= today && kvDeltaFn(a0)(t)).sort((x, y) => x.d < y.d || (x.d === y.d && (x.tm || '') < (y.tm || '')) ? 1 : -1).slice(0, 8);
   return picker + `
-  <div class="card kvhead"><div><span class="small muted">Stand heute${all ? ' (in CHF)' : ''}</span><b class="num big">${nowV < 0 ? '−' : ''}${chf(Math.abs(nowV))}</b></div>
+  <div class="card kvhead"><div><span class="small muted">${id === 'res' ? 'Reserve heute (ohne Säule 3a und Invest, in CHF)' : all ? 'Verfügbar heute (in CHF)' : 'Stand heute'}</span><b class="num big">${nowV < 0 ? '−' : ''}${chf(Math.abs(nowV))}</b></div>
     ${all ? '' : `<button class="btn sm" data-act="kvbal" data-id="${esc(a0.id)}">Stand ${miss ? 'eintragen' : 'ändern'}</button>`}</div>
   ${miss ? '<div class="hint">Für dieses Konto fehlt der Kontostand. Der Verlauf ist darum nur so genau wie die erfassten Buchungen.</div>' : ''}
   <div class="card"><h3>Kontostand Tag für Tag</h3>
@@ -153,10 +156,11 @@ function vKverlauf(){
 }
 TITLES.kverlauf = 'Kontoverlauf';
 CUSTOM_V.kverlauf = vKverlauf;
-render = (prev => function(){ if(D && S.view === 'kverlauf'){ const id = S.kvAcc || 'all'; TITLES.kverlauf = id === 'all' ? 'Alle Konten' : ((D.accounts.find(a => a.id === id) || {}).name || 'Kontoverlauf'); } return prev.apply(this, arguments); })(render);
+render = (prev => function(){ if(D && S.view === 'kverlauf'){ const id = S.kvAcc || 'all'; TITLES.kverlauf = id === 'all' ? 'Verfügbar' : id === 'res' ? 'Reserve' : ((D.accounts.find(a => a.id === id) || {}).name || 'Kontoverlauf'); } return prev.apply(this, arguments); })(render);
 hdTiles = (prev => function(){ const h = prev.apply(this, arguments);
-  try{ const tot = D.accounts.filter(a => !a.archived && inStats(a)).reduce((s, a) => s + accVal(a), 0);
-    return h.replace(/data-act="baledit"/g, 'data-act="kvopen"').replace('<div class="htiles">', `<div class="htiles sm"><button type="button" class="ht all" data-act="kvopen" data-id="all"><span class="n">Alle Konten</span><b class="num">${tot < 0 ? '−' : ''}${chf(Math.abs(tot))}</b><span class="m">Verlauf</span></button>`).replace('<span class="n">Konten verwalten</span>', '<span class="n">Verwalten</span>'); }
+  try{ const tot = typeof availSum === 'function' ? availSum() : D.accounts.filter(a => !a.archived && inStats(a)).reduce((s, a) => s + accVal(a), 0), res = typeof reserveSum === 'function' ? reserveSum() : null;
+    const tile = (id, n, v, m) => `<button type="button" class="ht all${id === 'res' ? ' res' : ''}" data-act="kvopen" data-id="${id}"><span class="n">${n}</span><b class="num">${v < 0 ? '−' : ''}${chf(Math.abs(v))}</b><span class="m">${m}</span></button>`;
+    return h.replace(/data-act="baledit"/g, 'data-act="kvopen"').replace('<div class="htiles">', `<div class="htiles sm">${tile('all', 'Verfügbar', tot, 'Verlauf')}${res == null ? '' : tile('res', 'Reserve', res, 'langfristig')}`).replace('<span class="n">Konten verwalten</span>', '<span class="n">Verwalten</span>'); }
   catch(e){ console.warn(e); return h; } })(hdTiles);
 function kvIdx(svg, e){ const box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - box.left) / box.width * vb.width, n = +svg.dataset.n, l = +svg.dataset.l, w = +svg.dataset.w;
   return Math.max(0, Math.min(n - 1, Math.round((x - l) / w * (n - 1)))); }

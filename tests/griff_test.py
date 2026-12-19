@@ -52,9 +52,9 @@ def app(pw, w, h):
 with sync_playwright() as pw:
     b, p, errs = app(pw, 390, 844)
     # --- Kacheln und Kontoverlauf
-    check('G1 Kleine Kacheln: 4 pro Reihe, vorne «Alle Konten»', p.evaluate("()=>{ const t=document.querySelector('#main .htiles.sm'); return !!t && t.firstElementChild.classList.contains('all') && getComputedStyle(t).gridTemplateColumns.split(' ').length===4; }"))
+    check('G1 Kleine Kacheln: 4 pro Reihe, vorne «Verfügbar»', p.evaluate("()=>{ const t=document.querySelector('#main .htiles.sm'); return !!t && t.firstElementChild.classList.contains('all') && getComputedStyle(t).gridTemplateColumns.split(' ').length===4; }"))
     p.click('#main .htiles .ht.all'); p.wait_for_timeout(300)
-    check('G2 «Alle Konten» öffnet den Verlauf, Standard ein Monat mit Vormonat und Vorjahr', p.evaluate("()=>S.view==='kverlauf' && S.kvAcc==='all' && (S.kvPer||'mon')==='mon' && document.querySelectorAll('.kvchart svg path.l').length===3 && document.querySelector('header h1, .top h1, h1').innerText.includes('Alle Konten')"))
+    check('G2 «Verfügbar» öffnet den Verlauf, Standard ein Monat mit Vormonat und Vorjahr', p.evaluate("()=>S.view==='kverlauf' && S.kvAcc==='all' && (S.kvPer||'mon')==='mon' && document.querySelectorAll('.kvchart svg path.l').length===3 && document.querySelector('header h1, .top h1, h1').innerText.includes('Verfügbar')"))
     same = p.evaluate("""()=>{ const a=D.accounts.find(x=>x.id==='pk'); D.bal.pk={d:'2026-11-30', v:9000}; calc(); const diff=[];
       for(let d='2026-10-01'; d<='2026-12-18'; d=dAdd(d,1)){ const x=kvDaily([a], d, d).get(d), y=balAt('pk', d); if(Math.abs(x-y)>0.005) diff.push([d,x,y]); }
       delete D.bal.pk; calc(); return diff; }""")
