@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.13
+
+- **Maximale Information pro Buchung.** Jede Buchung kennt jetzt **Empfänger/Zahler**, **Konto**, **Kategorie** und eine eigene **Bemerkung** («was wurde bezahlt»). Der Empfänger wird beim Import aus dem Buchungstext abgeleitet (ohne Datum und Bank-Zusätze wie «Kauf/Dienstleistung» oder «Twint»); im Buchungsdialog kannst du ihn und die Bemerkung jederzeit ändern. Allgemeine Texte wie «Lastschrift» ergeben bewusst keinen erfundenen Empfänger.
+- **Neu: Kategorien & Regeln › Angaben ergänzen.** Zeigt, wie viele Buchungen vollständig sind und was bei den anderen fehlt (Empfänger/Zahler, Kategorie, Konto), mit einem Tipp zum Übernehmen. Vorschläge stammen nur aus Kategorien, die du selbst bestätigt hast; «Alle übernehmen» setzt nur sichere Vorschläge (gleicher Händler, mindestens zweimal, mindestens 80 % dieselbe Kategorie). Alles bleibt auf dem Gerät, es gibt keine Online-Suche nach Händlern.
+- **Kontostand immer aktuell.** Neue Buchung von Hand: Der Betrag wird sofort vom Konto abgezogen (bzw. gutgeschrieben) und die Meldung nennt den neuen Stand. Geprüft für Konten mit Bankstand und mit Wallet-Stand. Konten ohne Stand werden in «Angaben ergänzen» genannt.
+- Neue Testreihe `buchungsdetails` (15 Prüfungen, nur erfundene Daten).
+
 ## 1.99.12
 
 - **Korrektur: Kontoauszüge werden wieder vollständig abgezogen.** Die Zeit-Regel aus 1.99.11 («gleicher Tag + Uhrzeit + Betrag = dieselbe Zahlung») hat gleiche Zeilen *innerhalb* eines Kontoauszugs zusammengelegt. Das war falsch: Ein Auszug nennt jede Zahlung so oft, wie sie stattgefunden hat (z. B. drei Kartenzahlungen zu CHF 1.64 in derselben Sekunde – der laufende Kontostand der Bank beweist es). Folge: Konto um CHF 3.28 zu hoch.
