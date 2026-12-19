@@ -77,6 +77,8 @@ if channel == 'web':
     (out / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8')
     shell = ['./', 'index.html', 'app.js', 'app.css', 'build-info.js', 'manifest.webmanifest', 'vendor/fonts/source-sans-3.woff2', 'vendor/fonts/source-serif-4.woff2'] + icons
     sw = (pathlib.Path(__file__).resolve().parent / 'sw_template.js').read_text(encoding='utf-8')
+    optional = sorted(str(f.relative_to(out)).replace(chr(92), '/') for g in ('vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/pdf/pdf.min.js', 'vendor/pdf/pdf.worker.min.js', 'vendor/tesseract/*.js', 'vendor/tesseract/lang/*') for f in out.glob(g) if f.is_file())
+    sw = sw.replace('__OPTIONAL__', json.dumps(optional))
     sw = sw.replace('__CACHE__', json.dumps('finanzen-' + version + '-' + (build or '0'))).replace('__SHELL__', json.dumps(shell))
     (out / 'sw.js').write_text(sw, encoding='utf-8')
     html = html.replace("manifest-src 'none'", "manifest-src 'self'")

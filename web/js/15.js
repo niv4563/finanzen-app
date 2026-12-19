@@ -65,7 +65,7 @@ function bkRowsFrom(rows, f){
       text = [payee, generic ? '' : note].filter(Boolean).join(' · ') || note || payee;
       idText = legacy;   // Kennung wie bisher, damit nichts doppelt importiert wird
     }
-    out.push({d, sa:r2(sa), idSa, text, idText, saldo: f.saldo>=0 ? csvNum(r[f.saldo]) : NaN,
+    out.push({d, tm:tmOf(r[f.date]), sa:r2(sa), idSa, text, idText, saldo: f.saldo>=0 ? csvNum(r[f.saldo]) : NaN,
       wcat: f.cat>=0 ? String(r[f.cat]||'').trim() : '', wacc: f.acc>=0 ? String(r[f.acc]||'').trim() : '',
       wtransfer: f.transfer>=0 ? /^(true|ja|1)$/i.test(String(r[f.transfer]).trim()) : false });
   }
@@ -111,7 +111,7 @@ function bkApply(results, opt={}){
       if(k.c==='_skip'){ stat.ignoriert++; continue; }
       if(k.rule) stat.regeln++;
       const c = k.c;
-      const t = {id, d:x.d, c:c||'_offen', a: c===BK_TRANSFER ? 0 : c==='_inc' ? x.sa : -x.sa, sa:x.sa, n:x.text.slice(0,140), wc:m, src:r.f.wallet?'wallet':'bank', imp:true, bacc:accId, acc:mainAcc().id};
+      const t = {id, d:x.d, c:c||'_offen', a: c===BK_TRANSFER ? 0 : c==='_inc' ? x.sa : -x.sa, sa:x.sa, n:x.text.slice(0,140), wc:m, src:r.f.wallet?'wallet':'bank', imp:true, bacc:accId, acc:mainAcc().id, ...(x.tm ? {tm:x.tm} : {})};
       D.tx.push(t); byId.set(id,t); added.push(t); n++; stat.neu++;
     }
     if(latest && isFinite(latest.saldo) && !r.f.wallet) D.bal[D.accMap[r.f.accKey]] = {d:latest.d, v:latest.saldo};

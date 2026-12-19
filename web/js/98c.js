@@ -113,7 +113,7 @@ async function devSendNow(pl){
   const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
   const key = await devKey(kp.privateKey, newPub, topic), iv = crypto.getRandomValues(new Uint8Array(12));
   const small = {p:1}; if(ghOn()) small.c = SYNCCODE;
-  const json = JSON.stringify(D, (k,v) => k === '_p' ? undefined : v);
+  const json = JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v);
   const gz = await new Response(new Blob([te.encode(json)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   const aiv = crypto.getRandomValues(new Uint8Array(12));
   const attach = b64big(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:aiv, additionalData:new TextEncoder().encode(topic + '.d')}, key, gz))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

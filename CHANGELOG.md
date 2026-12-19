@@ -2,6 +2,50 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.11
+
+- **Gleicher Tag + gleiche Uhrzeit + gleicher Betrag = dieselbe Zahlung – nie doppelt.** Die App liest jetzt die Uhrzeit aus den Dateien (Revolut, Wallet-Einträge mit echter Zeit) und übernimmt eine Zahlung im selben Konto mit gleichem Tag, gleicher Sekunde und gleichem Betrag nie ein zweites Mal – weder aus einer früheren Datei noch innerhalb derselben Datei, bei Wallet-Dateien, Kontoauszügen und der Sammeldatei.
+  - Schon vorhandene Buchungen lernen beim nächsten Hochladen die Uhrzeit nach; unter Daten › «Doppelte Buchungen prüfen» werden Doppelte mit gleicher Zeit und gleichem Betrag auch bei verschiedenem Text gefunden.
+  - Dateien ohne echte Uhrzeit (UBS, PostFinance, Wallet-Zeilen «01:00:00» = nur Datum) behalten die bisherigen Regeln: Zwei gleiche Beträge am selben Tag ohne Uhrzeit können zwei echte Zahlungen sein (zweimal derselbe Kaffee) und bleiben beide.
+- **Alles ohne Internet:** QR-Code, PDF lesen und Texterkennung werden bei der Installation der PC-Version gleich mitgespeichert (vorher erst nach erstem Gebrauch). Neuer Test: Beim Arbeiten ohne Internet erscheint kein Fehlertext und es werden keine Daten verschickt. Die Übertragungsdatei PC ↔ Handy braucht kein Internet.
+- Vorausschau zeigt dieselbe Zahlung (gleicher Tag und Betrag) nie doppelt.
+- 15 neue Tests mit erfundenen Daten (`tests/zeit_test.py`).
+
+## 1.99.10
+
+- **Vorausschau – die App erkennt kommende Ausgaben, bevor du sie erfasst.** Sie sucht in deinen Buchungen nach Zahlungen mit Rhythmus (wöchentlich, alle 2 Wochen, monatlich, vierteljährlich, jährlich) und zeigt im Budget und auf der Startseite: «Das kommt in den nächsten 30 Tagen auf dich zu» mit Datum, Betrag («ca.», wenn der Betrag schwankt) und Sicherheit.
+  - Bereits gebuchte Zahlungen und solche, die schon als Plan/Dauerauftrag hinterlegt sind, werden nicht doppelt gezählt; kleine Beträge unter CHF 5 und Einkäufe ohne Rhythmus werden ignoriert.
+  - Es sind nur Schätzungen: Es wird nichts gebucht oder geplant. Alles rechnet auf dem Gerät, in Rappen.
+  - 14 neue Tests mit erfundenen Daten (`tests/vorausschau_test.py`).
+- **Verbindung PC ↔ Handy (Nachbesserung nach unabhängiger Prüfung):**
+  - Der Rückweg per Datei funktionierte nur beim ersten Mal, wenn der PC der Neuere war – das Handy verlor dabei den Rückweg-Schlüssel. Behoben; neue Tests für zweite Datei und Wiederholung.
+  - Die Rückweg-Schlüssel stehen nicht mehr in Sicherungen, Monatsarchiv, Zweit-Handy-Übertragung und QR-Übertragung.
+  - Eine abgewiesene Datei beendet das Warten auf das Handy nicht mehr; dieselbe Datei kann nicht ein zweites Mal übernommen werden; beschädigte Daten ergeben eine verständliche Meldung.
+- Kategorie-Lernen: Fehlzuordnungen aus Wörtern werden jetzt bei Korrekturen mitgezählt; Summe «ohne Kategorie» in Rappen gerechnet.
+
+## 1.99.9
+
+- **PC ↔ Handy verbinden funktioniert wieder.** Ursache gefunden: Der freie Übertragungsdienst (ntfy.sh) nimmt von deinem Netz aus keine Daten mehr an – Empfangen geht, Senden wird abgewiesen. Im Browser erschien nur «Failed to fetch».
+  - Das Handy versucht es weiter zuerst über den Dienst. Klappt das nicht, erstellt es eine **Übertragungsdatei** (verschlüsselt nur für genau diesen PC) und öffnet «Teilen» – z. B. Quick Share, E-Mail an dich selbst oder Google Drive. Am PC im Fenster «Mit Handy anmelden»: **«Datei vom Handy öffnen»**.
+  - Auch der Rückweg geht per Datei: am PC «Aufs Handy übertragen» › **«Als Datei ans Handy»**, am Handy unter «PC verbinden» › **«Datei vom PC öffnen»**. Änderungen auf dem Handy bleiben erhalten (Drei-Wege-Abgleich).
+  - Kein neuer Dienst, keine Kosten, alles Ende-zu-Ende verschlüsselt.
+  - Verständliche Meldungen statt «Failed to fetch» – überall in der App.
+- **Darstellung:** Menü links ist wieder deckend weiss (im dunklen Modus dunkel) statt durchsichtig. Alle Texte in allen 29 Ansichten, im Menü und in Dialogen sind gut lesbar – hell und dunkel, PC und Handy (automatisch geprüft). Im dunklen Modus war weisse Schrift auf hellen Flächen teils unlesbar; farbige Marken (Muss/Brauch/Will, Mitteilungszahl) kräftiger; Hinweisleisten passen sich dem dunklen Modus an.
+- **Handy:** grössere Tippflächen (Kästchen, kleine Knöpfe, Auswahlfelder); Bedienfelder für Bildschirmleser beschriftet.
+- Keine unnötige Server-Abfrage mehr beim Start (Fehler 404).
+- Neue Tests: Verbindung PC ↔ Handy (15, mit nachgebildetem Dienst – erreichbar und blockiert) und Sichtbarkeit (12). Alle bisherigen Tests bestanden; jede Schaltfläche in allen Ansichten (inkl. Dialoge) auf PC und Handy ohne Fehler angeklickt.
+
+## 1.99.8
+
+- **Kategorien lernen aus dem Buchungstext.** Die App lernt aus deinen bisherigen Zuordnungen, welche Wörter zu welcher Kategorie gehören (z. B. ein Händlername), und ordnet neue Buchungen danach zu:
+  - Allerweltswörter wie «Karten Nr», «TWINT», «Lastschrift», «Zahlung» oder Nummern zählen nicht mehr – sie führten bisher dazu, dass fast nichts sicher erkannt wurde.
+  - Ist die App sicher genug (≥ 75 %), wird automatisch zugeordnet – auch direkt beim Hochladen der Bankdateien. Sonst bleibt es ein Vorschlag in «Zuordnen».
+  - Neuere Zuordnungen zählen mehr; Einnahmen und Ausgaben werden getrennt gelernt. Jede Korrektur von dir verbessert das Lernen.
+  - Gelernt wird nur aus Kategorien, die du gesetzt oder bestätigt hast – nicht aus eigenen, unbestätigten Automatik-Zuordnungen. So kann sich ein Fehler nicht selbst verstärken.
+  - Budget zeigt neu, wie viele Ausgaben im Monat noch ohne Kategorie sind, mit «Jetzt zuordnen».
+  - Alles läuft nur auf dem Gerät, nichts wird an einen Dienst gesendet.
+- 10 neue Kategorien-Tests; alle bisherigen Tests bestanden.
+
 ## 1.99.7
 
 - **Kontostand: übernommene Buchungen werden jetzt eingerechnet.** Drei Fehler gefunden und behoben:

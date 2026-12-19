@@ -337,7 +337,7 @@ function exportJson(){
   ()=>{ const plain=$('#bplain').checked, p1=$('#bp1').value, p2=$('#bp2').value, err=t=>{ $('#berr').textContent=t; return false; };
     if(!plain){ if(p1.length<8) return err('Das Passwort muss mindestens 8 Zeichen haben.'); if(p1!==p2) return err('Die Passwörter stimmen nicht überein.'); }
     D.backupAt=new Date().toISOString(); save();
-    const data = JSON.parse(JSON.stringify(D,(k,v)=>k==='_p'?undefined:v)), name='Finanzen_Backup_'+todayIso();
+    const data = JSON.parse(JSON.stringify(D,(k,v)=>(k==='_p'||k==='_xr'||k==='_xrPc')?undefined:v)), name='Finanzen_Backup_'+todayIso();
     if(plain){ download(name+'.json', JSON.stringify(data,null,1), 'application/json'); return; }
     (async()=>{ const salt=crypto.getRandomValues(new Uint8Array(16)), key=await deriveKey(p1, salt);
       const blob=await encryptObj(key, salt, data); download(name+'_verschluesselt.json', JSON.stringify({format:'finanzen-backup-enc', ...blob}), 'application/json'); })();

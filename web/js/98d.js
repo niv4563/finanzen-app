@@ -99,7 +99,7 @@ async function pcSendShow(){
           $('#pcok').onclick = async () => {
             try{ st('Sende verschlüsselt …');
               const key = await pcKey(kp.privateKey, phPub, topic), iv = crypto.getRandomValues(new Uint8Array(12));
-              const body = JSON.stringify({d: JSON.parse(JSON.stringify(D, (k,v) => k === '_p' ? undefined : v)), b: D._pcb || null});
+              const body = JSON.stringify({d: JSON.parse(JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v)), b: D._pcb || null});
               const gz = await new Response(new Blob([te.encode(body)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
               const ct = b64big(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:new TextEncoder().encode(topic + '.d')}, key, gz))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
               const r = await fetch(PAIR_RELAY + topic + '?filename=d.txt&message=' + encodeURIComponent('fq4d.' + b64u(iv)), {method:'PUT', body: ct, credentials:'omit', referrerPolicy:'no-referrer'});

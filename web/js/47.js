@@ -47,7 +47,7 @@ async function pairSendNow(text){
   const small = {u: dayEnd()}; let attach = null;
   if(ghOn()) small.c = SYNCCODE;
   {                                                              // Daten immer mitschicken (gepackt + verschlüsselt) – so klappt es auch, wenn der Abgleich nicht geht
-    const json = JSON.stringify(D, (k,v) => k === '_p' ? undefined : v);
+    const json = JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v);
     const gz = await new Response(new Blob([te.encode(json)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
     const aiv = crypto.getRandomValues(new Uint8Array(12));
     attach = b64big(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:aiv, additionalData:new TextEncoder().encode(topic + '.d')}, key, gz))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');   // grosse Daten stückweise umwandeln (sonst «Maximum call stack size exceeded»)
@@ -138,7 +138,7 @@ async function monthSnap(force){
   D.archKey = D.archKey || b64u(crypto.getRandomValues(new Uint8Array(32)));
   const key = await crypto.subtle.importKey('raw', unb64u(D.archKey), 'AES-GCM', false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12)), at = new Date().toISOString();
-  const data = JSON.parse(JSON.stringify(D, (k,v) => k === '_p' ? undefined : v));
+  const data = JSON.parse(JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v));
   const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData: te.encode('finanzen-monat-v1')}, key, te.encode(JSON.stringify({d:data, at})));
   const body = JSON.stringify({format:'finanzen-monat', v:1, ym, at, iv:b64(iv), ct:b64big(new Uint8Array(ct))});
   const path = `Finanzen/Finanzen_${ym}.enc.json`;
