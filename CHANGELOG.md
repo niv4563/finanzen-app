@@ -2,6 +2,23 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.16
+
+- **Kontoverlauf.** Auf dem Handy sind die Kontokacheln kleiner (4 pro Reihe), vorne steht «Alle Konten». Eine Kachel antippen öffnet den Verlauf des Kontos (Kontostand ändern geht dort mit «Stand eintragen»).
+  - **Standard ein Monat, Tag für Tag**, mit dem **Vormonat** (gestrichelt) und **demselben Monat im Vorjahr** (gepunktet) als Vergleich. Monate mit ‹ › blättern; weitere Zeiträume 3 Monate, 6 Monate, 1 Jahr, alles.
+  - **Tag antippen → Verlauf nach Stunden** mit allen Buchungen und Uhrzeit (aus Bankdateien mit Zeit; ohne Zeit ab 0 Uhr).
+  - **Ausgaben im Griff:** bis heute gegenüber dem gleichen Tag im Vormonat und Vorjahr, Ø pro Tag, erwartet bis Monatsende, Kategorien mit der grössten Veränderung, grösste Ausgaben.
+  - **Monatsverlauf** über 12 Monate (Zu-/Abflüsse, Stand Monatsende) und letzte Buchungen. Bei «Alle Konten» zählen Umbuchungen zwischen eigenen Konten nicht.
+- **Neu: «Im Griff».** Kurzkarte oben auf der Startseite, ganze Seite über «Alles ansehen»:
+  - **Tagesbudget** bis zum Lohn (heute noch frei; fehlt Geld, wird der Fehlbetrag gezeigt).
+  - **Tempo-Warnung** ab 15 % und CHF 50 mehr als im Vormonat am gleichen Tag, mit der Kategorie, die am meisten zulegt.
+  - **Konto im Minus:** Zahlungskonten 35 Tage vorwärts mit Rechnungen, Daueraufträgen und erkannten Zahlungen (Lohn bewusst nicht eingerechnet).
+  - **Fix oder beeinflussbar** (Ø 3 Monate) mit den grössten beeinflussbaren Posten.
+  - **Abos und feste Zahlungen** mit Jahreskosten und **Preiserhöhungen**.
+  - **Monatlich oder jährlich:** Jahrespreis eintragen (z. B. Streckenabo), die App zeigt die Ersparnis.
+  - **Gespart** (Spar- und Vorsorgekonten) und **Sparziel pro Monat** mit Fortschritt.
+- Neue Testreihe `griff` (24 Prüfungen, nur erfundene Daten): u. a. Tagesstände für jeden Tag gleich wie die Kontostandrechnung der App. Handy-Test an die neue Kachel-Funktion angepasst.
+
 ## 1.99.15
 
 - **Kontostand Tag für Tag.** Der Kontostandtrend zeigt jetzt für jeden Tag den echten Stand (bis rund 3 Jahre), nicht mehr Wochen- oder Monatswerte. Der Stand ändert sich genau am Tag der Buchung.
