@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     # E1: Reiter im Budget, direkt nach «Planen», per Antippen erreichbar
     p.evaluate("()=>{S.view='budget';render();}"); p.wait_for_timeout(200)
     tabs = p.evaluate("()=>[...document.querySelectorAll('.hubtabs a')].map(a=>a.innerText.trim())")
-    check('E1 Budget hat den Reiter «Einkommen» nach «Planen»', tabs[:3] == ['Übersicht', 'Planen', 'Einkommen'], tabs)
+    check('E1 Budget hat den Reiter «Einkommen» nach «Planen»', tabs[:4] == ['Übersicht', 'Im Griff', 'Planen', 'Einkommen'], tabs)
     p.locator('.hubtabs a', has_text='Einkommen').click(); p.wait_for_timeout(300)
     check('E2 Reiter zeigt das geplante Einkommen pro Monat', p.evaluate("()=>S.view==='einkommen' && /Lohn netto pro Monat/.test($('#main').innerText)"))
     # E3: Auf dem Handy «Lohn ändern» antippen, «nur dieser Monat» → nur dieser Monat ändert

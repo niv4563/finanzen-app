@@ -16,7 +16,7 @@ function abDialog(){
     <label class="f">Stand per<input id="abd" type="date" value="${todayIso()}"></label><div class="list">${rows || '<p class="muted">Noch keine Konten mit Buchungen.</p>'}</div>${acts(true)}`,
   () => { const d = val('abd') || todayIso(); let n = 0;
     for(const a of accs){ const el = document.getElementById('ab_' + a.id); if(!el || !el.value.trim()) continue; const v = parseNum(el.value); if(isNaN(v)) { el.style.borderColor = 'var(--bad)'; return false; } }
-    for(const a of accs){ const el = document.getElementById('ab_' + a.id); if(!el || !el.value.trim()) continue; D.bal[a.id] = {d, v: parseNum(el.value)}; n++; }
+    for(const a of accs){ const el = document.getElementById('ab_' + a.id); if(!el || !el.value.trim()) continue; D.bal[a.id] = typeof ksAnchor === 'function' ? ksAnchor(a.id, d, parseNum(el.value)) : {d, v: parseNum(el.value)}; n++; }
     if(n){ calc(); setTimeout(() => toastMsg(n + (n > 1 ? ' Kontostände übernommen.' : ' Kontostand übernommen.') + ' Neue Buchungen werden ab jetzt genau eingerechnet.'), 50); } });
 }
 document.addEventListener('click', e => {
