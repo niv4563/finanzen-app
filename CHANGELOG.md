@@ -2,6 +2,11 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.14
+
+- **Einkäufe aus MenuPilot per Datei einlesen – kostenlos, ohne Server.** Unter Einstellungen › «Einkäufe aus MenuPilot» liest du den Finanzexport von MenuPilot (JSON) ein. Einkäufe werden nur vorgemerkt; hat die Bank sie schon gebucht, werden sie abgeglichen, eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Dieselbe Datei zweimal einlesen hat keine Wirkung; ungültige oder veränderte Einträge werden verworfen.
+- 7 neue Kern-Tests (Fall Q), alle Tests bestanden.
+
 ## 1.99.13
 
 - **Maximale Information pro Buchung.** Jede Buchung kennt jetzt **Empfänger/Zahler**, **Konto**, **Kategorie** und eine eigene **Bemerkung** («was wurde bezahlt»). Der Empfänger wird beim Import aus dem Buchungstext abgeleitet (ohne Datum und Bank-Zusätze wie «Kauf/Dienstleistung» oder «Twint»); im Buchungsdialog kannst du ihn und die Bemerkung jederzeit ändern. Allgemeine Texte wie «Lastschrift» ergeben bewusst keinen erfundenen Empfänger.
