@@ -1,0 +1,19 @@
+/* Handy-Startseite: Kontokacheln, Tachometer, «Mehr Übersicht» */
+.htiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ht{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:68px;padding:10px;border:0;border-radius:12px;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.ht .n{font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ht b{font-size:15px;font-weight:700}
+.ht .m{font-size:11px;background:rgba(0,0,0,.28);border-radius:6px;padding:1px 6px;align-self:flex-start}
+.ht.dim{background:#5f6672}
+.ht.add{background:transparent;color:var(--acc,#1d5c4b);border:1.5px dashed currentColor;align-items:flex-start}
+.ht.add b{font-size:20px}
+.hdash .hg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hdash .hg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.hgauge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}
+.hgauge svg{width:100%;max-width:150px;height:auto}
+.hgauge.big b{font-size:19px}
+.hgauge:not(.big) b{font-size:13px}
+.hgauge:not(.big) .small{font-size:11px}
+.hmore>summary{cursor:pointer;list-style:none;padding:2px 0}
+.hmore[open]>summary{margin-bottom:10px}
+.hmore>.card{box-shadow:none;border:1px solid var(--line,#e3e3e0)}
