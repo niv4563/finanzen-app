@@ -39,7 +39,13 @@ function hdDash(){
 }
 function hdArrange(){
   try{ const main = document.getElementById('main');
-    if(!main || !D || S.locked || S.view !== 'start' || (S.stab || 'konten') !== 'konten' || window.innerWidth > 820 || main.querySelector('.htiles')) return;
+    if(!main || !D || S.locked || S.view !== 'start' || window.innerWidth > 820) return;
+    if((S.stab || 'konten') !== 'konten'){   // Reiter «Budgets & Ziele»: Karten über den Reitern nach unten
+      const tb = main.querySelector(':scope > .stabs'); if(!tb || main.querySelector('.hmore')) return;
+      const pre = []; for(const el of [...main.children]){ if(el === tb) break; pre.push(el); }
+      if(pre.length){ const det = document.createElement('details'); det.className = 'card mt hmore'; det.innerHTML = '<summary><b>Mehr Übersicht</b> <span class="small muted">Prognose, Lohn, Hinweise</span></summary>'; main.appendChild(det); pre.forEach(w => det.appendChild(w)); }
+      return; }
+    if(main.querySelector('.htiles')) return;
     const q = s => main.querySelector(':scope > ' + s), tabs = q('.stabs'); if(!tabs) return;
     q('.alist')?.remove();
     tabs.insertAdjacentHTML('afterend', hdTiles());

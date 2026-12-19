@@ -9,7 +9,9 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 - **Kontostand immer aktuell.** Neue Buchung von Hand: Der Betrag wird sofort vom Konto abgezogen (bzw. gutgeschrieben) und die Meldung nennt den neuen Stand. Geprüft für Konten mit Bankstand und mit Wallet-Stand. Konten ohne Stand werden in «Angaben ergänzen» genannt.
 - Neue Testreihe `buchungsdetails` (15 Prüfungen, nur erfundene Daten).
 - **Handy-Startseite wie eine App.** Auf dem Handy stehen oben jetzt die **Kontokacheln** (farbig, ein Tipp ändert den Stand; «Stand fehlt» ist markiert), darunter die Schnellknöpfe und «Mein Überblick» mit **Tachometern**: Reserve in Monaten, Cashflow, Ausgaben (mit Vergleich zum Vormonat), Sparquote, Ausblick nach geplanten Zahlungen und Schulden. Die langen Erklär-Karten («Heute», «Alltagsbudget», «Lohn ist da», Prognose) sind unten in «Mehr Übersicht» zusammengeklappt. Am PC bleibt die Startseite wie bisher. Eigenes Design, nur die Anordnung folgt dem Prinzip gängiger Finanz-Apps.
-- Neue Testreihe `handy` (11 Prüfungen).
+- **Budgets & Ziele auf dem Handy:** Neue Karte «Meine Budgets» mit Wechsel **Monatlich / Jährlich**, Monats-Pfeilen und Umschalter **Ausgegeben (%) / Verbleibend (CHF)**. Wöchentliche und einmalige Budgets gibt es im Modell nicht; der Plan bleibt monatlich. Lange Karten über den Reitern sind auch hier unter «Mehr Übersicht».
+- **Statistik:** neue Reiter **Vermögen** (Konten, Schulden, Währungen) und **Berichte** (Vergleich, Tabellen).
+- Neue Testreihe `handy` (18 Prüfungen).
 
 ## 1.99.12
 
