@@ -149,7 +149,7 @@ TITLES.imgriff = 'Im Griff';
 CUSTOM_V.imgriff = vImgriff;
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked && S.view === 'start' && S.stab !== 'budgets' && !$('#main .igshort')){ const m = $('#main'); const h = m ? igShort() : '';
-      queueMicrotask(() => { if($('#main .igshort')) return; const a2 = m.querySelector('.htiles') || m.querySelector('.todaycard'); if(a2) a2.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h); }); } }catch(e){ console.warn(e); }
+      queueMicrotask(() => { if($('#main .igshort')) return; const a2 = m.querySelector('.htiles') || m.querySelector(':scope > #abhint'); if(a2) a2.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h); }); } }catch(e){ console.warn(e); }
   return r; })(render);
 document.addEventListener('change', e => { const i = e.target.closest('[data-igyear]'); if(!i || !D) return; const s = igSet(); s.igYear = s.igYear || {}; const v = Math.round(+i.value || 0);
   if(v > 0) s.igYear[i.dataset.igyear] = v; else delete s.igYear[i.dataset.igyear]; save(); render(); }, true);

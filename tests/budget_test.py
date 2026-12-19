@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     check('B15 PC: Inhalt nutzt die ganze Fensterbreite', w['main'] > w['win'] - 360, w)
     p.set_viewport_size({'width': 412, 'height': 900})
     tabs = p.evaluate("()=>HUBS.find(x=>x.k==='budget').tabs.map(t=>t[1])")
-    check('B16 Budget-Reiter gleich auf Handy und PC', tabs == ['Übersicht', 'Planen', 'Einkommen', 'Geldfluss'], tabs)
+    check('B16 Budget-Reiter gleich auf Handy und PC', tabs == ['Übersicht', 'Im Griff', 'Planen', 'Einkommen', 'Geldfluss', 'Ampel'], tabs)
     check('B10 Keine Programmfehler', not errs, errs[:3])
     b.close()
 print(f'{passed} bestanden, {len(fails)} fehlgeschlagen')

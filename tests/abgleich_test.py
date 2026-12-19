@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
     p.clock.install(time=datetime.datetime(2026, 6, 15, 10, 0, 0))
     p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(1500); p.evaluate(SEED)
-    p.evaluate("()=>{ if($('#dlg').open) $('#dlg').close(); S.view='konten'; render(); }"); p.wait_for_timeout(300)
+    p.evaluate("()=>{ if($('#dlg').open) $('#dlg').close(); S.view='start'; render(); }"); p.wait_for_timeout(300)
 
     txt = p.evaluate("()=>{ const h=document.getElementById('abhint'); return h ? h.innerText : ''; }")
     check('A1 Hinweis erscheint: 2 Konten mit Buchungen aber ohne Stand (leeres Konto zählt nicht)', '2 Konten ohne Kontostand' in txt and 'Testkonto PF' in txt and 'Leeres' not in txt, txt)
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     check('A6 Neue Bankdatei: Betrag zieht genau nach (3000 − 75.50 + 300), bekannte Buchung zählt nicht doppelt', abs(r['v'] - 3224.5) < .005, r)
     r2 = p.evaluate("([pl])=>{ const P = eval(pl)(); const X = fiPlan(P, {'id:PF1':'pk'}, {}); fiApply(P, X, false); if($('#dlg').open) $('#dlg').close(); return accValRaw(D.accounts.find(a=>a.id==='pk')); }", [PL])
     check('A7 Dieselbe Datei nochmals: Betrag bleibt gleich', abs(r2 - 3224.5) < .005, r2)
-    p.evaluate("()=>{ S.view='konten'; S.abLater=false; D.bal={}; calc(); render(); }"); p.wait_for_timeout(300)
+    p.evaluate("()=>{ S.view='start'; S.abLater=false; D.bal={}; calc(); render(); }"); p.wait_for_timeout(300)
     p.click('#abhint [data-act="ablater"]'); p.wait_for_timeout(300)
     check('A8 «Später» blendet den Hinweis aus', p.evaluate("()=>!document.getElementById('abhint')"))
     body = p.evaluate("()=>{ for(const v of ['start','konten','buchungen']){ S.view=v; render(); } return document.body.innerText; }")
