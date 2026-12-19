@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     r = p.evaluate("([pl])=>{ const P = eval(pl)(); const X = fiPlan(P, {'id:REV1':'tk'}, {}); S._X = X; fiApply(P, X, false); if($('#dlg').open) $('#dlg').close();"
                    " return {neu:X.neu, da:X.da, tmN:X.tmN, tx:D.tx.filter(t=>t.src==='bank').map(t=>({tm:t.tm||'', sa:t.sa, d:t.d}))}; }", [PL])
     n_a = sum(1 for t in r['tx'] if t['tm'] == '14:32:11'); n_b = sum(1 for t in r['tx'] if t['tm'] == '15:00:00'); n_k = sum(1 for t in r['tx'] if t['d'] == '2026-06-12')
-    check('Z6 Auszug: gleiche Zeit + Betrag in der Datei nur einmal', n_a == 1 and r['tmN'] == 1, r)
+    check('Z6 Auszug: zwei gleiche Zeilen (gleiche Sekunde, gleicher Betrag) sind zwei echte Zahlungen und bleiben beide', n_a == 2 and r['tmN'] == 0, r)
     check('Z7 Auszug: gleicher Betrag mit anderer Uhrzeit bleibt', n_b == 1, r)
     check('Z8 Auszug: gleiche Beträge am selben Tag ohne Uhrzeit bleiben beide', n_k == 2, r)
     r = p.evaluate("([pl])=>{ const P = eval(pl)(); const X = fiPlan(P, {'id:REV1':'tk'}, {}); const before = D.tx.length; fiApply(P, X, false); if($('#dlg').open) $('#dlg').close(); return {neu:X.neu, add:D.tx.length - before}; }", [PL])
@@ -81,10 +81,16 @@ with sync_playwright() as pw:
     check('Z10 Bestehende Buchung wird nicht doppelt und lernt die Uhrzeit', r['tm'] == '09:15:30' and r['n'] == 1, r)
 
     # Bereinigen
-    p.evaluate("()=>{ D.tx.push({id:'dx1', d:'2026-06-14', tm:'11:11:11', c:'_offen', a:-9, sa:-9, n:'Doppelt X', src:'bank', imp:true, bacc:'tk', acc:'tk'}, {id:'dx2', d:'2026-06-14', tm:'11:11:11', c:'_offen', a:-9, sa:-9, n:'Gamma Delta anderer Text', src:'bank', imp:true, bacc:'tk', acc:'tk'}, {id:'dx3', d:'2026-06-14', tm:'11:11:12', c:'_offen', a:-9, sa:-9, n:'Doppelt X', src:'bank', imp:true, bacc:'tk', acc:'tk'}); calc(); }")
-    pairs = p.evaluate("()=>dupFind().filter(x=>x.tm).map(x=>[x.dup.id,x.keep.id])")
+    p.evaluate("()=>{ D.tx.push({id:'dx1', d:'2026-06-14', tm:'11:11:11', c:'_offen', a:-9, sa:-9, n:'Doppelt X', src:'wallet', imp:true, bacc:'tk', acc:'tk'}, {id:'dx2', d:'2026-06-14', tm:'11:11:11', c:'_offen', a:-9, sa:-9, n:'Gamma Delta anderer Text', src:'wallet', imp:true, bacc:'tk', acc:'tk'}, {id:'dx3', d:'2026-06-14', tm:'11:11:12', c:'_offen', a:-9, sa:-9, n:'Ganz Anderes', src:'wallet', imp:true, bacc:'tk', acc:'tk'}); calc(); }")
+    pairs = p.evaluate("()=>dupFind().filter(x=>x.tm).map(x=>[x.dup.id,x.keep.id])"); allp = p.evaluate("()=>dupFind().map(x=>[x.dup.id,x.keep.id,!!x.tm])"); print(allp)
     check('Z11 Bereinigen findet gleiche Zeit + Betrag (auch bei anderem Text), nicht die Sekunde danach', len(pairs) == 1 and set(pairs[0]) == {'dx1', 'dx2'}, pairs)
 
+    # Kontoauszug: 3 gleiche Zeilen, eine davon schon vorhanden (Wallet mit echter Zeit) → nur 2 neue; Kontostand = Summe
+    PL3 = """() => ({accs:[{key:'id:REV1', name:'Testbank', cur:'CHF', art:'Konto', bank:'Test', list:[
+      {d:'2026-06-09', tm:'14:05:10', sa:-1.64, text:'Parkhaus', cat:'', saldo:NaN}, {d:'2026-06-09', tm:'14:05:10', sa:-1.64, text:'Parkhaus', cat:'', saldo:NaN}, {d:'2026-06-09', tm:'14:05:10', sa:-1.64, text:'Parkhaus', cat:'', saldo:NaN}]}], rec:[]})"""
+    p.evaluate("()=>{ D.tx.push({id:'w164', d:'2026-06-09', tm:'14:05:10', c:'_offen', a:1.64, sa:-1.64, n:'Parkhaus Wallet', src:'wallet', imp:true, bacc:'tk', acc:'tk'}); calc(); }")
+    r = p.evaluate("([pl])=>{ const P = eval(pl)(); const X = fiPlan(P, {'id:REV1':'tk'}, {}); const b = D.tx.length; fiApply(P, X, false); if($('#dlg').open) $('#dlg').close(); const l = D.tx.filter(t=>t.d==='2026-06-09'); return {add:D.tx.length-b, n:l.length, sum:Math.round(l.reduce((s,t)=>s+t.sa,0)*100)/100}; }", [PL3])
+    check('Z11b Drei gleiche Auszugszeilen, eine schon da: zwei neu, Summe CHF -4.92 (= Bank)', r['add'] == 2 and r['n'] == 3 and abs(r['sum'] + 4.92) < .001, r)
     # Ohne Internet
     p.evaluate("()=>{ for(const v of ['home','buchungen','budget','konten','analyse','plan','daten','wallet','mehr']){ S.view=v; render(); } }"); p.wait_for_timeout(800)
     body = p.evaluate("()=>document.body.innerText")

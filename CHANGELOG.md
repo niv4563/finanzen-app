@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.12
+
+- **Korrektur: Kontoauszüge werden wieder vollständig abgezogen.** Die Zeit-Regel aus 1.99.11 («gleicher Tag + Uhrzeit + Betrag = dieselbe Zahlung») hat gleiche Zeilen *innerhalb* eines Kontoauszugs zusammengelegt. Das war falsch: Ein Auszug nennt jede Zahlung so oft, wie sie stattgefunden hat (z. B. drei Kartenzahlungen zu CHF 1.64 in derselben Sekunde – der laufende Kontostand der Bank beweist es). Folge: Konto um CHF 3.28 zu hoch.
+  - Jetzt gilt die Regel nur gegenüber **schon vorhandenen** Buchungen – jede vorhandene Buchung deckt genau *eine* Zeile der Datei ab – und innerhalb von Wallet-Dateien (die keinen laufenden Kontostand haben).
+  - «Doppelte Buchungen prüfen» schlägt zwei Zeilen aus Bankauszügen nie als Doppelte vor.
+  - Nachgeprüft mit den echten Dateien (lokal): wieder 7359 Buchungen wie ohne Regel, zweiter Upload 0 neue, Revolut CHF stimmt bis auf Wallet-eigene Korrekturbuchungen mit dem Auszug überein.
+- Neue Tests Z6 (zwei gleiche Auszugszeilen bleiben beide) und Z11b (drei gleiche Zeilen, eine schon da: zwei neu, Summe wie die Bank).
+
 ## 1.99.11
 
 - **Gleicher Tag + gleiche Uhrzeit + gleicher Betrag = dieselbe Zahlung – nie doppelt.** Die App liest jetzt die Uhrzeit aus den Dateien (Revolut, Wallet-Einträge mit echter Zeit) und übernimmt eine Zahlung im selben Konto mit gleichem Tag, gleicher Sekunde und gleichem Betrag nie ein zweites Mal – weder aus einer früheren Datei noch innerhalb derselben Datei, bei Wallet-Dateien, Kontoauszügen und der Sammeldatei.
