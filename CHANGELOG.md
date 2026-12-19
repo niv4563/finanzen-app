@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.11
+
+- **Gleicher Tag + gleiche Uhrzeit + gleicher Betrag = dieselbe Zahlung – nie doppelt.** Die App liest jetzt die Uhrzeit aus den Dateien (Revolut, Wallet-Einträge mit echter Zeit) und übernimmt eine Zahlung im selben Konto mit gleichem Tag, gleicher Sekunde und gleichem Betrag nie ein zweites Mal – weder aus einer früheren Datei noch innerhalb derselben Datei, bei Wallet-Dateien, Kontoauszügen und der Sammeldatei.
+  - Schon vorhandene Buchungen lernen beim nächsten Hochladen die Uhrzeit nach; unter Daten › «Doppelte Buchungen prüfen» werden Doppelte mit gleicher Zeit und gleichem Betrag auch bei verschiedenem Text gefunden.
+  - Dateien ohne echte Uhrzeit (UBS, PostFinance, Wallet-Zeilen «01:00:00» = nur Datum) behalten die bisherigen Regeln: Zwei gleiche Beträge am selben Tag ohne Uhrzeit können zwei echte Zahlungen sein (zweimal derselbe Kaffee) und bleiben beide.
+- **Alles ohne Internet:** QR-Code, PDF lesen und Texterkennung werden bei der Installation der PC-Version gleich mitgespeichert (vorher erst nach erstem Gebrauch). Neuer Test: Beim Arbeiten ohne Internet erscheint kein Fehlertext und es werden keine Daten verschickt. Die Übertragungsdatei PC ↔ Handy braucht kein Internet.
+- Vorausschau zeigt dieselbe Zahlung (gleicher Tag und Betrag) nie doppelt.
+- 15 neue Tests mit erfundenen Daten (`tests/zeit_test.py`).
+
 ## 1.99.10
 
 - **Vorausschau – die App erkennt kommende Ausgaben, bevor du sie erfasst.** Sie sucht in deinen Buchungen nach Zahlungen mit Rhythmus (wöchentlich, alle 2 Wochen, monatlich, vierteljährlich, jährlich) und zeigt im Budget und auf der Startseite: «Das kommt in den nächsten 30 Tagen auf dich zu» mit Datum, Betrag («ca.», wenn der Betrag schwankt) und Sicherheit.

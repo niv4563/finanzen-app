@@ -41,7 +41,9 @@ function vaDue(days, list, today){
     if(booked) continue;
     const w1 = bkNorm(r.key).split(' ')[0]; if(w1.length >= 4 && plans.some(h => h && h.includes(w1))) continue;
     res.push({...r, due:d, late:d < T}); }
-  return res.sort((a, b) => a.due < b.due ? -1 : 1);
+  // gleiche Zahlung nie doppelt anzeigen: gleicher Tag und gleicher Betrag (z. B. dieselbe Zahlung unter zwei Schreibweisen)
+  const seen = new Set(); return res.filter(x => { const k = x.due + '|' + x.amt; if(seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => a.due < b.due ? -1 : 1);
 }
 function vaCard(){
   const L = vaDue(30); if(!L.length) return '';

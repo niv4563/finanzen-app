@@ -330,7 +330,7 @@ dupClean = (prev => function(pairs){ for(const p of pairs) try{ dupMergeInto(p.k
 dupDialog = (prev => function(auto){ const r = prev.apply(this, arguments);
   setTimeout(() => { const P = S._dupP || []; if(!$('#dlg')?.open) return;
     document.querySelectorAll('#dlg [data-dup]').forEach(cb => { const p = P[+cb.dataset.dup]; const em = cb.closest('label')?.querySelector('em'); if(!p || !em || em.dataset.wh) return; em.dataset.wh = 1;
-      em.insertAdjacentHTML('beforeend', p.own ? ' · eigener Eintrag (Rechnung/Beleg/von Hand) – die Bank- bzw. Wallet-Buchung bleibt' : p.twice ? ' · dieselbe Bankzeile zweimal übernommen (früherer Import und Bankabgleich)' : ''); });
+      em.insertAdjacentHTML('beforeend', p.tm ? ' · gleicher Tag, gleiche Uhrzeit, gleicher Betrag – dieselbe Zahlung' : p.own ? ' · eigener Eintrag (Rechnung/Beleg/von Hand) – die Bank- bzw. Wallet-Buchung bleibt' : p.twice ? ' · dieselbe Bankzeile zweimal übernommen (früherer Import und Bankabgleich)' : ''); });
     if(!S.dupAll) $('#dlgbody .acts')?.insertAdjacentHTML('beforebegin', '<p class="small"><button class="btn sm ghost" data-act="dupall">Auch ältere als 2 Monate prüfen</button></p>'); }, 20);
   return r; })(dupDialog);
 document.addEventListener('click', e => { const b = e.target.closest('[data-act="dupall"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); S.dupAll = true; $('#dlg').close(); setTimeout(() => dupDialog(false), 30); }, true);

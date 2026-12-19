@@ -56,12 +56,12 @@ function bxParse(name, text){
     A = {key:'revolut:' + cur.toUpperCase(), name:'Revolut ' + cur.toUpperCase(), cur:cur.toUpperCase(), art:'Konto', bank:'Revolut'};
     for(const r of body){ const st = String(r[cSt] || '').toUpperCase(); if(/STORNIERT|REVERTED|DECLINED/.test(st)) continue;
       const art = String(r[cA] || ''), desc = String(r[cT] || '');
-      push({d:csvDate(r[cS]) || csvDate(r[cBg]), d2:csvDate(r[cBg]), gross:num(r[cBt]), sa:num(r[cBt]) - Math.abs(num(r[cF])), text:art + ': ' + desc, raw:desc, cat:'', saldo:String(r[cK] || '').trim() ? csvNum(r[cK]) : NaN, pend:/AUSSTEHEND|PENDING/.test(st) ? 1 : 0,
+      push({d:csvDate(r[cS]) || csvDate(r[cBg]), tm:tmOf(r[cS]) || tmOf(r[cBg]), d2:csvDate(r[cBg]), gross:num(r[cBt]), sa:num(r[cBt]) - Math.abs(num(r[cF])), text:art + ': ' + desc, raw:desc, cat:'', saldo:String(r[cK] || '').trim() ? csvNum(r[cK]) : NaN, pend:/AUSSTEHEND|PENDING/.test(st) ? 1 : 0,
         rtr:/^umtausch$/i.test(art) || /^einzahlung von \*\d{4}/i.test(desc) || /anlagekonto|balance migration|digital assets/i.test(desc), card4:(desc.match(/^einzahlung von \*(\d{4})/i) || [])[1] || ''}); }
   } else {                                   // andere Bank: allgemeine Erkennung
     const f = bkDetect(rows); if(!f || f.wallet) return null;
     A = {key:f.accKey, name:(f.bank !== 'Bank' ? f.bank + ' ' : '') + (f.isCard ? 'Kreditkarte' : 'Konto') + ' (' + name.replace(/\.[^.]+$/, '').slice(0, 24) + ')', cur:'CHF', art:f.isCard ? 'Kreditkarte' : f.isSaving ? 'Sparkonto' : 'Konto', bank:f.bank};
-    for(const x of bkRowsFrom(rows, f)) push({d:x.d, sa:x.sa, text:x.text, raw:x.text, cat:x.wcat || '', saldo:x.saldo});
+    for(const x of bkRowsFrom(rows, f)) push({d:x.d, tm:x.tm, sa:x.sa, text:x.text, raw:x.text, cat:x.wcat || '', saldo:x.saldo});
   }
   if(!list.length) return null;
   A.file = name; A.list = list.sort((a, b) => a.d.localeCompare(b.d)); return A;

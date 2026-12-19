@@ -115,7 +115,7 @@ function fiApply(P, X, withRec){
     const base = [acc, x.d, x.sa.toFixed(2), bkNorm(x.text).slice(0, 60)].join('|'); occ[base] = (occ[base] || 0) + 1;
     let id = 'b_' + bkHash(base + '|' + occ[base]); while(have.has(id)) id = 'b_' + bkHash(id + 'x');
     const c = x.tr ? BK_TRANSFER : (r.cat || (x.sa > 0 && /zins/i.test(x.text) ? '_inc' : '_offen'));
-    const t = {id, d:x.d, c, a:c === BK_TRANSFER ? 0 : c === '_inc' ? x.sa : -x.sa, sa:x.sa, n:x.text.slice(0, 140), wc:bkMerchant(x.text), src:'bank', imp:true, bacc:acc, acc:mainAcc().id, fi:1};
+    const t = {id, d:x.d, c, a:c === BK_TRANSFER ? 0 : c === '_inc' ? x.sa : -x.sa, sa:x.sa, n:x.text.slice(0, 140), wc:bkMerchant(x.text), src:'bank', imp:true, bacc:acc, acc:mainAcc().id, fi:1, ...(x.tm ? {tm:x.tm} : {})};
     if(x.tr && x.sa < 0 && r.gegen && r.gegen !== acc) t.toAcc = r.gegen;
     if(x.pend) t.pend = 1;
     D.tx.push(t); have.add(id); added.push(t); st.neu++; }
