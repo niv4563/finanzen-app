@@ -2,6 +2,21 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 1.99.15
+
+- **Kontostand Tag für Tag.** Der Kontostandtrend zeigt jetzt für jeden Tag den echten Stand (bis rund 3 Jahre), nicht mehr Wochen- oder Monatswerte. Der Stand ändert sich genau am Tag der Buchung.
+- **Alle Konten zählen.** Konten, die Wallet als «nicht in Statistik» markiert hatte, wurden bisher still weggelassen (dann zählten z. B. nur Bargeld und Kreditkarte, und die Linie war flach). Jetzt zählen alle Konten mit, ausser du schliesst eines selbst aus (Konten → «Welche Konten zählen im Saldo?»). Deine bisherige Wahl bleibt.
+- **Zeitraum frei wählen.** Im Zeitraum-Blatt der Analyse neu: **bestimmter Monat** und **bestimmtes Jahr**, zusätzlich zu Woche/Monat/Jahr, 7T–1J und «Von … bis …».
+- Schneller: Tagesstände werden beim Zeichnen aus einer Tagesliste gerechnet (1 Jahr mit 9000 Buchungen deutlich unter 2 Sekunden), mit genau denselben Ergebnissen.
+- Neue Testreihe `zeitraum` (14 Prüfungen, nur erfundene Daten).
+
+## 1.99.14
+
+- **Neu: KI-Schnittstelle, nur lesen.** Unter «Daten» speicherst du einen **verschlüsselten Auszug** (Passwort mind. 8 Zeichen). Ein kleiner **lokaler Dienst auf deinem PC** (`tools/mcp/finanzen-mcp.js`, Anleitung `tools/mcp/README.md`) liest ihn und beantwortet Fragen von Claude oder einer anderen KI: Übersicht, Konten, Buchungen suchen, Summen nach Kategorie, Monatsverlauf, Budget gegen Ausgaben, Top-Empfänger, offene Buchungen, Abos und Ziele. Der Dienst **kann nichts ändern**, hat kein Netzwerk, ist von aussen nicht erreichbar und schreibt keine Dateien. Das Passwort bleibt nur in der Umgebung des Dienstes.
+- **Kontonummern geschützt.** IBAN, Kontonummern, Kartennummern und lange Referenzen zeigen nur die **letzten 8 Zeichen**, alles davor ist X. Das gilt in der App beim Export und noch einmal im Dienst. Token, Schlüssel und Geräte-Geheimnisse sind nie im Auszug.
+- **Gleiche Zahlen wie die App.** Die Kontostände im Auszug kommen aus der App selbst, nicht aus einer zweiten Rechnung.
+- Neue Testreihe `ki` (30 Prüfungen, nur erfundene Daten): Maskierung, Verschlüsselung, falsches/fehlendes Passwort, Beträge, Schreibschutz (auch am Quelltext).
+
 ## 1.99.13
 
 - **Maximale Information pro Buchung.** Jede Buchung kennt jetzt **Empfänger/Zahler**, **Konto**, **Kategorie** und eine eigene **Bemerkung** («was wurde bezahlt»). Der Empfänger wird beim Import aus dem Buchungstext abgeleitet (ohne Datum und Bank-Zusätze wie «Kauf/Dienstleistung» oder «Twint»); im Buchungsdialog kannst du ihn und die Bemerkung jederzeit ändern. Allgemeine Texte wie «Lastschrift» ergeben bewusst keinen erfundenen Empfänger.
