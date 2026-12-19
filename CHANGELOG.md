@@ -11,7 +11,8 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 - **Handy-Startseite wie eine App.** Auf dem Handy stehen oben jetzt die **Kontokacheln** (farbig, ein Tipp ändert den Stand; «Stand fehlt» ist markiert), darunter die Schnellknöpfe und «Mein Überblick» mit **Tachometern**: Reserve in Monaten, Cashflow, Ausgaben (mit Vergleich zum Vormonat), Sparquote, Ausblick nach geplanten Zahlungen und Schulden. Die langen Erklär-Karten («Heute», «Alltagsbudget», «Lohn ist da», Prognose) sind unten in «Mehr Übersicht» zusammengeklappt. Am PC bleibt die Startseite wie bisher. Eigenes Design, nur die Anordnung folgt dem Prinzip gängiger Finanz-Apps.
 - **Budgets & Ziele auf dem Handy:** Neue Karte «Meine Budgets» mit Wechsel **Monatlich / Jährlich**, Monats-Pfeilen und Umschalter **Ausgegeben (%) / Verbleibend (CHF)**. Wöchentliche und einmalige Budgets gibt es im Modell nicht; der Plan bleibt monatlich. Lange Karten über den Reitern sind auch hier unter «Mehr Übersicht».
 - **Statistik:** neue Reiter **Vermögen** (Konten, Schulden, Währungen) und **Berichte** (Vergleich, Tabellen).
-- Neue Testreihe `handy` (18 Prüfungen).
+- **Kontostände abgleichen (Ursache für «Beträge stimmen nicht»).** PostFinance-Dateien (Bewegungen und Kreditkarte) und der Wallet-Export enthalten **keinen Kontostand**, nur Buchungen; der Anfangsstand fehlt. Die App kann den Stand dort darum nicht kennen (Beispiel aus den echten Dateien: Wallet-Summe des Privatkontos ≈ −30'000, Wallet zeigt aber +1'232, weil der Anfangsstand nirgends exportiert wird). Neu: Solange bei einem Konto mit Buchungen der Stand fehlt, erscheint oben ein Hinweis mit **«Jetzt abgleichen»**. Ein Dialog nimmt die echten Stände **aller Konten auf einmal** (aus Bank-App oder Wallet); danach rechnet die App jede neue Buchung genau ein, auch bei erneutem Hochladen derselben Datei.
+- Neue Testreihen `handy` (18 Prüfungen) und `abgleich` (10 Prüfungen).
 
 ## 1.99.12
 

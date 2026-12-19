@@ -44,6 +44,7 @@ with sync_playwright() as pw:
     n_t = p.evaluate("()=>document.querySelectorAll('#main .htiles .ht:not(.add)').length")
     check('H1 Handy: pro Konto eine Kachel', n_t == n_acc and n_t >= 4, (n_t, n_acc))
     order = p.evaluate("()=>[...document.querySelector('#main').children].map(e=>e.className.split(' ')[0])")
+    order = [o for o in order if o != 'hint']
     check('H2 Reihenfolge: Reiter, Kacheln, Schnellknöpfe, Überblick', order[:4] == ['stabs', 'htiles', 'hchips', 'xcard'], order)
     check('H3 Erklär-Karten stehen in «Mehr Übersicht» am Ende', p.evaluate("()=>{ const d=document.querySelector('#main details.hmore'); return !!d && !!d.querySelector('.todaycard') && !!d.querySelector('.lbcard'); }"))
     check('H4 Überblick zeigt 2 grosse und 4 kleine Tachometer', p.evaluate("()=>document.querySelectorAll('.hdash .hgauge.big').length")==2 and p.evaluate("()=>document.querySelectorAll('.hdash .hgauge:not(.big)').length")==4)
