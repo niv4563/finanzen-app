@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.1.0
+
+**Stabilität: Finanzen Schritt für Schritt sicherer machen.**
+- **Neue Seite Planen › Stabilität** mit fünf Prüfpunkten: Reserve für Notfälle, Rückstellungen für Jahreskosten, Lohn verteilt, Monatsabschluss, kein Konto im Minus. Zu jedem offenen Punkt stehen der nächste Schritt und ein Knopf dazu. Auf der Startseite zeigt eine kurze Karte den Stand (z. B. 3/5) und den nächsten Schritt.
+- **Notgroschen-Ziel aus deinen echten Ausgaben:** Monate (Regeln, Standard 3) × Ø Ausgaben der letzten 6 Monate. Gilt jetzt überall gleich. Vorher rechnete «Ziele & Reserve» mit dem geplanten Bedarf und der Lohntag-Plan mit den echten Ausgaben.
+- **Rückstellungen:** In deinen Buchungen erkannte Jahreskosten (Steuern, Versicherungen, Serafe usw.) werden zum Übernehmen vorgeschlagen. Die App prüft, ob das Rückstellungskonto die nächsten 12 Monate reicht.
+- **Lohn-Aufteilung:** Der Lohntag-Plan enthält jetzt auch den Monatsbetrag für die Rückstellung Jahreskosten. Stehen die Steuern schon in den Jahreskosten, kommen sie nicht doppelt vor.
+- **Monatsabschluss** mit zwei weiteren Schritten: doppelte Buchungen und gedeckte Rückstellungen.
+- **Prognose:** zeigt «Reserve (Stufe 2) Ende». Nettovermögen und Langfrist-Prognose enthalten Säule 3a und Invest und erscheinen darum erst nach dem Fingerabdruck. Das gilt auch für den Nettovermögen-Verlauf.
+- Neue Testreihe `stabil` (12 Prüfungen, nur erfundene Daten).
+
 ## 2.0.3
 
 **Gesamtvermögen bleibt offen, bis du das Handy sperrst.**

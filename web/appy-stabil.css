@@ -1,0 +1,14 @@
+/* 2.1.0 Stabilität */
+.stmini{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.stmini .sp{flex:1}
+.stpill{display:inline-grid;place-items:center;min-width:44px;height:28px;padding:0 10px;border-radius:14px;font-weight:700;font-size:13px}
+.stpill.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+.stpill.mid{background:color-mix(in srgb,var(--warn) 20%,var(--card));color:var(--warn)}
+.stpill.low{background:color-mix(in srgb,var(--bad) 16%,var(--card));color:var(--bad)}
+.strow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e3e6e4);flex-wrap:wrap}
+.strow:first-child{border-top:0}
+.strow .sp{flex:1;min-width:200px}
+.stmark{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.strow.ok .stmark{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+.strow.todo .stmark{background:color-mix(in srgb,var(--warn) 22%,var(--card));color:var(--warn)}
+.stbig .num.big{display:block;font-size:26px}
