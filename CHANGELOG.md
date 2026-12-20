@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.0.3
+
+**Gesamtvermögen bleibt offen, bis du das Handy sperrst.**
+- Säule 3a und Invest (Stufe 3) siehst du weiterhin nur nach dem Fingerabdruck unter Analyse › Gesamtvermögen. Einmal geöffnet, bleiben sie sichtbar, auch auf den übrigen Seiten (Kacheln, Vermögenskarte, Konten, Kontoverlauf), **bis du das Handy sperrst**. Keine 5-Minuten-Grenze mehr, und die Seite schliesst sich nicht mehr, wenn du sie verlässt.
+- Das Handy meldet der App jetzt «Bildschirm aus». Nur der Zeitpunkt wird gemerkt, nichts gespeichert oder gesendet.
+- Am PC bleibt es offen, bis du das Fenster schliesst oder es länger als 2 Minuten im Hintergrund ist (z. B. PC gesperrt).
+- Knopf «Jetzt verdecken» auf der Seite Gesamtvermögen.
+- Testreihe `summen` auf 24 Prüfungen erweitert.
+
 ## 2.0.2
 
 **Drei Stufen für dein Geld.** Welche Konten zu welcher Stufe gehören, richtet sich nach dem Schalter und der Art des Kontos (Einstellungen › Konten).
