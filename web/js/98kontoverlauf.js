@@ -14,7 +14,7 @@ const kvDim = ym => new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
 const kvYmAdd = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 const kvSign = v => (v < 0 ? '−' : '+') + chf0(Math.abs(v));
 function kvAccs(id){ if(id === 'res' && typeof reserveAccs === 'function') return reserveAccs();
-  if(typeof isL3 === 'function' && D.accounts.some(a => a.id === id && isL3(a))) return [];   // gebundene Konten nur unter Analyse › Gesamtvermögen
+  if(typeof isL3 === 'function' && !l3Vis() && D.accounts.some(a => a.id === id && isL3(a))) return [];   // gebundene Konten nur unter Analyse › Gesamtvermögen
   if(id === 'all' && typeof availAccs === 'function') return availAccs(); return id === 'all' ? D.accounts.filter(a => !a.archived && inStats(a)) : D.accounts.filter(a => a.id === id); }
 // Umrechnung in CHF – unabhängig vom Statistik-Schalter (sonst wäre ein ausgeschaltetes Konto im Verlauf immer 0)
 function kvRate(a){ try{ const r = fxRate(accCur(a)); return r == null ? 0 : +r; }catch(e){ return 1; } }
@@ -114,7 +114,7 @@ function vKverlauf(){
   if(!accs.length) return '<div class="card"><p class="muted">Kein Konto gefunden.</p></div>';
   const today = todayIso(), per = S.kvPer || 'mon', ym = S.kvYm && S.kvYm <= today.slice(0, 7) ? S.kvYm : today.slice(0, 7);
   const nowV = accs.reduce((s, a) => s + kvNow(a) * kvRate(a), 0), miss = !all && typeof balMissing === 'function' && balMissing(a0);
-  const picker = `<div class="kvacc">${[['all', 'Verfügbar'], ['res', 'Reserve']].concat(D.accounts.filter(a => !a.archived && !(typeof isL3 === 'function' && isL3(a))).map(a => [a.id, a.name])).map(([k, n]) => `<button type="button" class="${k === id ? 'on' : ''}" data-act="kvacc" data-id="${esc(k)}">${esc(n)}</button>`).join('')}</div>`;
+  const picker = `<div class="kvacc">${[['all', 'Verfügbar'], ['res', 'Reserve']].concat(D.accounts.filter(a => !a.archived && !(typeof isL3 === 'function' && isL3(a) && !l3Vis())).map(a => [a.id, a.name])).map(([k, n]) => `<button type="button" class="${k === id ? 'on' : ''}" data-act="kvacc" data-id="${esc(k)}">${esc(n)}</button>`).join('')}</div>`;
   const dd = i => String(i).padStart(2, '0'); let chart, from, statSer;
   if(per === 'mon'){
     const dim = kvDim(ym), pm = kvYmAdd(ym, -1), py = kvYmAdd(ym, -12); from = ym + '-01';
