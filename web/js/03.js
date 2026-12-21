@@ -265,8 +265,12 @@ function mapDialog(){
 }
 /* CSV */
 function parseCSV(text){
-  text=text.replace(/^﻿/,''); const first=text.split(/\r?\n/)[0]||'';
-  const del=[';',',','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  text=text.replace(/^﻿/,'');
+  // Trenner aus den ersten nicht leeren Zeilen bestimmen (leere Zeilen, «sep=;»-Zeile und Infozeilen vorne dürfen vorkommen)
+  const lines=text.split(/\r\n|\n|\r/).filter(l=>l.trim() && !/^[;,\t\s]*$/.test(l)), sepLine=lines[0]&&lines[0].match(/^sep=(.)\s*$/i);
+  if(sepLine){ text=text.replace(/^[\s\S]*?sep=.\s*(\r\n|\n|\r)/i,''); lines.shift(); }
+  const sample=lines.slice(0,40), med=d=>{ const c=sample.map(l=>l.split(d).length-1).sort((a,b)=>a-b); return c.length? c[Math.floor(c.length/2)] : 0; };
+  const del=sepLine ? sepLine[1] : [';',',','\t'].map(d=>[d,med(d)]).sort((a,b)=>b[1]-a[1])[0][0];
   const rows=[]; let row=[],f='',q=false;
   for(let i=0;i<text.length;i++){ const ch=text[i];
     if(q){ if(ch==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=ch; }

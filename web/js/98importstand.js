@@ -26,3 +26,15 @@ fiApply = (prev => function(){ const r = prev.apply(this, arguments);
       for(const [acc, v] of Object.entries(w)){ const x = ksApply(acc, v, todayIso()); if(x) msg.push(`${x.a.name}: ${chf(v)}${x.diff ? ` (Anfangsstand ${x.diff > 0 ? '+' : '−'}${chf(Math.abs(x.diff))})` : ''}`); }
       calc(); save(); render(); if(msg.length) setTimeout(() => toastMsg('Kontostand übernommen – ' + msg.join(' · ')), 400); } }catch(e){ console.warn('is', e); }
   return r; })(fiApply);
+
+/* 2.1.3: Rückmeldung direkt nach der Dateiauswahl im Dialog «Bankdatei hochladen».
+   Auf dem Handy blieb es bisher still, wenn die gewählte Datei nicht ankam oder nicht gelesen werden konnte. */
+document.addEventListener('change', async ev => {
+  const inp = ev.target; if(!inp || inp.id !== 'bkfile') return;
+  const show = (t, bad) => { let h = $('#bkhint'); if(!h){ inp.closest('label')?.insertAdjacentHTML('afterend', '<p class="small" id="bkhint" style="margin:-4px 0 8px"></p>'); h = $('#bkhint'); }
+    if(h){ h.textContent = t; h.classList.toggle('neg', !!bad); } };
+  const fl = [...(inp.files || [])];
+  if(!fl.length){ show('Es ist keine Datei angekommen. Bitte nochmals «Datei» antippen und die CSV-Datei auswählen (z. B. im Ordner «Downloads»).', true); return; }
+  try{ await bkParseAny(fl[0]); }
+  catch(e){ show('Die Datei «' + (fl[0].name || 'ohne Namen') + '» lässt sich nicht lesen: ' + (e.message || e), true); }
+}, true);
