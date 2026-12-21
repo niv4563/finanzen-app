@@ -12,3 +12,15 @@
 .strow.ok .stmark{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
 .strow.todo .stmark{background:color-mix(in srgb,var(--warn) 22%,var(--card));color:var(--warn)}
 .stbig .num.big{display:block;font-size:26px}
+/* 2.2.0 Kontostand nachführen */
+.htiles .nfbar{grid-column:1/-1;margin:4px 0 0}
+.nfbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.nfacc{border:1px solid var(--line,#e3e6e4);border-radius:12px;padding:4px 12px 10px;margin:0 0 12px;min-width:0}
+.nfacc legend{font-weight:700;padding:0 6px}
+.nfopt{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+.nfopt input[type=radio]{width:20px;height:20px;flex:0 0 20px;margin:0}
+.nfopt .sp{flex:1;min-width:0}
+.nfopt em{display:block;font-style:normal}
+.nfopt .num{white-space:nowrap}
+.nfopt .in{width:120px;flex:0 0 120px}
+.nffrom input{display:inline-block;width:auto;margin-left:6px}
