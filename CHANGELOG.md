@@ -2,6 +2,10 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.1.1
+- **Sicherheits- und Wartungsupdate (automatisch):** Bausteine der App auf den neusten Stand gebracht. Vor der Veröffentlichung geprüft: bekannte Sicherheitslücken, Verschlüsselung, alle Seiten und Knöpfe.
+  - Gruppe capacitor (4 Bausteine)
+
 ## 2.1.0
 
 **Stabilität: Finanzen Schritt für Schritt sicherer machen.**
