@@ -2,6 +2,21 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.1.3
+
+**Nach dem Hochladen stimmt der Kontostand: jede neue Buchung zählt.**
+- **Fehler behoben:** Ein eingetragener Kontostand (von Hand, aus Wallet, «Kontostand anpassen») galt bisher als «enthält alle Buchungen bis zu seinem Datum». Neu hochgeladene Buchungen bis zu diesem Tag veränderten den Kontostand darum nicht. Beispiel: Stand am 21.12. eingetragen, danach die Datei vom 6.–21.12. hochgeladen → Buchungen da, Kontostand gleich.
+- **Jetzt:** Jede neu hochgeladene Buchung verändert den Kontostand um ihr Plus oder Minus. Ausnahme: Enthält die Datei den Kontostand (UBS, Revolut) oder trägst du beim Hochladen «Kontostand heute» ein, gilt dieser, denn das ist der Stand der Bank.
+- **Abschluss des Imports:** Er zeigt pro Konto «vorher → nachher» und die Veränderung. Vorher stand dort der eingetragene statt der aktuelle Stand. Hat die App Buchungen vor dem eingetragenen Stand dazugerechnet, sagt sie das. Enthielt der Stand sie doch schon, macht «zurücknehmen» genau diese Anpassung rückgängig.
+- Neue Testreihe `importsaldo` (9 Prüfungen, erfundene Daten).
+
+**Bankdateien hochladen: robuster bei leeren Zeilen.**
+- Leere Zeilen werden überall übersprungen: vor dem Kopf, zwischen den Buchungen, am Ende, auch Zeilen nur mit Trennzeichen oder Leerzeichen. Vorher brach das Einlesen ab, wenn eine Datei mit Komma als Trenner (z. B. Revolut) mit einer leeren Zeile begann, weil der Trenner nur an der ersten Zeile erkannt wurde.
+- Den Trenner (Semikolon, Komma, Tabulator) erkennt die App jetzt aus den ersten 40 nicht leeren Zeilen. Eine Zeile «sep=;» am Anfang wird beachtet.
+- Excel «Unicode-Text» (UTF-16) wird gelesen.
+- Klare Meldung direkt nach der Dateiauswahl: wenn keine Datei angekommen ist, die Datei leer ist (z. B. noch in der Cloud) oder sich nicht lesen lässt. Vorher blieb es auf dem Handy still.
+- Testreihe `importstand` auf 17 Prüfungen erweitert.
+
 ## 2.1.2
 
 **Reserve vorne verdeckt – gegen spontane Käufe.**

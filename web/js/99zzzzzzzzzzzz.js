@@ -49,9 +49,11 @@ bkRowsFrom = (prev => function(rows, f){ const L = prev(rows, f);
 var bkSerial = n => { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+n)*864e5); return d.toISOString().slice(0,10); };
 async function bkParseAny(file){
   const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf.slice(0, 8));
+  if(!buf.byteLength) throw new Error('Die Datei «' + (file.name || 'ohne Namen') + '» ist leer. Liegt sie noch in der Cloud (OneDrive, Google Drive)? Dann zuerst herunterladen und nochmals wählen.');
   if(u8[0]===0xD0 && u8[1]===0xCF) throw new Error('Alte Excel-Datei (.xls) – bitte in Excel als .xlsx oder CSV speichern oder im E-Banking als CSV herunterladen.');
   let sheets;
   if(u8[0]===0x50 && u8[1]===0x4B){ sheets = (await xlsxRead(buf)).map(s=>({name:s.name, rows:(s.rows||[]).map(r=>Array.from(r||[], c=>c==null ? '' : String(c))).filter(r=>r.some(c=>String(c).trim()))})); }
+  else if((u8[0]===0xFF && u8[1]===0xFE) || (u8[0]===0xFE && u8[1]===0xFF)){ sheets = [{name:'', rows:parseCSV(new TextDecoder(u8[0]===0xFF ? 'utf-16le' : 'utf-16be').decode(buf).replace(/^\uFEFF/, ''))}]; }   // Excel «Unicode-Text»
   else { let txt = new TextDecoder('utf-8').decode(buf); if(/�/.test(txt) || /Ã[¤¶¼©]/.test(txt)) txt = new TextDecoder('windows-1252').decode(buf); sheets = [{name:'', rows:parseCSV(txt)}]; }
   for(const s of sheets){ const f = bkDetect(s.rows); if(!f) continue;
     for(const r of s.rows.slice(f.hi+1)){ const v = String(r[f.date]||'').trim(); if(/^\d{5}(\.\d+)?$/.test(v) && +v > 20000 && +v < 80000) r[f.date] = bkSerial(v); }

@@ -98,6 +98,16 @@ with sync_playwright() as pw:
     ms = p.evaluate("""()=>{ for(let i=0;i<8000;i++){ const d=dAdd('2024-01-01', i%1080); D.tx.push({id:'z'+i, d, sa:(i%9?-1:1)*(5+i%120), a:5+i%120, c:i%9?'lebensmittel':'_inc', imp:1, src:'bank', bacc:'pf', acc:'pf', n:'Testhändler '+(i%40)}); }
       calc(); S.view='start'; render(); const L=[]; for(let k=0;k<5;k++){ const t=performance.now(); render(); L.push(performance.now()-t); } L.sort((a,b)=>a-b); return Math.round(L[2]); }""")
     check('I13 Startseite mit über 8000 Buchungen baut sich schnell auf (unter 400 ms)', ms < 400, ms)
+    # 7) Leere Zeilen und Sonderformate (2.1.3): erfundene Datei im Revolut-Stil mit Komma als Trenner
+    base = 'Typ,Produkt,Startdatum,Abschlussdatum,Beschreibung,Betrag,Gebühr,Währung,Status,Kontostand\n' + '\n'.join(
+        f'Kartenzahlung,Aktuell,2026-11-{d:02d} 10:00:00,2026-11-{d:02d} 11:00:00,"Laden {d}, Teststadt",-{d}.50,0.00,CHF,ABGESCHLOSSEN,{1000-d*3}.00' for d in range(1, 11))
+    var = {'leer vorne': '\n\n\n' + base, 'leer dazwischen': base.replace('\n', '\n\n'), 'nur Trenner': base.replace('\n', '\n,,,,,,,,,\n'), 'sep-Zeile': 'sep=,\n' + base, 'nur CR': base.replace('\n', '\r'), 'Leerzeichen': base.replace('\n', '\n   \n')}
+    got = {k: p.evaluate("async (t)=>{ try{ const r = await bkParseAny(new File([t], 'test.csv', {type:'text/csv'})); return r ? r.list.length : 0; }catch(e){ return 'Fehler: ' + e.message; } }", v) for k, v in var.items()}
+    check('I15 Leere Zeilen (vorne, dazwischen, nur Trenner, Leerzeichen), «sep=»-Zeile und nur CR: immer alle 10 Buchungen', all(v == 10 for v in got.values()), got)
+    u16 = p.evaluate("async (t)=>{ const b = new Uint8Array(2 + t.length*2); b[0]=0xFF; b[1]=0xFE; for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); b[2+i*2]=c&255; b[3+i*2]=c>>8; } const r = await bkParseAny(new File([b], 'unicode.txt')); return r ? r.list.length : 0; }", base)
+    check('I16 Excel «Unicode-Text» (UTF-16) wird gelesen', u16 == 10, u16)
+    em = p.evaluate("async ()=>{ try{ await bkParseAny(new File([], 'leer.csv')); return 'kein Fehler'; }catch(e){ return e.message; } }")
+    check('I17 Leere Datei: klare Meldung statt stillem Abbruch', 'ist leer' in em and 'Cloud' in em, em)
     check('I14 Keine JavaScript-Fehler', not errs, errs)
     b.close()
 print(f'\n{passed} bestanden, {len(fails)} fehlgeschlagen'); sys.exit(1 if fails else 0)
