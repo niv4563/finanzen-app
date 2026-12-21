@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.2.0
+
+**Alles in dieser App: Kontostand auch rückwirkend richtig.**
+- **Kontostand prüfen (einmalig pro Konto):** Bis 2.1.2 veränderten hochgeladene Buchungen vor dem eingetragenen Stand den Kontostand nicht. Die Startseite weist jetzt auf solche Konten hin. Unter «Prüfen» siehst du pro Konto beide Ergebnisse: «Mit den letzten Buchungen» und «Wie bisher». Du tippst an, was dein E-Banking zeigt, oder trägst den Stand selbst ein. Ohne deine Wahl ändert sich nichts.
+- **Buchungen von Hand** mit einem Datum vor dem eingetragenen Stand verändern den Kontostand jetzt auch, ebenso Überträge auf beiden Konten. Ausnahme: Kommt der Stand aus der Bankdatei, enthält er sie schon.
+- **Ändern und Löschen:** Wird eine so eingerechnete Buchung geändert, gelöscht oder durch die Bankbuchung ersetzt, geht der Kontostand mit.
+- **Nicht doppelt von Hand:** Steht eine von Hand erfasste Zahlung schon in der Bankdatei (z. B. Bargeldbezug), fragt die App «Ist das dieselbe Zahlung?» und zählt sie auf Wunsch nur einmal.
+- **Ohne Wallet arbeiten (Daten):** Zeigt, wie viele Konten bereit sind, und pro Konto den nächsten Schritt. Bargeld und Säule 3a brauchen keinen Kontoauszug mehr, um bereit zu sein.
+- **Startseite:** Knöpfe «Bankdatei hochladen» und «Buchung erfassen».
+- **Fremdwährung:** Früher datierte Buchungen werden in der Währung des Kontos dazugerechnet, nicht in Franken.
+- Neue Testreihen `nachfuehren` und `umstieg`: Ein ganzer Monat ohne Wallet wird durchgespielt und jedes Konto nach jedem Schritt auf den Rappen geprüft (erfundene Daten).
+
 ## 2.1.3
 
 **Nach dem Hochladen stimmt der Kontostand: jede neue Buchung zählt.**
