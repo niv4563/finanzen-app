@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.1.2
+
+**Reserve vorne verdeckt – gegen spontane Käufe.**
+- Startseite: In der ersten Zeile stehen «Verfügbar» und «Reserve», darunter die Konten.
+- Die **Reserve ist vorne verdeckt** (•••••). Erst ein Tippen auf die Kachel und dein Fingerabdruck zeigen den Betrag (am PC Windows Hello, ohne Fingerabdruck auf dem Gerät die PIN der App-Sperre). Sichtbar bleibt sie, bis du das Handy sperrst.
+- Damit die Reserve nicht über einzelne Konten durchscheint, sind auch Konten verdeckt, die nur zur Reserve gehören (z. B. Sparkonto), ebenso der Tachometer «Reserve». Am PC gilt das auch für die Kontenliste.
+- Bewusst geöffnete Seiten (Statistik, Kontoverlauf, Stabilität) zeigen die Reserve weiterhin.
+- Testreihe `summen` auf 27 Prüfungen erweitert.
+
 ## 2.1.1
 - **Sicherheits- und Wartungsupdate (automatisch):** Bausteine der App auf den neusten Stand gebracht. Vor der Veröffentlichung geprüft: bekannte Sicherheitslücken, Verschlüsselung, alle Seiten und Knöpfe.
   - Gruppe capacitor (4 Bausteine)

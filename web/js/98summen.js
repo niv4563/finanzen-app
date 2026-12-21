@@ -25,12 +25,15 @@ const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /* ---------- Schutz für Stufe 3 ---------- */
 const L3 = { open: false, at: 0, busy: false, asked: false, hidAt: 0, msg: '' };
+// Reserve (Stufe 2) vorne verdeckt, damit sie nicht zu spontanen Käufen verleitet (Wunsch 21.12.2026); öffnet mit dem Fingerabdruck bis zur Bildschirmsperre
+const L2 = { open: false };
+const l2Vis = () => L2.open || L3.open;
 const L3_PC_MS = 2 * 60000, WA_KEY = KEY + '.l3wa';
 const l3Open = () => L3.open, l3Vis = l3Open;
-function l3Close(){ L3.open = false; L3.at = 0; L3.asked = false; L3.msg = ''; }
+function l3Close(){ L3.open = false; L2.open = false; L3.at = 0; L3.asked = false; L3.msg = ''; }
 function l3Show(){ L3.open = true; L3.at = Date.now(); L3.msg = ''; render(); }
 // Handy gesperrt o. Ä.: verdecken, aber nicht sofort wieder nach dem Fingerabdruck fragen
-function l3Hide(m){ const was = L3.open; L3.open = false; L3.at = 0; L3.asked = S.view === 'gesamt'; L3.msg = m; if(was && D && !S.locked) render(); }
+function l3Hide(m){ const was = L3.open || L2.open; L3.open = false; L2.open = false; L3.at = 0; L3.asked = S.view === 'gesamt'; L3.msg = m; if(was && D && !S.locked) render(); }
 const l3Bio = () => NATIVE && typeof bioOn === 'function' && bioOn();
 async function l3WaAvail(){ try{ return !NATIVE && !!window.PublicKeyCredential && !!navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }catch(e){ return false; } }
 // PC: Windows Hello / Gerätesperre über WebAuthn. Nur auf diesem Gerät, kein Server, nichts wird gesendet.
@@ -47,9 +50,9 @@ async function l3WaCheck(){
 }
 const l3How = () => NATIVE ? 'Fingerabdruck' : 'Fingerabdruck mit Windows Hello';
 // 'ok' | 'cancel' | 'fail' | 'none' (kein Fingerabdruck eingerichtet)
-async function l3Gate(){
+async function l3Gate(title){
   if(l3Bio()){
-    try{ await bioPlug().unlock({ data: localStorage.getItem(BIO_KEY), title: 'Gesamtvermögen', subtitle: 'Mit Fingerabdruck anzeigen' }); return 'ok'; }   // Rückgabe wird verworfen
+    try{ await bioPlug().unlock({ data: localStorage.getItem(BIO_KEY), title: title || 'Gesamtvermögen', subtitle: 'Mit Fingerabdruck anzeigen' }); return 'ok'; }   // Rückgabe wird verworfen
     catch(e){ if(e?.code === 'INVALIDATED' || e?.code === 'NOT_ENROLLED'){ localStorage.removeItem(BIO_KEY); return 'none'; } return e?.code === 'CANCELED' ? 'cancel' : 'fail'; } }
   if(await l3WaAvail()){
     try{ return await l3WaCheck() ? 'ok' : 'fail'; }
@@ -65,12 +68,12 @@ async function l3Try(){
   L3.msg = r === 'cancel' ? 'Abgebrochen.' : r === 'fail' ? 'Nicht erkannt. Bitte nochmals versuchen.' : 'none'; render();
 }
 // Ohne Fingerabdruck auf diesem Gerät, aber mit App-Sperre: PIN der App-Sperre
-function l3Pin(){
-  dialog(`<h3>Gesamtvermögen anzeigen</h3><p class="small muted">Auf diesem Gerät ist kein Fingerabdruck eingerichtet. Gib die PIN der App-Sperre ein.</p>
+function l3Pin(onOk, title){
+  dialog(`<h3>${esc(title || 'Gesamtvermögen')} anzeigen</h3><p class="small muted">Auf diesem Gerät ist kein Fingerabdruck eingerichtet. Gib die PIN der App-Sperre ein.</p>
     <label class="f">PIN<input id="l3p" type="password" inputmode="numeric" autocomplete="current-password"></label><p class="small neg" id="l3err"></p>
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Anzeigen</button></div>`, k => {
     if(k !== 'ok') return; const pin = $('#l3p').value;
-    (async () => { if(pin && await verifyPin(pin)){ $('#dlg').close(); l3Show(); } else { const e = $('#l3err'); if(e) e.textContent = 'Die PIN ist falsch.'; } })();
+    (async () => { if(pin && await verifyPin(pin)){ $('#dlg').close(); (onOk || l3Show)(); } else { const e = $('#l3err'); if(e) e.textContent = 'Die PIN ist falsch.'; } })();
     return false; });
 }
 // Seite verlassen: offen bleibt es; nur die automatische Abfrage beim nächsten Öffnen der Seite zurücksetzen
@@ -79,10 +82,17 @@ render = (prev => function(){ if(D && S.view !== 'gesamt' && (L3.asked || L3.msg
 const l3Locked = 'Verdeckt, weil das Handy gesperrt wurde.';
 if(NATIVE) try{ plug('Screen')?.addListener?.('screenOff', () => l3Hide(l3Locked)); }catch(e){}
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden'){ L3.hidAt = Date.now(); return; }
-  const away = L3.hidAt ? Date.now() - L3.hidAt : 0; L3.hidAt = 0; if(!L3.open || L3.busy) return;
+  const away = L3.hidAt ? Date.now() - L3.hidAt : 0; L3.hidAt = 0; if(!(L3.open || L2.open) || L3.busy) return;
   if(NATIVE){ try{ plug('Screen')?.lastScreenOff?.().then(r => { if(r && +r.at > L3.at) l3Hide(l3Locked); }).catch(() => {}); }catch(e){} }
   else if(away > L3_PC_MS) l3Hide('Verdeckt, weil das Fenster länger im Hintergrund war.'); });
 if(typeof lock === 'function') lock = (prev => function(){ l3Close(); return prev.apply(this, arguments); })(lock);
+async function l2Try(){
+  if(L3.busy || !D) return; L3.busy = true; let r; try{ r = await l3Gate('Reserve'); }catch(e){ r = 'fail'; } finally{ L3.busy = false; }
+  const open = () => { L2.open = true; L3.at = L3.at || Date.now(); render(); };
+  if(r === 'ok') return open();
+  if(r === 'none' && CK) return l3Pin(open, 'Reserve');
+  toastMsg(r === 'cancel' ? 'Abgebrochen.' : r === 'fail' ? 'Nicht erkannt. Bitte nochmals versuchen.' : NATIVE ? 'Richte zuerst «Mit Fingerabdruck entsperren» ein (Einstellungen › Daten & Sicherheit).' : 'Für die Reserve braucht es Windows Hello oder eine App-Sperre (Einstellungen › Daten & Sicherheit).'); }
+document.addEventListener('click', e => { const r = e.target.closest?.('[data-act="l2open"]'); if(!r) return; e.preventDefault(); e.stopPropagation(); l2Try(); }, true);
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-act="l3open"],[data-act="l3close"],[data-act="l3pinset"],[data-act="l3bal"]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
   if(b.dataset.act === 'l3open') l3Try();
@@ -134,11 +144,15 @@ render = (prev => function(){ const r = prev.apply(this, arguments);
 // Tachometer «Reserve»: Stufe 2 geteilt durch die Ausgaben eines Monats
 hdDash = (prev => function(){ const h = prev.apply(this, arguments);
   try{ const to = todayIso(), cur = hdFlow(dAdd(to, -29), to), months = reserveSum() / Math.max(1, cur.aus);
-    return h.replace(/<div class="hgauge big"><svg[^>]*aria-label="Reserve:[\s\S]*?<\/div>/, hdGauge(months / 3, 'Reserve', months.toFixed(1).replace('.', ',') + ' Mt.', 'so lange reicht die Reserve (ohne Säule 3a, Invest)', true)); }catch(e){ return h; } })(hdDash);
+    return h.replace(/<div class="hgauge big"><svg[^>]*aria-label="Reserve:[\s\S]*?<\/div>/, l2Vis() ? hdGauge(months / 3, 'Reserve', months.toFixed(1).replace('.', ',') + ' Mt.', 'so lange reicht die Reserve (ohne Säule 3a, Invest)', true) : hdGauge(0, 'Reserve', '•••', 'verdeckt – Reserve-Kachel antippen', true)); }catch(e){ return h; } })(hdDash);
 // Kacheln vorne: gebundene Konten (Stufe 3) erscheinen nicht
 hdTiles = (prev => function(){ let h = prev.apply(this, arguments);
   try{ if(!l3Vis()) for(const a of allAccs3().filter(isL3))
-      h = h.replace(new RegExp('<button type="button" class="ht[^"]*" data-act="(?:kvopen|baledit)" data-id="' + reEsc(a.id) + '"[^>]*>[\\s\\S]*?</button>', 'g'), ''); }catch(e){ console.warn(e); }
+      h = h.replace(new RegExp('<button type="button" class="ht[^"]*" data-act="(?:kvopen|baledit)" data-id="' + reEsc(a.id) + '"[^>]*>[\\s\\S]*?</button>', 'g'), '');
+    if(!l2Vis()){   // Reserve und Konten, die nur zur Reserve gehören (Sparkonto usw.): Betrag verdeckt, Antippen fragt nach dem Fingerabdruck
+      const ids = ['res', ...reserveAccs().filter(a => !availAccs().includes(a)).map(a => a.id)];
+      for(const id of ids) h = h.replace(new RegExp('(<button type="button" class="ht[^"]*)(" data-act=")(?:kvopen|baledit)(" data-id="' + reEsc(id) + '"[^>]*>[\\s\\S]*?<b class="num">)[\\s\\S]*?(</b>[\\s\\S]*?)(?:<span class="m">[^<]*</span>)?(</button>)'),
+        '$1 hid$2l2open$3•••••$4<span class="m">Fingerabdruck</span>$5'); } }catch(e){ console.warn(e); }
   return h; })(hdTiles);
 // Vermögenskarte (Statistik › Vermögen): Stufe 1 und 2, gebundene Konten nur im Menü «Gesamtvermögen»
 cardWealth = (prev => function(){ let h = prev.apply(this, arguments);
@@ -191,3 +205,9 @@ vKonten = (prev => function(){ const ids = l3Ids(); if(!ids.size || l3Vis()) ret
   try{ return prev.apply(this, arguments).replace('<tr class="tot"><td>Nettovermögen</td>', '<tr class="tot"><td>Summe ohne Säule 3a, Invest</td>')
     + `<p class="small muted mt">Säule 3a und Invest siehst du unter <a class="link" data-go="gesamt">Analyse › Gesamtvermögen</a>. Dort trägst du auch ihren Stand ein.</p>`; }
   finally{ D.accounts = all; } })(vKonten);
+// PC-Startseite (Kontenliste): Konten, die nur zur Reserve gehören, ohne Betrag, solange die Reserve verdeckt ist
+render = (prev => function(){ const r = prev.apply(this, arguments);
+  try{ if(D && !S.locked && S.view === 'start' && !l2Vis()){ const ids = new Set(reserveAccs().filter(a => !availAccs().includes(a)).map(a => a.id));
+      document.querySelectorAll('#main .arow[data-id], #main .htile[data-id], #main .wtile[data-id], #main .acard[data-id]').forEach(el => { if(!ids.has(el.dataset.id)) return;
+        el.querySelectorAll('.num, b.num').forEach(n => { n.textContent = '•••••'; }); if(el.dataset.act) el.dataset.act = 'l2open'; el.title = 'Reserve verdeckt – mit Fingerabdruck zeigen'; }); } }catch(e){ console.warn(e); }
+  return r; })(render);

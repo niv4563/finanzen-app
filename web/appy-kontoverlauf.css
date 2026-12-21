@@ -94,3 +94,7 @@ main .card:last-child{margin-bottom:84px}
 .l3lock .btn.pri{margin-top:6px}
 .row.l3acc{flex-wrap:wrap}
 .row.l3acc .btn.sm{margin:4px 0 6px}
+/* 2.1.2 erste Zeile: Verfügbar und Reserve nebeneinander, Konten darunter */
+.htiles.sm .ht.all{grid-column:span 2;min-height:60px}
+.htiles.sm .ht.all b{font-size:15px}
+.htiles.sm .ht.hid b{letter-spacing:.12em}
