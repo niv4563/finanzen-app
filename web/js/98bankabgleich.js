@@ -109,7 +109,7 @@ function bxTransfers(P){
     // ohne Hinweis: genau gleicher Betrag mit umgekehrtem Vorzeichen auf einem anderen eigenen Konto, ± 1 Tag,
     // und mindestens eine Seite ohne Kategorie der Bank (z. B. Dauerauftrag aufs Sparkonto)
     const cand = all.find(f => f !== e && !used.has(f) && f.a !== a && (!x.gegenAcc || f.a === x.gegenAcc) && Math.abs(f.x.sa + x.sa) < 0.011
-      && (hint ? Math.abs(bkDayDiff(f.x.d, x.d)) <= 4 : (f.x.tr || f.x.trHint) ? Math.abs(bkDayDiff(f.x.d, x.d)) <= 4 : Math.abs(bkDayDiff(f.x.d, x.d)) <= 1 && Math.abs(x.sa) >= 20 && (!x.cat || !f.x.cat)));
+      && (hint ? Math.abs(bkDayDiff(f.x.d, x.d)) <= 4 : (f.x.tr || f.x.trHint) ? Math.abs(bkDayDiff(f.x.d, x.d)) <= 4 : Math.abs(bkDayDiff(f.x.d, x.d)) <= 1 && Math.abs(x.sa) >= 20 && (!x.cat || !f.x.cat) && !bxShop(x.raw || x.text, a.art === 'Kreditkarte') && !bxShop(f.x.raw || f.x.text, f.a.art === 'Kreditkarte')));
     if(!cand) continue; used.add(e); used.add(cand);
     // Übertrag wird nur die Seite ohne eigene Bank-Kategorie (eine Kategorie wie «Miete» bleibt bestehen)
     for(const [p, q] of [[e, cand], [cand, e]]) if(!p.x.cat || trCat(p.x.cat) || p.x.rtr){ p.x.tr = true; p.x.gegen = q.a.name; }
@@ -132,6 +132,9 @@ function bxRecurring(P){
         match:(bkMerchant(last.text) || '').split(' ').filter(w => w.length > 3).slice(0, 2).join(','), last:last.d, next:null, stat:''}); } }
   return rec;
 }
+// Kauf, Gebühr oder Rückerstattung – nie ein Übertrag, auch wenn auf einem anderen Konto zufällig derselbe Betrag steht.
+// Auf der Kreditkarte ist nur eine Ladung bzw. Einzahlung ein Übertrag, alles andere sind Käufe.
+var bxShop = (text, card) => card ? !/ladung|einzahlung|(ü|ue)bertrag|ihre zahlung|rückzahlung|lsv|zahlung.{0,12}(dank|erhalten)/i.test(text || '') : /(^|[^a-zäöü])(kauf|einkauf|dienstleistung|bargeldbezug|bancomat|postomat|gebühr|gebuehr|zins|twint)/i.test(text || '');
 function bxBuild(results){
   const P = {accs:[], rec:[]};
   for(const A of results){ const ex = P.accs.find(b => b.key === A.key); if(ex){ ex.list.push(...A.list); ex.list.sort((a, b) => a.d.localeCompare(b.d)); ex.file += ', ' + A.file; } else P.accs.push(A); }

@@ -127,7 +127,7 @@ async function wbAccountsSyncWeb(){
     if(/^#?[0-9a-f]{6}$/i.test(w.color||'')) a.color = '#'+String(w.color).replace('#','');
     const ns = !!(w.excludeFromStats || w.excludedFromStats); a.nostats = ns || undefined; a.archived = undefined; a.wid = w.id;
     const v = wbAccBalance(w);
-    if(isFinite(v)){ const old = D.bal?.[a.id]; if(!old || old.v!==v || old.d!==todayIso()){ (D.bal ??= {})[a.id] = {d:todayIso(), v, src:'wallet', at:new Date().toISOString()}; bals++; } else old.at = new Date().toISOString(); }
+    if(isFinite(v) && wbBalMay(a, v)){ const old = D.bal?.[a.id]; if(!old || old.v!==v || old.d!==todayIso()){ (D.bal ??= {})[a.id] = {d:todayIso(), v, src:'wallet', at:new Date().toISOString()}; bals++; } else old.at = new Date().toISOString(); }
   }
   // Reihenfolge wie in Wallet, Konten nur aus dieser App ans Ende
   const before = D.accounts.map(a=>a.id).join();

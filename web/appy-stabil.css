@@ -29,3 +29,5 @@
 .wend .stnd i{font-style:normal;color:var(--ok)}
 .wend:has(.stnd){max-width:52%}
 .kvtx .stnd{font-size:12px;font-weight:600;color:var(--muted)}
+/* 2.3.0 Überträge */
+.ggask{display:flex;flex-wrap:wrap;gap:8px}.ggask>.sp{flex:1 1 100%;overflow-wrap:anywhere}.ggask select{flex:1 1 100%;min-height:44px;max-width:100%}
