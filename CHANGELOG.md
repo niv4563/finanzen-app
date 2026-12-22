@@ -4,13 +4,17 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 
 ## 2.3.0
 
-**Kontoüberträge: immer auf beiden Konten.**
+**Eingetragener Kontostand bleibt. Kontoüberträge: immer auf beiden Konten.**
+- **Fehler behoben – Kontostand wurde überschrieben:** Der Abgleich mit Wallet lief alle 30 Sekunden und ersetzte jeden eingetragenen Kontostand durch den Stand aus Wallet. Jetzt gilt: Ein von dir eingetragener oder aus der Bankdatei übernommener Stand wird von Wallet nie mehr überschrieben. Zurück zu Wallet geht es nur bewusst im Kontostand-Dialog.
+- **Verbindung zu Wallet trennen:** Die App bietet es beim Start einmal an (auch unter Daten). Ein Tipp löscht den Zugang; alle Buchungen, Konten und Kategorien aus Wallet bleiben, die Kontostände bleiben wie sie sind.
+- **Wiederherstellen:** Hat Wallet einen deiner Stände in den letzten 30 Tagen ersetzt, meldet es die Startseite. Mit einem Tippen gilt wieder dein Stand.
 - **Fehler behoben – Kreditkartenladung:** Stand eine Ladung nur in der Datei des Kontos, wurde das Konto belastet, die Karte aber nicht gutgeschrieben. Jetzt bucht die App jeden Übertrag sofort auch auf dem anderen Konto. Das gilt auch für andere eigene Konten, wenn deren IBAN im Text steht.
 - **Rückwirkend:** Beim ersten Öffnen ergänzt die App fehlende Gegenbuchungen der letzten 60 Tage.
 - **Nichts doppelt:** Kommt später die Datei des anderen Kontos, erkennt die App die Buchung wieder. Wird der Übertrag geändert oder gelöscht, geht die Gegenbuchung mit.
 - **Unklares Konto:** Die App rät nicht. Sie fragt einmal «Welches Konto?» und merkt es sich.
 - **Eingetragener Kontostand neuer als der Übertrag:** Die App ändert ihn nicht still, sondern bietet «dazurechnen» an.
 - **Fehler behoben – falsche Überträge:** Ein Kauf auf der Karte und eine zufällig gleich hohe Gutschrift auf einem anderen Konto galten als Übertrag und fehlten in der Statistik.
+- Neue Testreihe `standschutz` (21 Prüfungen).
 - Neue Testreihe `uebertrag`: Konto und Karte über zufällige Monate, Dateien in beliebiger Reihenfolge (erfundene Daten).
 
 ## 2.2.2

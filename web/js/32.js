@@ -22,6 +22,12 @@ function wbAccBalance(a){
 }
 var wbAccCur = a => String(a.balance?.currencyCode || a.currencyCode || a.initialBalance?.currencyCode || 'CHF').toUpperCase().slice(0,3);
 
+// Darf Wallet den Kontostand dieses Kontos setzen? Nur wenn er noch nie von dir eingetragen oder aus einer Bankdatei
+// übernommen wurde – und Wallet nicht abgeschlossen ist. Bis 2.2.2 überschrieb Wallet jeden eingetragenen Stand, alle 30 Sekunden.
+function wbBalMay(a, v){
+  const old = D.bal?.[a.id], own = (old && old.src !== 'wallet') || !!D.settings?.walletDone;
+  if(own){ const w = (D.walletApi.balSkip ??= {}); if(w[a.id] !== v) w[a.id] = v; }      // Wallet-Wert nur zum Vergleich merken
+  return !own; }
 async function wbAccountsSync(){
   if(!NATIVE || !D?.walletApi?.token) return;
   const raw = wbList(await wbGet('accounts'), 'accounts').filter(a=>a && a.id && !a.archived);
@@ -39,7 +45,7 @@ async function wbAccountsSync(){
     if(/^#?[0-9a-f]{6}$/i.test(w.color||'')) a.color = '#'+String(w.color).replace('#','');
     const ns = !!(w.excludeFromStats || w.excludedFromStats); a.nostats = ns || undefined; a.archived = undefined; a.wid = w.id;
     const v = wbAccBalance(w);
-    if(isFinite(v)){ const old = D.bal?.[a.id]; if(!old || old.v!==v || old.d!==todayIso()){ (D.bal ??= {})[a.id] = {d:todayIso(), v, src:'wallet', at:new Date().toISOString()}; bals++; } else old.at = new Date().toISOString(); }
+    if(isFinite(v) && wbBalMay(a, v)){ const old = D.bal?.[a.id]; if(!old || old.v!==v || old.d!==todayIso()){ (D.bal ??= {})[a.id] = {d:todayIso(), v, src:'wallet', at:new Date().toISOString()}; bals++; } else old.at = new Date().toISOString(); }
   }
   // Reihenfolge wie in Wallet, Konten nur aus dieser App ans Ende
   const before = D.accounts.map(a=>a.id).join();
