@@ -98,3 +98,6 @@ main .card:last-child{margin-bottom:84px}
 .htiles.sm .ht.all{grid-column:span 2;min-height:60px}
 .htiles.sm .ht.all b{font-size:15px}
 .htiles.sm .ht.hid b{letter-spacing:.12em}
+/* Vor den ersten Bankdateien: Stand nur geschätzt (2.6.0) */
+.kvchart .l.est{stroke:var(--muted,#6b7570);stroke-width:2;stroke-dasharray:2 4}
+.kvleg i.ln.est{border-top:2px dotted var(--muted,#6b7570)}

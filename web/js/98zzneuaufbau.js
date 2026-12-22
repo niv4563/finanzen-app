@@ -16,7 +16,7 @@ function nbOpen(){
   dialog(`<h3>Sauber neu aufbauen</h3>
     <p class="small">Lade für <b>jedes Konto und jede Kreditkarte</b> die Bankdatei herunter, möglichst ab Anfang des letzten Monats. Dann alle Dateien hier auf einmal wählen.</p>
     <ul class="small" style="padding-left:18px"><li>Im Zeitraum der Datei gilt danach genau, was die Bank zeigt.</li><li>Deine Kategorien, Notizen und Belege bleiben.</li><li>Doppelte und falsche Einträge kommen ins Archiv, nichts wird gelöscht.</li><li><b>Wallet-Export (CSV) mitwählen:</b> Deine alten Einträge kommen vollständig herein.</li></ul>
-    <label class="f">Bankdateien und Wallet-Export (CSV, mehrere möglich)<input type="file" id="nbfile" multiple ${NATIVE ? '' : 'accept=".csv,.txt,text/csv"'}></label><p class="small bad" id="nberr"></p>
+    <label class="f">Bankdateien und Wallet-Export (CSV, XML oder ZIP, mehrere möglich)<input type="file" id="nbfile" multiple ${NATIVE ? '' : 'accept=".csv,.txt,.xml,.zip,text/csv"'}></label><p class="small bad" id="nberr"></p>
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Weiter</button></div>`,
   k => { if(k !== 'ok') return; const F = [...($('#nbfile')?.files || [])]; if(!F.length){ $('#nberr').textContent = 'Bitte zuerst die Bankdateien wählen.'; return false; } setTimeout(() => nbRead(F), 40); }); }
 /* Einträge aus Wallet mitnehmen (Wunsch des Besitzers): Export-Datei (CSV) mitwählen. Vor dem Zeitraum der Bankdateien kommt jeder
@@ -50,7 +50,7 @@ function nwRun(W, map){ const st = { neu: 0, erg: 0, da: 0, nb: 0 }, idx = new M
   for(const id in delta){ const a = ggAcc(id); if(a && had.has(id) && !D.bal?.[id]) a.start = r2((+a.start || 0) - delta[id]); }
   TXI = null; return st; }
 async function nbRead(files){
-  const ok = [], bad = []; let W = []; for(const f of files){ let A = null, w = null; try{ const txt = await bkReadFile(f); w = nwParse(txt); A = w ? null : bxParse(f.name, txt); }catch(e){} if(w) W = W.concat(w); else if(A) ok.push(A); else bad.push(f.name); }
+  const ok = [], bad = []; let W = []; files = await zipOpen(files); for(const f of files){ let A = null, w = null; try{ const txt = await bkReadFile(f); w = nwParse(txt); A = w ? null : bxParse(f.name, txt); }catch(e){} if(w) W = W.concat(w); else if(A) ok.push(A); else bad.push(f.name); }
   NB.W = W.length ? W : null;
   if(!ok.length && !W.length){ dialog(`<h3>Nicht erkannt</h3><p class="small">In ${bad.map(esc).join(', ')} wurden keine Buchungen gefunden. Bitte die CSV-Datei aus dem E-Banking verwenden.</p><div class="acts"><button class="btn pri" data-dlg="ok">Gut</button></div>`, () => {}); return; }
   NB.P = ok.length ? bxBuild(ok) : { accs: [], rec: [] }; nbAsk(NB.P, bad); }
@@ -122,8 +122,9 @@ function nbDone(R){
     ${R.wst ? `<p class="small" id="nwres"><b>Aus Wallet:</b> ${R.wst.neu} ältere Einträge übernommen, ${R.wst.erg} Buchungen ergänzt (Kategorie, Notiz, Labels), ${R.wst.da} waren schon vollständig da.${R.wst.nb ? ` ${R.wst.nb} nicht übernommen, weil die Bank sie in diesem Zeitraum nicht kennt.` : ''}</p>` : ''}
     <p class="small muted">${R.res.length ? 'Vergleiche den Stand vom letzten Monatsende mit deinem E-Banking. Stimmt er, sind alle Buchungen seither richtig.' : 'Die Kontostände sind unverändert.'}${R.arch ? ` ${R.arch} Einträge, die die Bank nicht kennt, liegen im Archiv.` : ''}</p>
     ${R.offen.length ? `<div id="ggoffen"><h4 style="margin:10px 0 4px">Auf welches Konto ging der Übertrag?</h4><div class="list">${ggAskHtml(R.offen)}</div></div>` : ''}
+    ${all && R.res.some(r => r.end != null) ? chk('nbzu', false, `Ich habe verglichen: Ende ${esc(ymLabel(R.mEnd0.slice(0, 7)))} stimmt bei allen Konten. Danach meldet die App jede Änderung in diesem Monat.`) : ''}
     <div class="acts"><button class="btn" data-dlg="undo">Rückgängig</button><button class="btn pri" data-dlg="ok">Fertig</button></div>`,
-  k => { if(k === 'undo' && S.undo?.label === 'Neuaufbau'){ D = JSON.parse(S.undo.snap); S.undo = null; TXI = null; calc(); save(); toastMsg('Alles wie vorher.'); } D.settings.nbSeen = 1; setTimeout(() => { calc(); save(); render(); }, 30); }); }
+  k => { if(k !== 'undo' && $('#nbzu')?.checked){ const ym = R.mEnd0.slice(0, 7); for(const r of R.res) if(r.ok && r.end != null) zgSet(r.id, ym, r.end); (D.settings.mKonto ??= {})[ym] = { at: todayIso(), n: R.res.length, off: 0 }; } if(k === 'undo' && S.undo?.label === 'Neuaufbau'){ D = JSON.parse(S.undo.snap); S.undo = null; TXI = null; calc(); save(); toastMsg('Alles wie vorher.'); } D.settings.nbSeen = 1; setTimeout(() => { calc(); save(); render(); }, 30); }); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-act="nbopen"],[data-act="nblater"]'); if(!b || !D) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.act === 'nblater'){ D.settings.nbSeen = 1; save(); $('#nbhint')?.remove(); return; } if($('#dlg')?.open) $('#dlg').close(); setTimeout(nbOpen, 30); }, true);
 vDaten2 = (prev => function(){ return `<section class="card" id="nbcard"><h3>Sauber neu aufbauen</h3><p class="small">Kontostände oder Kreditkarten stimmen nicht? Alle Bankdateien auf einmal wählen – danach gilt genau, was die Bank zeigt.</p><button class="btn pri" data-act="nbopen">Neu aufbauen</button></section>` + prev.apply(this, arguments); })(vDaten2);

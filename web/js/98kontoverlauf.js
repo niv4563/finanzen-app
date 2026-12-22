@@ -23,6 +23,8 @@ function kvDelta(t, a){ const id = a.id; if(t.imp) return t.bacc === id ? (+t.sa
   return t.acc === id ? (+sv(t) || 0) : 0; }
 function kvDeltaFn(a){ const src = balSrc(a.id); if(src) return t => txDelta(t, a.id, src);
   const from = (a.startYm || '0000-00') + '-01'; return t => t.d >= from ? kvDelta(t, a) : 0; }
+// Ab wann ist der Stand durch Bankdateien belegt? Davor ist er aus alten Einträgen zurückgerechnet, also nur geschätzt.
+const kvFrom = accs => accs.reduce((m, a) => { const f = D.buch?.[a.id]?.from || ''; return f > m ? f : m; }, '');
 function kvNow(a){ const bn = balSrc(a.id) ? balNow(a.id) : null; return bn != null ? +bn : (+accValRaw(a) || 0); }
 // Stand am Ende jedes Tages von..bis (Summe der Konten, in CHF)
 function kvDaily(accs, from, to){
@@ -121,8 +123,9 @@ function vKverlauf(){
     const cur = kvDaily(accs, from, ym + '-' + dd(dim)), pr = kvDaily(accs, pm + '-01', pm + '-' + dd(kvDim(pm))), yr = kvDaily(accs, py + '-01', py + '-' + dd(kvDim(py)));
     const days = Array.from({ length: dim }, (_, i) => i + 1), pick = (M, m, i) => i <= kvDim(m) ? (M.get(m + '-' + dd(i)) ?? null) : null;
     const lC = days.map(i => cur.get(ym + '-' + dd(i)) ?? null), lP = days.map(i => pick(pr, pm, i)), lY = days.map(i => pick(yr, py, i));
-    const lines = [{ name: ymLabel(ym), v: lC }]; if(lP.some(v => v != null)) lines.push({ name: 'Vormonat', cls: 'pm', v: lP }); if(lY.some(v => v != null)) lines.push({ name: 'Vorjahr', cls: 'py', v: lY });
-    const tips = days.map((i, k) => new Date(ym + '-' + dd(i) + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }) + (lC[k] != null ? ' · CHF ' + chf(lC[k]) : '') + (lP[k] != null ? ' · Vormonat ' + chf0(lP[k]) : '') + (lY[k] != null ? ' · Vorjahr ' + chf0(lY[k]) : ''));
+    const ab = kvFrom(accs), est = m => m + '-01' < ab, iAb = days.findIndex(i => ym + '-' + dd(i) >= ab), gs = iAb < 0 ? dim : iAb;
+    const lines = [{ name: ymLabel(ym), v: gs ? lC.map((v, k) => k < gs ? null : v) : lC }]; if(gs) lines.push({ name: 'geschätzt', cls: 'est', v: lC.map((v, k) => k <= gs ? v : null) }); if(lP.some(v => v != null)) lines.push({ name: 'Vormonat' + (est(pm) ? ' (geschätzt)' : ''), cls: 'pm', v: lP }); if(lY.some(v => v != null)) lines.push({ name: 'Vorjahr' + (est(py) ? ' (geschätzt)' : ''), cls: 'py', v: lY });
+    const tips = days.map((i, k) => new Date(ym + '-' + dd(i) + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }) + (lC[k] != null ? ' · ' + (k < gs ? 'geschätzt ' : '') + 'CHF ' + chf(lC[k]) : '') + (lP[k] != null ? ' · Vormonat ' + chf0(lP[k]) : '') + (lY[k] != null ? ' · Vorjahr ' + chf0(lY[k]) : ''));
     chart = `<div class="kvnav"><button class="ibtn" data-act="kvym" data-n="-1" aria-label="Vorheriger Monat">‹</button><b>${esc(ymLabel(ym))}</b><button class="ibtn" data-act="kvym" data-n="1" aria-label="Nächster Monat" ${ym >= today.slice(0, 7) ? 'disabled' : ''}>›</button></div>`
       + kvChart({ labels: days.map(i => i + '.'), lines, keys: days.map(i => ym + '-' + dd(i)), tips, aria: 'Stand Tag für Tag im Monat, mit Vormonat und Vorjahr' });
     statSer = days.map((i, k) => ({ d: ym + '-' + dd(i), v: lC[k] })).filter(p => p.v != null);
@@ -130,11 +133,12 @@ function vKverlauf(){
     let first = today; const ids = new Set(accs.map(a => a.id)); for(const t of D.tx) if(t.d && t.d < first && (ids.has(t.bacc) || ids.has(t.acc) || ids.has(t.toAcc))) first = t.d;
     from = per === 'all' ? (first < dAdd(today, -3650) ? dAdd(today, -3650) : first) : dAdd(today, -(+per - 1));
     statSer = [...kvDaily(accs, from, today)].map(([d, v]) => ({ d, v }));
-    chart = kvChart({ labels: statSer.map(p => dShort(p.d)), lines: [{ name: 'Stand', v: statSer.map(p => p.v) }], keys: statSer.map(p => p.d), tips: statSer.map(p => new Date(p.d + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · CHF ' + chf(p.v)), aria: 'Stand Tag für Tag' });
+    const ab = kvFrom(accs), gi = statSer.findIndex(p => p.d >= ab), gs = gi < 0 ? statSer.length : gi;
+    chart = kvChart({ labels: statSer.map(p => dShort(p.d)), lines: [{ name: gs ? 'laut Bank' : 'Stand', v: statSer.map((p, k) => k < gs ? null : p.v) }, ...(gs ? [{ name: 'geschätzt', cls: 'est', v: statSer.map((p, k) => k <= gs ? p.v : null) }] : [])], keys: statSer.map(p => p.d), tips: statSer.map(p => new Date(p.d + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + (p.d < ab ? 'geschätzt ' : '') + 'CHF ' + chf(p.v)), aria: 'Stand Tag für Tag' });
   }
   const s0 = statSer[0] || { v: 0, d: today }, lowP = statSer.reduce((m, p) => p.v < m.v ? p : m, s0), hiP = statSer.reduce((m, p) => p.v > m.v ? p : m, s0), diff = (statSer[statSer.length - 1] || s0).v - s0.v;
   const mFrom = per === 'mon' ? kvYmAdd(ym, -11) + '-01' : from.slice(0, 7) + '-01', fl = kvFlows(accs, mFrom, today), endOf = kvDaily(accs, mFrom, today), rows = [];
-  for(let m = mFrom.slice(0, 7); m <= today.slice(0, 7); m = kvYmAdd(m, 1)){ const e = fl.get(m) || { ein: 0, aus: 0 }, last = m === today.slice(0, 7) ? today : m + '-' + dd(kvDim(m)); rows.push({ ym: m, ein: e.ein, aus: e.aus, end: endOf.get(last) }); }
+  for(let m = mFrom.slice(0, 7); m <= today.slice(0, 7); m = kvYmAdd(m, 1)){ const e = fl.get(m) || { ein: 0, aus: 0 }, last = m === today.slice(0, 7) ? today : m + '-' + dd(kvDim(m)); rows.push({ ym: m, ein: e.ein, aus: e.aus, end: endOf.get(last), est: last < kvFrom(accs) }); }
   const txs = all ? [] : D.tx.filter(t => t.d && t.d <= today && kvDeltaFn(a0)(t)).sort((x, y) => x.d < y.d || (x.d === y.d && (x.tm || '') < (y.tm || '')) ? 1 : -1).slice(0, 8);
   return picker + `
   <div class="card kvhead"><div><span class="small muted">${id === 'res' ? 'Reserve heute (ohne Säule 3a und Invest, in CHF)' : all ? 'Verfügbar heute (in CHF)' : 'Stand heute'}</span><b class="num big">${nowV < 0 ? '−' : ''}${chf(Math.abs(nowV))}</b></div>
@@ -142,7 +146,7 @@ function vKverlauf(){
   ${miss ? '<div class="hint">Für dieses Konto fehlt der Kontostand. Der Verlauf ist darum nur so genau wie die erfassten Buchungen.</div>' : ''}
   <div class="card"><h3>Kontostand Tag für Tag</h3>
     <div class="kvper">${KV_PER.map(([k, l]) => `<button type="button" class="${k === per ? 'on' : ''}" data-act="kvper" data-p="${k}">${l}</button>`).join('')}</div>
-    ${chart}<p class="small muted kvhint">Tag antippen zeigt den Verlauf nach Stunden.</p>
+    ${chart}<p class="small muted kvhint">Tag antippen zeigt den Verlauf nach Stunden.${kvFrom(accs) > from ? ` Vor dem ${dShort(kvFrom(accs))} gibt es keine Bankdateien: Diese Stände sind aus alten Einträgen geschätzt.` : ''}</p>
     <div class="kvstat"><div><span class="small muted">Tiefster Stand</span><b class="num">${chf0(lowP.v)}</b><span class="small muted">${dShort(lowP.d)}</span></div>
       <div><span class="small muted">Höchster Stand</span><b class="num">${chf0(hiP.v)}</b><span class="small muted">${dShort(hiP.d)}</span></div>
       <div><span class="small muted">Veränderung</span><b class="num ${diff >= 0 ? 'pos' : 'neg'}">${kvSign(diff)}</b><span class="small muted">im Zeitraum</span></div></div></div>
@@ -150,7 +154,7 @@ function vKverlauf(){
   ${kvSpendCard(accs, per === 'mon' ? ym : today.slice(0, 7))}
   <div class="card"><h3>Monatsverlauf</h3>${kvBars(rows)}
     <div class="scroll"><table class="kvtab"><thead><tr><th>Monat</th><th>Zuflüsse</th><th>Abflüsse</th><th>Saldo</th><th>Stand Ende</th></tr></thead><tbody>
-    ${rows.slice().reverse().map(r => `<tr><td>${esc(ymLabel(r.ym))}</td><td class="num pos">${chf0(r.ein)}</td><td class="num neg">${chf0(r.aus)}</td><td class="num ${r.ein - r.aus >= 0 ? 'pos' : 'neg'}">${kvSign(r.ein - r.aus)}</td><td class="num"><b>${r.end != null ? chf0(r.end) : '–'}</b></td></tr>`).join('')}</tbody></table></div>
+    ${rows.slice().reverse().map(r => `<tr><td>${esc(ymLabel(r.ym))}</td><td class="num pos">${chf0(r.ein)}</td><td class="num neg">${chf0(r.aus)}</td><td class="num ${r.ein - r.aus >= 0 ? 'pos' : 'neg'}">${kvSign(r.ein - r.aus)}</td><td class="num"><b>${r.end != null ? (r.est ? 'ca. ' : '') + chf0(r.end) : '–'}</b></td></tr>`).join('')}</tbody></table></div>
     ${all ? '<p class="small muted">Umbuchungen zwischen deinen Konten zählen hier nicht als Zu- oder Abfluss.</p>' : ''}</div>
   ${txs.length ? `<div class="card"><h3>Letzte Buchungen</h3>${txs.map(t => { const x = kvDeltaFn(a0)(t); return `<div class="row kvtx" data-act="edittx" data-id="${esc(t.id)}"><span class="sp">${esc(kvTxName(t))}<br><span class="small muted">${dShort(t.d)}${t.tm ? ' · ' + esc(t.tm.slice(0, 5)) : ''}</span></span><b class="num ${x >= 0 ? 'pos' : 'neg'}">${x >= 0 ? '+' : '−'}${chf(Math.abs(x))}</b></div>`; }).join('')}</div>` : ''}`;
 }

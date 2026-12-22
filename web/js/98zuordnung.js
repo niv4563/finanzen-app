@@ -24,7 +24,7 @@ function zuPlan(P, accOf){
     const word = (x, t) => { const w = bxWords(x.text); return !w.length || bxWords((t.n || '') + ' ' + (t.note || '')).some(q => w.includes(q)); };
     const pass = ok => { for(const x of [...left]){ const k = (idx.get(x.d) || []).find(k => free.has(k) && eq(k.z.v, x.sa) && ok(x, k)); if(k) give(x, k); } };
     pass((x, k) => k.z.k ? k.z.k === zuKey(x.text) : bkNorm(k.t.n || '') === bkNorm(x.text.slice(0, 140)));       // 1. gleicher Tag, Betrag, Text
-    pass((x, k) => x.d === lo ? !k.z.k && word(x, k.t) : true);                                                 // 2. gleicher Tag und Betrag, anderer Text (anderes Dateiformat); der erste Tag kann angeschnitten sein
+    pass((x, k) => x.d === lo && !x.full && !k.z.c ? !k.z.k && word(x, k.t) : true);                                                 // 2. gleicher Tag und Betrag, anderer Text (anderes Dateiformat); der erste Tag kann angeschnitten sein
     // 3. Die Bank hat das Datum verschoben: Buchung liegt im Zeitraum der Datei, steht dort aber nicht mehr an ihrem Tag
     for(const x of [...left]){ const k = [...free].filter(k => k.z.d > lo && k.z.d <= hi && eq(k.z.v, x.sa) && near(k.z.d, x.d) <= 3 && (k.z.k ? k.z.k === zuKey(x.text) : word(x, k.t))).sort((p, q) => near(p.z.d, x.d) - near(q.z.d, x.d))[0]; if(k) give(x, k); }
     // 4. Buchungen ohne Bankzeile: zuerst gleicher Tag, dann die bisherigen Regeln (± 3 Tage, ähnlicher Betrag, Kurs)
@@ -48,7 +48,7 @@ fiPlan = (prev => function(P, accOf){ try{ ZU.map = zuPlan(P, accOf); }catch(e){
 fiApply = (prev => function(P, X){
   // Reihenfolge in der Datei (i, grösser = später) und Saldo der Bank nach der Zeile (s), für den Kontostand pro Buchung
   const seq = new Map(); for(const a of P.accs) a.list.forEach((x, i) => seq.set(x, i));
-  const have = new Set(D.tx.map(t => t.id)), row = X.rows.filter(r => r.acc).map(r => ({ r, z: { d: r.x.d, v: r.x.sa, k: zuKey(r.x.text), i: seq.get(r.x) || 0, ...(isFinite(r.x.saldo) ? { s: r.x.saldo } : {}) }, m: r.m || (r.unsure && !r.take ? r.unsure : null) }));
+  const have = new Set(D.tx.map(t => t.id)), row = X.rows.filter(r => r.acc).map(r => ({ r, z: { d: r.x.d, v: r.x.sa, k: zuKey(r.x.text), i: seq.get(r.x) || 0, ...(isFinite(r.x.saldo) ? { s: r.x.saldo } : {}), ...(r.x.full ? { c: 1 } : {}) }, m: r.m || (r.unsure && !r.take ? r.unsure : null) }));
   const mark = () => { const neu = D.tx.filter(t => !have.has(t.id) && t.fi && t.src === 'bank'); let i = 0;
     for(const { r, z, m } of row){ let t = m; if(!t){ t = neu[i++]; if(!t || t.d !== z.d || t.bacc !== r.acc) break; } else if(!D.tx.includes(t)) continue;
       if(r.x.pend) continue; delete t.pend; (t.bkd ??= {})[r.acc] = z; } };

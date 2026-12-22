@@ -1,5 +1,5 @@
 /* ---------- Monatsabschluss: zwei Schritte mehr ----------
-   1. «Kontostand mit Bankauszug vergleichen»: Pro Alltags-/Sparkonto den Stand laut Bank am
+   1. «Kontostand mit Bankauszug vergleichen»: Pro Alltags-/Sparkonto und Kreditkarte (2.6.0) den Stand laut Bank am
       Monatsende eintragen. Weicht er vom Stand in der App ab, wird die Abweichung mit Grund
       festgehalten (Korrektur-Protokoll D.korr). Kontostände und Buchungen werden dabei NICHT
       verändert – die App rechnet weiter mit den Ständen aus Wallet bzw. deinen Eingaben.
@@ -7,7 +7,13 @@
       blieb, kannst du bewusst dem Notgroschen oder dem Eigenheim im nächsten Monat zuteilen
       (erhöht dort das Budget, mit Rückgängig) – oder bewusst auf dem Konto lassen.
    closeSteps kommt aus einer späteren Datei → beim ersten Zeichnen umhüllt. */
-function maAccs(){ return D.accounts.filter(a => !a.archived && a.kind !== 'debt' && (a.main || a.liquid || a.grp === 'sparen' || a.notgroschen || a.zweck)); }
+function maAccs(){ return D.accounts.filter(a => !a.archived && (a.kind !== 'debt' && (a.main || a.liquid || a.grp === 'sparen' || a.notgroschen || a.zweck) || maCard(a) || D.buch?.[a.id] || (a.kind !== 'debt' && D.bal?.[a.id]))
+  && !(typeof isL3 === 'function' && isL3(a) && !l3Vis())); }
+function maCard(a){ return accGrp(a) === 'karte' && !isLoanAcc(a); }
+// Stand am Monatsende: heutiger Kontostand minus alles, was danach gebucht wurde (gleiche Rechnung wie der Kontostand pro Buchung)
+function maStand(id, end){ const today = todayIso(); let v = Math.round((+accValRaw(D.accounts.find(a => a.id === id)) || 0) * 100); for(const t of D.tx) if(t.d > end && t.d <= today && !t.planned && !t.vorm) v -= Math.round(nfEff(t, id) * 100); return v / 100; }
+// Stand laut Bankdatei, wenn sie über das Monatsende hinausreicht und den Saldo pro Zeile enthält
+function maBank(id, end){ let L = null, after = false; for(const t of D.tx){ const z = t.bkd?.[id]; if(!z) continue; if(z.d > end){ after = true; continue; } if(!L || z.d > L.d || (z.d === L.d && (z.i || 0) > (L.i || 0))) L = z; } return after && L && isFinite(L.s) ? r2(L.s) : null; }
 function maRest(pm){ const m = C.m[pm]; if(!m) return 0;
   return sumRp(D.cats.filter(c => !c.archived && ['leben', 'freizeit'].includes(c.group)), c => Math.max(0, subRp(+m.plan?.[c.id] || 0, +C.ist?.[c.id]?.[pm] || 0))); }
 function maTargets(){ const out = [];
@@ -19,19 +25,20 @@ function maTargets(){ const out = [];
 function maKorrDone(pm){ const k = D.settings.mKonto?.[pm]; return !!k; }
 function maKontoDialog(pm){
   const end = mEnd(pm), A = maAccs();
-  dialog(`<h3>Kontostand mit Bankauszug vergleichen</h3><p class="small muted">Stand laut Bank am ${dShort(end)} eintragen. Weicht er ab, hältst du den Grund fest. Kontostände und Buchungen bleiben unverändert.</p>
-    ${A.map(a => { const v = r2(balAt(a.id, end)); return `<div class="li" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="sp"><b>${esc(a.name)}</b><em class="small muted" style="display:block;font-style:normal">in der App: CHF ${chf(v)}</em></span>
-      <input class="in" style="max-width:9em" inputmode="decimal" data-makonto="${a.id}" data-app="${v}" placeholder="${chf(v)}" aria-label="Stand laut Bank ${esc(a.name)}"></div>`; }).join('')}
+  dialog(`<h3>Kontostand mit Bankauszug vergleichen</h3><p class="small muted">Stand laut Bank am ${dShort(end)} eintragen. Bei Bankdateien mit Saldo ist er schon ausgefüllt. Stimmt er auf den Rappen, gilt der Monat als geprüft, und die App meldet jede spätere Änderung. Weicht er ab, hältst du den Grund fest. Kontostände und Buchungen bleiben unverändert.</p>
+    ${A.map(a => { const v = maStand(a.id, end), bk = maBank(a.id, end), cur = fxCurOf(a.id), zu = D.zu?.[a.id]?.[pm]; return `<div class="li" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="sp"><b>${esc(a.name)}</b><em class="small muted" style="display:block;font-style:normal">in der App: ${esc(cur)} ${chf(v)}${zu ? ' · ✓ geprüft' : ''}${bk != null ? ' · Stand aus der Bankdatei' : ''}</em></span>
+      <input class="in" style="max-width:9em" inputmode="decimal" data-makonto="${a.id}" data-app="${v}" placeholder="${chf(maCard(a) ? Math.abs(v) : v)}" value="${bk != null ? chf(bk) : ''}" aria-label="Stand laut Bank ${esc(a.name)}">${maCard(a) ? sgnSel('ma' + a.id, v <= 0) : ''}</div>`; }).join('')}
     <label class="small" style="display:block;margin-top:8px">Grund bei Abweichung<input class="in" id="makgrund" placeholder="z. B. Bankgebühr, Zins, Buchung fehlt in Wallet"></label>
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Übernehmen</button></div>`, () => {
     const grund = ($('#makgrund')?.value || '').trim(), rows = [];
-    for(const i of document.querySelectorAll('[data-makonto]')){ const s = i.value.trim(); if(!s) continue; const v = parseNum(s); if(isNaN(v)){ toastMsg('Bitte nur Beträge eintragen.'); return false; }
+    for(const i of document.querySelectorAll('[data-makonto]')){ const s = i.value.trim(); if(!s) continue; const v = sgnVal('ma' + i.dataset.makonto, parseNum(s)); if(isNaN(v)){ toastMsg('Bitte nur Beträge eintragen.'); return false; }
       const app = +i.dataset.app, diff = r2(v - app); rows.push({acc: i.dataset.makonto, bank: v, app, diff}); }
-    const off = rows.filter(r => Math.abs(r.diff) >= 0.5);
+    const off = rows.filter(r => Math.abs(r.diff) >= 0.005);
     if(off.length && !grund){ toastMsg('Bitte den Grund für die Abweichung angeben.'); return false; }
+    for(const r of rows) if(off.includes(r)) zgDrop(r.acc, pm); else zgSet(r.acc, pm, r.bank);
     (D.korr ??= []); for(const r of off) D.korr.push({id: uid(), ym: pm, acc: r.acc, bank: r.bank, app: r.app, diff: r.diff, grund, at: new Date().toISOString()});
-    (D.settings.mKonto ??= {})[pm] = {at: todayIso(), n: rows.length, off: off.length};
-    save(); toastMsg(off.length ? `${off.length} Abweichung${off.length > 1 ? 'en' : ''} mit Grund festgehalten` : 'Kontostände stimmen'); setTimeout(() => closeDialog(pm), 60);
+    if(rows.length) (D.settings.mKonto ??= {})[pm] = {at: todayIso(), n: rows.length, off: off.length};
+    save(); toastMsg(off.length ? `${off.length} Abweichung${off.length > 1 ? 'en' : ''} mit Grund festgehalten` : rows.length ? 'Kontostände stimmen – Monat geprüft' : 'Kein Stand eingetragen'); setTimeout(() => closeDialog(pm), 60);
   });
 }
 function maRestDialog(pm){

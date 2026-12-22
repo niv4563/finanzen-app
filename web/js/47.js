@@ -129,29 +129,36 @@ if(!NATIVE){
 // Handy: Verbindungscode nicht mehr als Text zeigen
 syncCard = (prev => function(){ return prev().replace(/<button class="btn sm" data-act="ghcode">[^<]*<\/button>/, ''); })(syncCard);
 
-/* ---------- Monatliche Sicherung auf dem Handy ---------- */
+/* ---------- Sicherung auf dem Handy: täglich, dazu vor jedem Hochladen (2.6.0; vorher wöchentlich) ----------
+   Finanzen_2026-12.enc.json            neuester Stand des Monats (24 Monate)
+   Finanzen_2026-12-22.enc.json         pro Tag (14 Tage)
+   Finanzen_2026-12-22_1418-vor-….enc.json  unmittelbar vor Hochladen oder Neuaufbau (die letzten 8)
+   Der Stand wird festgehalten, bevor etwas anderes laufen kann; alle Dateien sind verschlüsselt. */
+const SNAP_RE = /^Finanzen_\d{4}-\d{2}(-\d{2}(_[\w-]+)?)?\.enc\.json$/;
+async function snapWrite(why){
+  const FS = plug('Filesystem'); if(!FS || !D) return;
+  D.archKey = D.archKey || b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const now = new Date(), at = now.toISOString(), day = todayIso(), ym = day.slice(0,7), raw = JSON.stringify({d:JSON.parse(JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v)), at}), home = D;
+  const key = await crypto.subtle.importKey('raw', unb64u(D.archKey), 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData: te.encode('finanzen-monat-v1')}, key, te.encode(raw));
+  const body = JSON.stringify({format:'finanzen-monat', v:1, ym, at, iv:b64(iv), ct:b64big(new Uint8Array(ct))}), hm = String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0');
+  const names = why ? [`Finanzen_${day}_${hm}-${why}`] : ['Finanzen_' + ym, 'Finanzen_' + day]; let where = 'DOCUMENTS';
+  for(const n of names){ const path = `Finanzen/${n}.enc.json`;
+    try{ await FS.writeFile({path, data:body, directory:where, encoding:'utf8', recursive:true}); }
+    catch(e){ if(where === 'DATA') throw e; where = 'DATA'; await FS.writeFile({path, data:body, directory:where, encoding:'utf8', recursive:true}); } }
+  if(!why && D){ D.snapYm = ym; D.snapWhere = where; S.noDirty = true; await save(); S.noDirty = false; }
+  try{ const l = (await FS.readdir({path:'Finanzen', directory:where})).files.map(f => f.name || f).filter(n => SNAP_RE.test(n)).sort(), kind = n => /_\d{4}-\d{2}\.enc/.test(n) ? 24 : /_\d{4}-\d{2}-\d{2}\.enc/.test(n) ? 14 : 8;
+    for(const k of [24, 14, 8]){ const g = l.filter(n => kind(n) === k); for(const n of g.slice(0, Math.max(0, g.length - k))) await FS.deleteFile({path:'Finanzen/'+n, directory:where}).catch(()=>{}); } }catch(e){}
+}
 async function monthSnap(force){
   if(!NATIVE || !D || S.locked) return;
-  const ym = new Date().toISOString().slice(0,7);
-  if(!force && D.snapYm === ym) return;
-  const FS = plug('Filesystem'); if(!FS) return;
-  D.archKey = D.archKey || b64u(crypto.getRandomValues(new Uint8Array(32)));
-  const key = await crypto.subtle.importKey('raw', unb64u(D.archKey), 'AES-GCM', false, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12)), at = new Date().toISOString();
-  const data = JSON.parse(JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData: te.encode('finanzen-monat-v1')}, key, te.encode(JSON.stringify({d:data, at})));
-  const body = JSON.stringify({format:'finanzen-monat', v:1, ym, at, iv:b64(iv), ct:b64big(new Uint8Array(ct))});
-  const path = `Finanzen/Finanzen_${ym}.enc.json`;
-  let where = 'DOCUMENTS';
-  try{ await FS.writeFile({path, data:body, directory:'DOCUMENTS', encoding:'utf8', recursive:true}); }
-  catch(e){ where = 'DATA'; await FS.writeFile({path, data:body, directory:'DATA', encoding:'utf8', recursive:true}); }
-  D.snapYm = ym; D.snapWhere = where; S.noDirty = true; await save(); S.noDirty = false;
-  try{ const l = (await FS.readdir({path:'Finanzen', directory:where})).files.map(f => f.name || f).filter(n => /^Finanzen_\d{4}-\d{2}\.enc\.json$/.test(n)).sort();
-    for(const n of l.slice(0, Math.max(0, l.length - 24))) await FS.deleteFile({path:'Finanzen/'+n, directory:where}).catch(()=>{}); }catch(e){}
+  if(!force && D.snapYm === todayIso().slice(0,7)) return;
+  await snapWrite();
 }
+const snapLabel = n => { const m = n.match(/_(\d{4})-(\d{2})(?:-(\d{2}))?(?:_(\d{2})(\d{2})-(.+))?\.enc/); return !m ? n : !m[3] ? ymLabel(m[1] + '-' + m[2]) + ' (neuester Stand)' : `${m[3]}.${m[2]}.${m[1]}${m[6] ? ` ${m[4]}:${m[5]}, ${m[6].replace('vor-hochladen', 'vor dem Hochladen').replace('vor-neuaufbau', 'vor dem Neuaufbau')}` : ''}`; };
 async function monthList(){
   const FS = plug('Filesystem'), where = D?.snapWhere || 'DOCUMENTS';
-  try{ return (await FS.readdir({path:'Finanzen', directory:where})).files.map(f => f.name || f).filter(n => /^Finanzen_\d{4}-\d{2}\.enc\.json$/.test(n)).sort().reverse(); }catch(e){ return []; }
+  try{ return (await FS.readdir({path:'Finanzen', directory:where})).files.map(f => f.name || f).filter(n => SNAP_RE.test(n)).sort().reverse(); }catch(e){ return []; }
 }
 async function monthRestore(name){
   const FS = plug('Filesystem'), where = D?.snapWhere || 'DOCUMENTS';
@@ -159,7 +166,7 @@ async function monthRestore(name){
     const f = JSON.parse((await FS.readFile({path:'Finanzen/'+name, directory:where, encoding:'utf8'})).data);
     const key = await crypto.subtle.importKey('raw', unb64u(D.archKey), 'AES-GCM', false, ['decrypt']);
     const o = JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(f.iv), additionalData: te.encode('finanzen-monat-v1')}, key, unb64(f.ct))));
-    if(!confirm(`Stand vom ${new Date(o.at).toLocaleDateString('de-CH')} wiederherstellen? Alles, was seither geändert wurde, wird ersetzt.`)) return;
+    if(!confirm(`Stand vom ${new Date(o.at).toLocaleString('de-CH', {dateStyle:'medium', timeStyle:'short'})} wiederherstellen? Alles, was seither geändert wurde, wird ersetzt.`)) return;
     const keep = {archKey: D.archKey, snapYm: D.snapYm, snapWhere: D.snapWhere};
     D = migrate(o.d); Object.assign(D, keep); D.sync = {...(D.sync||{}), dirty:true};
     await save(); render(); toastMsg('Wiederhergestellt');
@@ -167,15 +174,15 @@ async function monthRestore(name){
 }
 vDaten2 = (prev => function(){
   let h = prev(); if(!NATIVE) return h;
-  return h + `<div class="card mt"><h3>Monatliche Sicherung</h3>
-    <p class="small muted">Einmal pro Monat legt die App eine verschlüsselte Sicherung im Handy ab (Dokumente › Finanzen, die letzten 24 Monate).${D.snapYm ? ' Letzte: ' + esc(D.snapYm) + '.' : ''}</p>
+  return h + `<div class="card mt"><h3>Automatische Sicherung</h3>
+    <p class="small muted">Jeden Tag, an dem du die App öffnest, und vor jedem Hochladen legt sie eine verschlüsselte Sicherung im Handy ab (Dokumente › Finanzen).${D.snapAt ? ' Letzte: ' + esc(dShort(D.snapAt.slice(0,10))) + '.' : ''}</p>
     <div id="monlist" class="small muted">Wird geladen …</div>
     <div class="row" style="margin-top:8px"><button class="btn sm" data-act="monnow">Jetzt sichern</button></div></div>`;
 })(vDaten2);
 render = (prev => function(){
   prev.apply(this, arguments);
   const el = $('#monlist'); if(!el || el.dataset.done) return; el.dataset.done = '1';
-  monthList().then(l => { el.innerHTML = l.length ? l.map(n => `<div class="li"><span class="sp">${esc(n.slice(9,16))}</span><button class="btn sm" data-act="monrest" data-n="${esc(n)}">Wiederherstellen</button></div>`).join('') : 'Noch keine Sicherung.'; });
+  monthList().then(l => { el.innerHTML = l.length ? l.slice(0, 40).map(n => `<div class="li"><span class="sp">${esc(snapLabel(n))}</span><button class="btn sm" data-act="monrest" data-n="${esc(n)}">Wiederherstellen</button></div>`).join('') : 'Noch keine Sicherung.'; });
 })(render);
 document.addEventListener('click', async e=>{
   const a = e.target.closest('[data-act="monnow"],[data-act="monrest"]'); if(!a) return; e.stopPropagation(); e.preventDefault();

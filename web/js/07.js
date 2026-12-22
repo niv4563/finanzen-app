@@ -502,7 +502,7 @@ function bkPick(accept, multiple, capture){ return new Promise(res=>{ const i=do
 document.addEventListener('click', async e=>{
   const a=e.target.closest('[data-act]'); if(!a || !D) return; const k=a.dataset.act, id=a.dataset.id;
   const H = {
-    bkimport: async()=>{ const f=await bkPick('.csv,text/csv,text/plain,.txt',true); if(f.length) bkImportFiles(f); },
+    bkimport: async()=>{ const f=await bkPick('.csv,text/csv,text/plain,.txt,.xml,.zip',true); if(f.length) bkImportFiles(f); },
     rcphoto: ()=>dialog(`<h3>Rechnung oder Beleg</h3><p class="small muted" style="margin-top:-8px">QR-Rechnung: den QR-Code gut sichtbar und scharf fotografieren. Kassenzettel: flach hinlegen, ganzer Zettel im Bild.</p>
         <div class="acts" style="justify-content:stretch"><button class="btn pri" data-dlg="cam" style="flex:1">📷 Foto aufnehmen</button><button class="btn" data-dlg="file" style="flex:1">🖼 Bild wählen</button></div><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button></div>`,
       k2=>{ (async()=>{ const f=await bkPick('image/*',false,k2==='cam'); if(f[0]) rcHandle(f[0]); })(); }),
