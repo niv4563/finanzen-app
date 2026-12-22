@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.2.2
+
+**Der Kontostand steht jetzt bei jedem Eintrag.**
+- Auch auf der Startseite, im Kontoverlauf, in der Suche und in der geöffneten Buchung. Bisher fehlte er dort.
+- Klar beschriftet: «Kontostand 1'234.50» statt «Stand».
+- Reserve-Konten: in allen Listen sichtbar, nur vorne auf der Startseite verdeckt. Säule 3a und Anlagen weiterhin nur nach Fingerabdruck.
+- Buchungen mit Datum in der Zukunft zeigen den voraussichtlichen Kontostand («Kontostand dann»).
+
 ## 2.2.1
 
 **Hinter jeder Buchung steht der Kontostand danach. Dazu ein Härtetest, der drei Fehler gefunden hat – alle behoben.**

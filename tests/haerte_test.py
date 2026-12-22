@@ -118,13 +118,20 @@ with sync_playwright() as pw:
         e = month(p, s); check(f'Monat {s}: jedes Konto nach jedem Schritt auf den Rappen', not e, e)
     # --- Sichtbar in der Liste
     p.evaluate("()=>{ S.view='buchungen'; S.ym='2026-12'; S.facc='pf'; S.txShow=500; render(); }"); p.wait_for_timeout(300)
-    r = p.evaluate("()=>{ const L=[...document.querySelectorAll('#main .wrow[data-id]')].filter(e=>e.querySelector('.wend')); return {n:L.length, st:L.filter(e=>/Stand/.test(e.querySelector('.stnd')?.innerText||'')).length, top:L[0]?.querySelector('.stnd')?.innerText, v:chf(accValRaw(D.accounts.find(a=>a.id==='pf'))), w:document.documentElement.scrollWidth}; }")
+    r = p.evaluate("()=>{ const L=[...document.querySelectorAll('#main .wrow[data-id]')].filter(e=>e.querySelector('.wend')); return {n:L.length, st:L.filter(e=>/Kontostand/.test(e.querySelector('.stnd')?.innerText||'')).length, top:L[0]?.querySelector('.stnd')?.innerText, v:chf(accValRaw(D.accounts.find(a=>a.id==='pf'))), w:document.documentElement.scrollWidth}; }")
     check('Buchungen: hinter jeder Zeile der Kontostand, oberste Zeile = Kontostand', r['n'] > 10 and r['n'] == r['st'] and r['v'] in (r['top'] or '') and r['w'] <= 390, r)
     q = p.evaluate("()=>{ let s=null; const L=[...document.querySelectorAll('#main .wrow[data-id]')], M=stMap(['pf']), x=L.map(e=>[M.get(e.dataset.id+'|pf')?.n]).flat(); return x.every((n,i)=>i===0||n===x[i-1]+1); }")
     check('Reihenfolge auf dem Bildschirm = Reihenfolge der Rechnung (Betrag für Betrag nachrechenbar)', q)
     if len(sys.argv) > 4: (p.evaluate("()=>{ document.querySelectorAll('.toast,#toast').forEach(e=>e.remove()); document.querySelectorAll('#main .wrow')[0].scrollIntoView({block:'start'}); window.scrollBy(0,-120); }"), p.wait_for_timeout(300), p.screenshot(path=sys.argv[4]))
     p.evaluate("()=>{ S.facc='sp'; render(); }"); p.wait_for_timeout(200); a = p.evaluate("()=>document.querySelector('#main .stnd')?.innerText||''")
     p.evaluate("()=>{ S.facc=''; const s=D.accounts.find(a=>a.id==='sp'); s.stat=false; render(); }")
+    # --- In jeder Ansicht mit Einträgen steht der Kontostand
+    r = p.evaluate('''async()=>{ HT.shut(); const V=new Set(['start','buchungen','kverlauf','geplant','kommend','plan','kalender','labels','bericht','imgriff','daten']), bad=[]; let n=0; S.stab='konten'; S.kvAcc='pf'; S.facc='';
+      for(const v of [...V]){ S.view=v; render(); await zz(150); for(const e of document.querySelectorAll('#main .wrow[data-id], #main .kvtx[data-id]')){ if(!D.tx.some(t=>t.id===e.dataset.id)) continue; n++; if(e.querySelectorAll('.stnd').length!==1) bad.push(v+':'+e.className); } } return {n,bad:[...new Set(bad)]}; }''')
+    check('Alle Ansichten: bei jedem Eintrag genau ein Kontostand', r['n'] > 40 and not r['bad'], r)
+    r = p.evaluate('''async()=>{ const t=D.tx.find(t=>t.bacc==='pf'); txDialog(t); await zz(60); const a=document.querySelector('.stdlg')?.innerText||''; HT.shut();
+      const f={id:'zuk',d:'2027-01-05',c:'_inc',a:100,n:'Test Zukunft',acc:'pf'}; D.tx.push(f); calc(); const v=accValRaw(D.accounts.find(a=>a.id==='pf')), m=stMap(['pf']).get('zuk|pf'); D.tx.pop(); calc(); return {a,soon:m.soon,ok:Math.abs(m.v-v-100)<.005}; }''')
+    check('Geöffnete Buchung zeigt den Kontostand; Buchung in der Zukunft zeigt den voraussichtlichen', 'Kontostand' in r['a'] and r['soon'] and r['ok'], r)
     # --- Kaputte Dateien: verständliche Meldung, nichts verändert
     ref = p.evaluate("()=>{ const s=JSON.stringify([D.tx,D.bal]); HT.ref=s; return D.tx.length; }")
     for name, txt in [('leer', ''), ('nur Leerzeilen', '\n\n;;;\n\n'), ('Webseite statt Datei', '<!DOCTYPE html><html><body>Sitzung abgelaufen</body></html>'), ('Zufallszeichen', ''.join(chr(random.Random(5).randrange(33, 900)) for _ in range(3000))), ('nur Kopfzeile', 'Datum;Bewegungstyp;Avisierungstext;Gutschrift in CHF;Lastschrift in CHF;Label;Kategorie\n'), ('kaputte Beträge und Daten', 'Datum;Avisierungstext;Gutschrift in CHF;Lastschrift in CHF\n31.02.2026;A;abc;\n99.99.9999;B;;-5\nfoo;C;;NaN\n')]:

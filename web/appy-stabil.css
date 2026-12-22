@@ -25,5 +25,7 @@
 .nfopt .in{width:120px;flex:0 0 120px}
 .nffrom input{display:inline-block;width:auto;margin-left:6px}
 /* 2.2.1 Kontostand nach jeder Buchung */
-.wend .stnd{color:var(--fg,inherit);font-size:12px;font-weight:600;opacity:.85}
+.wend .stnd{max-width:none;overflow:visible;color:var(--fg,inherit);font-size:12px;font-weight:600;opacity:.85}
 .wend .stnd i{font-style:normal;color:var(--ok)}
+.wend:has(.stnd){max-width:52%}
+.kvtx .stnd{font-size:12px;font-weight:600;color:var(--muted)}
