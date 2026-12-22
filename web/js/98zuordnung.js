@@ -30,15 +30,15 @@ function zuPlan(P, accOf){
     // 4. Buchungen ohne Bankzeile: zuerst gleicher Tag, dann die bisherigen Regeln (± 3 Tage, ähnlicher Betrag, Kurs)
     const val = t => isTr(t) && !t.imp ? txEffect(t, acc) : fxCurOf(acc) !== 'CHF' ? NaN : (t.bacc || t.acc) === acc ? dupVal(t) : NaN, open = new Set(O.filter(t => !taken.has(t.id + '|' + acc)));
     const put = (x, t) => { map.set(x, t); left.delete(x); open.delete(t); taken.add(t.id + '|' + acc); };
-    for(const max of [0, 3]) for(const x of [...left]){ const t = [...open].filter(t => eq(val(t), x.sa) && near(t.d, x.d) <= max).sort((p, q) => near(p.d, x.d) - near(q.d, x.d) || word(x, q) - word(x, p))[0]; if(t) put(x, t); }
+    for(const max of [0, 3]) for(const x of [...left]){ const t = [...open].filter(t => eq(val(t), x.sa) && near(t.d, x.d) <= max && ggFits(t, x)).sort((p, q) => near(p.d, x.d) - near(q.d, x.d) || word(x, q) - word(x, p))[0]; if(t) put(x, t); }
     const used = new Set(); for(const { t } of K){ used.add(t.id); used.add(t.id + '|' + acc); } for(const t of O) if(!open.has(t)){ used.add(t.id); used.add(t.id + '|' + acc); }
-    for(const x of [...left]){ const t = zuOld(acc, x, used); if(t){ used.add(t.id); put(x, t); } }
+    for(const x of [...left]){ const t = zuOld(acc, x, used); if(t && ggFits(t, x)){ used.add(t.id); put(x, t); } }
     for(const x of left) map.set(x, null); }
   return map; }
 var zuOld = fiMatch;
 fiMatch = function(acc, x, used){ return ZU.map?.has(x) ? ZU.map.get(x) : zuOld.call(this, acc, x, used); };
 // «Vielleicht schon vorhanden» nur noch gegenüber Buchungen ohne bekannte Bankzeile
-dupSimilar = (prev => function(t, x){ if(ZU.map && !ZU.heal && zuId(t, t.bacc || t.acc)) return false; return prev.apply(this, arguments); })(dupSimilar);
+dupSimilar = (prev => function(t, x){ if(!ggFits(t, x)) return false; if(ZU.map && !ZU.heal && zuId(t, t.bacc || t.acc)) return false; return prev.apply(this, arguments); })(dupSimilar);
 healFind = (prev => function(){ ZU.heal = true; try{ return prev.apply(this, arguments); } finally { ZU.heal = false; } })(healFind);
 // Ein eigener Eintrag mit bekannter Bankzeile wird nie durch eine andere Bankzeile ersetzt
 dupLow = (prev => t => !(t.bkd && Object.keys(t.bkd).length) && prev(t))(dupLow);

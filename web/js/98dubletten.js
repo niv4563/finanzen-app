@@ -31,8 +31,9 @@ fiPlan = (prev => function(P, accOf, catOf){
   const trCat = c => !c || /^über(träge|trag)|^transfer/i.test(c) || catOf?.[c] === '_offen';
   for(const r of X.rows){ if(r.m || !r.acc) continue; const S2 = X.perAcc[r.a.key];
     // Übertrag: Gegenbuchung ist schon in der App
-    if(!r.x.tr && trCat(r.x.cat)){
-      const g = txOfAmt(r.x.sa).find(t => !t.planned && (t.bacc || t.acc) !== r.acc && own.has(t.bacc || t.acc) && Math.abs(dupVal(t) + r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 3 && (isTr(t) || !t.c || t.c === '_offen'));
+    const card = id => { const A = D.accounts.find(q => q.id === id); return !!A && accGrp(A) === 'karte'; };
+    if(!r.x.tr && trCat(r.x.cat) && !bxShop(r.x.raw || r.x.text, card(r.acc))){
+      const g = txOfAmt(r.x.sa).find(t => !t.planned && (t.bacc || t.acc) !== r.acc && own.has(t.bacc || t.acc) && Math.abs(dupVal(t) + r.x.sa) < 0.011 && Math.abs(bkDayDiff(t.d, r.x.d)) <= 3 && (isTr(t) || !t.c || t.c === '_offen') && (!t.imp || !bxShop(t.n, card(t.bacc || t.acc))));
       if(g){ r.x.tr = true; r.cat = BK_TRANSFER; r.gegen = g.bacc || g.acc; S2.tr++; }
     }
     // vielleicht schon vorhanden
