@@ -9,10 +9,10 @@ fiPreview = (prev => function(P, accOf, catOf){ const r = prev.apply(this, argum
   try{ const need = [];
     for(const a of P.accs || []){ const acc = accOf?.[a.key]; if(!acc || acc === '_new' || need.some(x => x.acc === acc)) continue;
       if(typeof bkEndSaldo === 'function' && bkEndSaldo(a.list, a)) continue;                       // Datei bringt eigenen Stand mit
-      const A = D.accounts.find(x => x.id === acc); if(!A) continue; const an = D.bal?.[acc];
+      const A = D.accounts.find(x => x.id === acc); if(!A) continue; const an = D.bal?.[acc]; if(an?.ok) continue;      // einmal eingetragen genügt (2.4.0)
       need.push({ acc, name: A.name, cur: accCur(A), last: an ? `zuletzt ${chf(an.v)} per ${an.d.split('-').reverse().join('.')}` : 'noch kein Stand eingetragen' }); }
-    if(need.length){ const box = $('#dlg .fiprev'); const h = `<div class="card" id="isbox" style="margin:10px 0 0;padding:10px 12px"><b>Kontostand heute (freiwillig)</b>
-      <p class="small muted" style="margin:2px 0 8px">Diese Datei enthält keinen Kontostand. Trag den Stand ein, den dein E-Banking heute zeigt – dann stimmt das Konto in der App genau und bleibt bei jedem weiteren Import richtig.</p>
+    if(need.length){ const box = $('#dlg .fiprev'); const h = `<div class="card" id="isbox" style="margin:10px 0 0;padding:10px 12px"><b>Kontostand heute – nur dieses eine Mal</b>
+      <p class="small muted" style="margin:2px 0 8px">Diese Datei enthält keinen Kontostand. Trag den Stand ein, den dein E-Banking heute zeigt – danach rechnet die App selbst weiter und fragt nicht mehr.</p>
       ${need.map(x => `<label class="f">${esc(x.name)} <span class="small muted">(${esc(x.last)})</span><input inputmode="decimal" data-isacc="${esc(x.acc)}" placeholder="${esc(x.cur)} …"></label>`).join('')}</div>`;
       if(box) box.insertAdjacentHTML('afterend', h); } }catch(e){ console.warn('is', e); }
   return r; })(fiPreview);
@@ -23,7 +23,7 @@ document.addEventListener('click', e => { const ok = e.target.closest('#dlg [dat
 fiApply = (prev => function(){ const r = prev.apply(this, arguments);
   try{ const w = IS.want; IS.want = null;
     if(w && typeof ksApply === 'function'){ const msg = [];
-      for(const [acc, v] of Object.entries(w)){ const x = ksApply(acc, v, todayIso()); if(x) msg.push(`${x.a.name}: ${chf(v)}${x.diff ? ` (Anfangsstand ${x.diff > 0 ? '+' : '−'}${chf(Math.abs(x.diff))})` : ''}`); }
+      for(const [acc, v] of Object.entries(w)){ const x = ksApply(acc, v, todayIso()); if(x) x.anchor.full = 1; if(x) msg.push(`${x.a.name}: ${chf(v)}${x.diff ? ` (Anfangsstand ${x.diff > 0 ? '+' : '−'}${chf(Math.abs(x.diff))})` : ''}`); }
       calc(); save(); render(); if(msg.length) setTimeout(() => toastMsg('Kontostand übernommen – ' + msg.join(' · ')), 400); } }catch(e){ console.warn('is', e); }
   return r; })(fiApply);
 

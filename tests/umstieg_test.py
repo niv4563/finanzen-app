@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
     p.clock.install(time=datetime.datetime(2026, 11, 30, 19, 0, 0))
     p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(1500)
-    p.evaluate("""()=>{ D = blank(); const acc=(id,name,grp)=>({id,name,kind:'asset',grp,cur:'CHF',rate:0,startYm:'2026-01',start:0,out:0,outM:{},abos:false});
+    p.evaluate("""()=>{ D=blank(); (D.flags??={}).cls1=true; const acc=(id,name,grp)=>({id,name,kind:'asset',grp,cur:'CHF',rate:0,startYm:'2026-01',start:0,out:0,outM:{},abos:false});
       const m=D.accounts.find(a=>a.id==='pf'); if(m) Object.assign(m,{name:'Testkonto Privat',start:0,startYm:'2026-01'}); else D.accounts.push(acc('pf','Testkonto Privat','alltag'));
       D.accounts=D.accounts.filter(a=>a.id==='pf'||a.main); D.accounts.push(acc('sp','Testkonto Sparen','sparen'),acc('bar','Bargeld','alltag'));
       calc(); S.view='start'; render(); }""")

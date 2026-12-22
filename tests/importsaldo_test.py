@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
     p.clock.install(time=datetime.datetime(2026, 12, 21, 19, 0, 0))
     p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(1500)
-    p.evaluate("""()=>{ D = blank(); const acc=(id,name,start,ym)=>({id,name,kind:'asset',grp:'alltag',cur:'CHF',rate:0,startYm:ym,start,out:0,outM:{},abos:false});
+    p.evaluate("""()=>{ D=blank(); (D.flags??={}).cls1=true; const acc=(id,name,start,ym)=>({id,name,kind:'asset',grp:'alltag',cur:'CHF',rate:0,startYm:ym,start,out:0,outM:{},abos:false});
       D.accounts.push(acc('pa','Testkonto A',0,'2026-01'), acc('pb','Testkonto B',500,'2026-12'), acc('pc','Testkonto C',0,'2026-01'));
       D.bal = {pa:{d:'2026-12-21', v:1000, src:'hand', ids:[]}};   // Stand am 21.12. eingetragen, bevor die Datei hochgeladen wurde
       calc(); S.view='import'; render(); }""")

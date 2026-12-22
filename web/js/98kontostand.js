@@ -16,7 +16,7 @@ function ksCalcAt(a, d){                                  // was die App am Tag 
   const today = todayIso(); if(d >= today) return +accValRaw(a) || 0;
   try{ const M = kvDaily([a], d, d); const v = M.get(d); if(v != null) return v / (kvRate(a) || 1); }catch(e){}
   return +accValRaw(a) || 0; }
-function ksAnchor(id, d, v){ return { d, v, at: new Date().toISOString(), ids: D.tx.filter(t => t.d === d).map(t => t.id) }; }
+function ksAnchor(id, d, v){ return { d, v, ok: 1, at: new Date().toISOString(), ids: D.tx.filter(t => t.d === d).map(t => t.id) }; }
 // Buchungen am Stichtag, die beim Eintragen noch nicht da waren, zählen dazu (äusserste Schicht, beim ersten Zeichnen gesetzt)
 function ksWrapBank(prev){ return function(accId){ const b = prev.apply(this, arguments), an = D?.bal?.[accId];
   if(!b || !an || !Array.isArray(an.ids) || an.src === 'wallet' || an.d > todayIso()) return b; const known = new Set(an.ids); let v = b.v, n = 0;

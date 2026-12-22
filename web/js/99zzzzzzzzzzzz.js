@@ -120,7 +120,7 @@ bkApply = (prev => function(results, opt){
     // Abgleich mit der Bank
     const acc = U.acc, A = D.accounts.find(a=>a.id===acc), today = todayIso(), app = balAt(acc, today);
     let bank = U.bank, src = 'app', diff = NaN, dups = [];
-    if(isFinite(bank)){ diff = r2(bank - (app ?? 0)); D.bal[acc] = {d:today, v:r2(bank)}; src = 'eingabe'; }
+    if(isFinite(bank)){ diff = r2(bank - (app ?? 0)); D.bal[acc] = ksAnchor(acc, today, r2(bank)); src = 'eingabe'; }
     else if(D.bal?.[acc] && JSON.stringify(D.bal[acc])!==balBefore){ src = 'datei'; }
     else if(D.bal?.[acc]){ src = 'bisher'; }
     // mögliche Doppelte im gewählten Konto (gleicher Betrag, höchstens 3 Tage auseinander, verschiedene Herkunft)

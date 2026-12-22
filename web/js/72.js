@@ -83,7 +83,7 @@ document.addEventListener('click', e=>{ const a = e.target.closest('[data-act="c
 // Einmal nach dem Update: falsch eingeordnete Kategorien zum Bestätigen zeigen
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked && !D.flags?.cls1 && !$('#dlg').open && !S._clsAsked){ S._clsAsked = true;
-    setTimeout(()=>{ if(!D || S.locked || $('#dlg').open) return; (D.flags ??= {}).cls1 = true; save(); catAutoDialog(true); }, 1200); } }catch(e){} return r; })(render);
+    setTimeout(()=>{ if(!D || S.locked || $('#dlg').open || D.flags?.cls1) return; (D.flags ??= {}).cls1 = true; save(); catAutoDialog(true); }, 1200); } }catch(e){} return r; })(render);
 
 /* ---- Seite «Kategorien ordnen» (Baum) ---- */
 TITLES.mbw = 'Kategorien ordnen';

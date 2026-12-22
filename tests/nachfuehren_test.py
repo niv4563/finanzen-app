@@ -16,7 +16,7 @@ def check(name, cond, detail=''):
     else: fails.append(name); print('FEHLER', name, str(detail)[:500])
 val = lambda p, id: p.evaluate("(id)=>accValRaw(D.accounts.find(a=>a.id===id))", id)
 near = lambda a, b: abs(a - b) < 0.005
-SEED = """()=>{ const g=document.querySelector('#dlg'); if(g&&g.open) g.close(); D = blank();
+SEED = """()=>{ const g=document.querySelector('#dlg'); if(g&&g.open) g.close(); D=blank(); (D.flags??={}).cls1=true; S.abLater=true;
   const acc=(id,name,cur)=>({id,name,kind:'asset',grp:'alltag',cur:cur||'CHF',rate:0,startYm:'2026-01',start:0,out:0,outM:{},abos:false});
   D.accounts.push(acc('pa','Testkonto A'), acc('pd','Testkonto D'), acc('pe','Testkonto E'), acc('pz','Testkonto F'));
   const b=(id,d,sa,k)=>({id,d,c:sa>0?'_inc':'_offen',a:Math.abs(sa),sa,n:'TEST '+id,src:'bank',imp:true,bacc:k,acc:mainAcc().id,fi:1});
