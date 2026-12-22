@@ -49,6 +49,11 @@ var txOfAmt = v => txIdx().byAmt[Math.round(Math.abs(+v) * 100)] || [];
 var bxN = s => bkNorm(String(s || ''));
 var bxIban = s => String(s || '').replace(/[\s"=]/g, '').toUpperCase();
 function bxMeta(rows, hi){ const m = {}; for(const r of rows.slice(0, hi)){ const k = String(r[0] || '').replace(/[:\s]+$/, '').trim(); if(k) m[bxN(k)] = String(r[1] ?? '').replace(/^="?|"$/g, '').trim(); } return m; }
+// Kartennummer aus dem Kopf der Datei, egal in welcher Spalte und Schreibweise; nie die Nummer des Kartenkontos
+function bxCard(head, meta){
+  for(const r of head){ const i = r.findIndex(c => /^\s*(karte|karten-?\s?(nummer|nr\.?)|card( number)?)\s*:?\s*$/i.test(String(c))); if(i < 0) continue; const v = r.slice(i + 1).join(' '), m = v.match(/(?:[\dXx*•#]{4}[\s-]?){3}(\d{4})(?!\d)/); if(m) return m[1]; if(v.trim()) return v; }
+  for(const r of head) for(const c of r){ const m = String(c).match(/(?:[Xx*•#]{4}[\s-]?){2,3}(\d{4})(?!\d)/) || String(c).match(/\d{4}[\s-]?(?:\d{2}[Xx*•#]{2}|[Xx*•#]{4})[\s-]?[Xx*•#]{4}[\s-]?(\d{4})(?!\d)/); if(m) return m[1]; }
+  return String(meta.karte || ''); }
 function bxParse(name, text){
   const rows = parseCSV(text); if(!rows.length) return null;
   const hi = rows.findIndex(r => r.length >= 4 && r.some(c => /^(datum|buchungsdatum|abschlussdatum|datum des beginns|rechnungsperiode)$/i.test(String(c).trim())));
@@ -69,8 +74,8 @@ function bxParse(name, text){
     const cD = col('datum'), cT = col('avisierungstext'), cG = col('gutschrift in chf', 'gutschrift'), cL = col('lastschrift in chf', 'lastschrift'), cK = col('kategorie');
     for(const r of body) push({d:csvDate(r[cD]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
   } else if(col('buchungsdetails') >= 0){  // PostFinance Kreditkarte
-    const kk = String(meta.kartenkonto || '').replace(/\D/g, ''), karte = String(meta.karte || ''), last4 = (karte.match(/(\d{4})\s*\S*\s*(?:PostFinance|Visa|Master|Card)/i) || karte.match(/(\d{4})(?!.*\d{4})/) || [])[1] || '';
-    A = {key:'id:' + kk + (last4 ? '-' + last4 : ''), name:'Kreditkarte …' + (last4 || kk.slice(-4)), cur:'CHF', art:'Kreditkarte', bank:'PostFinance', last4};
+    const kk = String(meta.kartenkonto || '').replace(/\D/g, ''), karte = bxCard(rows.slice(0, hi), meta), last4 = /^\d{4}$/.test(karte) ? karte : (karte.match(/(\d{4})\s*\S*\s*(?:PostFinance|Visa|Master|Card)/i) || karte.match(/(\d{4})(?!.*\d{4})/) || [])[1] || '';
+    A = {key:'id:' + kk + (last4 ? '-' + last4 : ''), name:'Kreditkarte …' + (last4 || kk.slice(-4)), cur:'CHF', art:'Kreditkarte', bank:'PostFinance', last4, ...(last4 ? {} : {noCard:1})};
     const cE = col('einkaufsdatum'), cB = col('buchungsdatum'), cT = col('buchungsdetails'), cG = col('gutschrift in chf'), cL = col('lastschrift in chf'), cK = col('kategorie');
     for(const r of body) push({d:csvDate(r[cE]) || csvDate(r[cB]), d2:csvDate(r[cB]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
   } else if(col('datum des beginns') >= 0 && col('status') >= 0){  // Revolut
@@ -146,7 +151,8 @@ function bxJoin(ex, A){
   ex.list = out; ex.file += ', ' + A.file; if(A.endDate && (!ex.endDate || A.endDate > ex.endDate)){ ex.endDate = A.endDate; ex.endSaldo = A.endSaldo; } }
 function bxBuild(results){
   const P = {accs:[], rec:[]};
-  for(const A of results){ const ex = P.accs.find(b => b.key === A.key); if(ex) bxJoin(ex, A); else P.accs.push(A); }
+  for(const A of results){ if(A.noCard && P.accs.some(b => b.key === A.key)){ const n = P.accs.filter(b => b.noCard).length + 1; A.key += '#' + n; A.name += ' (' + n + ')'; }   // ohne Kartennummer nie zwei Dateien zusammenlegen
+    const ex = P.accs.find(b => b.key === A.key); if(ex) bxJoin(ex, A); else P.accs.push(A); }
   bxTransfers(P);
   for(const a of P.accs) for(const x of a.list){ if(x.tr) x.cat = ''; }
   P.rec = bxRecurring(P);

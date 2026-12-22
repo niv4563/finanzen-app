@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.6.1
+
+**Kreditkarten-Auszüge aus Excel, pro Karte eine Datei.**
+- Der Neuaufbau und «Bankdatei hochladen» lesen Excel-Dateien (.xlsx) genau gleich wie CSV-Dateien. Mehrere Dateien zusammen sind möglich.
+- **Zwei Kreditkarten:** Jede Datei wird an der Kartennummer im Kopf erkannt und kommt auf ihre eigene Karte, auch wenn beide zum gleichen Kartenkonto gehören. Fehlt die Nummer, werden Dateien nie still zusammengelegt.
+- **Fehler behoben:** Beim normalen Hochladen ging die Kartennummer aus Excel-Dateien verloren. Die Buchungen landeten im gewählten Konto.
+- Altes Excel-Format (.xls): Die App sagt, was zu tun ist.
+- Neue Testreihe `excel` (22 Prüfungen, erfundene Daten).
+
 ## 2.6.0
 
 **Absicherung: geprüfte Monate, tägliche Sicherung, Kontoauszug als XML oder ZIP.**
