@@ -62,11 +62,12 @@ try:
     check('E6 Einrichtcode gilt nur einmal', roh('/v1/einrichten', 'POST', {'code': code.replace('-', '')})[0] == 403)
     A.evaluate('()=>nasInvite()'); A.wait_for_selector('#nascd', timeout=8000); c2 = A.inner_text('#nascd')
     if shot: A.screenshot(path=shot + '1.png')
+    B.evaluate("()=>{ window.KLAR=[]; const f=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(/Testladen|Testkonto/.test(v)) KLAR.push(k); return f.apply(this,arguments); }; }")
     B.evaluate('()=>nasJoinDialog()'); B.fill('#nash', HOST); B.fill('#nasc', c2); B.fill('#nasp', '123456789012'); B.fill('#nasq', '123456789012'); B.click('#dlg [data-dlg=ok]'); B.wait_for_timeout(100); check('E7 PC: nur Ziffern als Passwort reichen nicht', 'Buchstaben' in B.inner_text('#nase'))
     B.fill('#nasp', 'erfundenes Testwort 7'); B.fill('#nasq', 'erfundenes Testwort 7'); 
     if shot: B.screenshot(path=shot + '2.png')
     B.click('#dlg [data-dlg=ok]'); check('E8 PC mit Code verbunden, gleicher Stand, gleicher Kontostand', bis(lambda: B.evaluate('()=>!!D&&nasOn()') and gleich()) is not None and st(B)['pk'] == a0['pk'], (st(A), B.evaluate('()=>!!D')))
-    shut(A); shut(B); check('E9 PC-Daten verschlüsselt gespeichert, kein Klartext im Browser', B.evaluate("()=>{ const t=JSON.stringify({...localStorage}); return !t.includes('Testladen')&&!t.includes(nasParse(SYNCCODE).k)&&!!localStorage.getItem(ENC_KEY); }"))
+    bis(lambda: B.evaluate('()=>!!localStorage.getItem(ENC_KEY)&&!document.querySelector("#dlg").open')); shut(A); shut(B); check('E9a Zu keinem Zeitpunkt Klartext geschrieben', B.evaluate('()=>KLAR.length') == 0, B.evaluate('()=>KLAR')); check('E9 PC-Daten verschlüsselt gespeichert, kein Klartext im Browser', B.evaluate("()=>{ const t=JSON.stringify({...localStorage}); return !t.includes('Testladen')&&!t.includes(nasParse(SYNCCODE).k)&&!!localStorage.getItem(ENC_KEY); }"))
     check('E10 Derselbe Code ein zweites Mal: abgelehnt', B.evaluate("async(c)=>{ const x=await nasDerive(nasNorm(c)); return nasCall({h:nasParse(SYNCCODE).h},'/v1/beitreten',{m:'POST',b:{id:x.id,beweis:x.beweis}}).then(()=>'ja',e=>e.s); }", c2) == 403)
     # --- Tempo und Gleichstand
     A.wait_for_timeout(1500); r0 = st(A)['rev']; A.wait_for_timeout(5000); check('S1 Ohne Änderung kein Hin und Her zwischen den Geräten', st(A)['rev'] == r0 and st(B)['rev'] == r0, (r0, st(A), st(B)))

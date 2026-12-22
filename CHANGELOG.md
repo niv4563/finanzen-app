@@ -11,7 +11,7 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 - **Ohne Verbindung weiterarbeiten:** Beide Geräte behalten ihre Kopie und gleichen später ab. Gleichzeitige Änderungen gehen nicht verloren. Ist derselbe Betrag auf beiden Geräten verschieden geändert, fragt die App.
 - **Kontostände beim Abgleich:** werden immer als Ganzes übernommen. Dieselbe Bankdatei auf beiden Geräten ergibt keine doppelten Buchungen.
 - Dienst, Vorlage und Anleitung liegen im Ordner `nas`. Wer das NAS nicht einrichtet, merkt keinen Unterschied.
-- Neue Testreihe `nas` (44 Prüfungen mit zwei Browsern und dem echten Dienst, erfundene Daten).
+- Neue Testreihe `nas` (45 Prüfungen mit zwei Browsern und dem echten Dienst, erfundene Daten).
 
 ## 2.6.1
 
