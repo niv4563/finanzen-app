@@ -37,3 +37,7 @@
 #dlgbody .keli .in{display:block;width:100%;min-height:48px;margin-top:4px;box-sizing:border-box}
 .nbres{display:flex;gap:10px;align-items:flex-start}
 #dlgbody select[data-sgn]{display:block;width:100%;min-height:44px;margin-top:6px}
+/* Gemeinsamer Speicher (2.7.0) */
+.nasst::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--muted,#6b7570)}
+.nasst.ok::before{background:var(--good,#1f7a4d)}.nasst.warn::before{background:#c27a10}.nasst.bad::before{background:var(--bad,#b3261e)}
+.nascode{font:600 19px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;margin:0 0 10px;user-select:all}

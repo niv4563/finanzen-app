@@ -1,0 +1,36 @@
+# Finanzen auf dem eigenen NAS. Von aussen nicht erreichbar: kein offener Port, Zugang nur über das private Tailscale-Netz.
+services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: finanzen-netz
+    hostname: finanzen
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+      - TS_AUTH_ONCE=true
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_SERVE_CONFIG=/config/serve.json
+      - TS_USERSPACE=true
+    volumes:
+      - ./tailscale:/var/lib/tailscale
+      - ./serve:/config:ro
+    security_opt: ["no-new-privileges:true"]
+  speicher:
+    image: node:22-alpine
+    container_name: finanzen-speicher
+    restart: unless-stopped
+    depends_on: [tailscale]
+    network_mode: "service:tailscale"
+    command: ["node", "/app/server.js"]
+    environment:
+      - DATEN=/daten
+      - HOST=127.0.0.1
+      - PORT=8080
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./daten:/daten
+    read_only: true
+    cap_drop: ["ALL"]
+    cap_add: ["DAC_OVERRIDE"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
