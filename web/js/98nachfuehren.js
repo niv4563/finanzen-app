@@ -37,7 +37,7 @@ const nfAccs = x => [...new Set([x.acc, x.toAcc].filter(Boolean))], nfHandCounts
 // Bankdatei – erkennt der Bankabgleich die Zeile als «schon da».)
 function nfBankOf(x){ const M = [];
   for(const acc of nfAccs(x)){ const e = txEffect(x, acc); if(!e) continue;
-    const t = D.tx.filter(t => t !== x && t.imp && t.src === 'bank' && (t.bacc || t.acc) === acc && Math.abs((+t.sa || 0) - e) < 0.011 && Math.abs(bkDayDiff(t.d, x.d)) <= 3)
+    const t = D.tx.filter(t => t !== x && t.imp && t.src === 'bank' && (t.bacc || t.acc) === acc && Math.abs((+t.sa || 0) - e) < 0.011 && Math.abs(bkDayDiff(t.d, x.d)) <= 3 && !t.hand)
       .sort((p, q) => Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d)))[0];
     if(t) M.push({ acc, t }); }
   return M; }
@@ -52,6 +52,7 @@ function nfMerge(x, M){ const at = new Date().toISOString();
   // Übertrag: der eigene Eintrag bleibt (er kennt beide Konten), die Bankzeile kommt ins Archiv. Datum und Text der Bank
   // gehen über. Auf dem Bankkonto zählt er genau dann, wenn die Bankzeile dort gezählt hat.
   x.d = M[0].t.d; if(!x.n) x.n = M[0].t.n;
+  for(const { t, acc } of M){ const z = zuId(t, acc); if(z) (x.bkd ??= {})[acc] = z.k ? z : { ...z, k: zuKey(t.n) }; }
   for(const acc of nfAccs(x)){ const an = D.bal?.[acc], m = M.find(q => q.acc === acc); if(!an) continue;
     const was = m ? !!(an.late && m.t.id in an.late) : nfHandCounts(an);
     if(m && Array.isArray(an.ids) && an.ids.includes(m.t.id)) an.ids.push(x.id);
