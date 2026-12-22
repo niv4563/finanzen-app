@@ -11,7 +11,7 @@ function stMap(accs){
   const want = new Set(accs), by = {}, today = todayIso(), out = new Map();
   D.tx.forEach((t, i) => { if(!t.d || t.planned || t.vorm) return; for(const id of new Set([stAcc(t), t.toAcc])) if(id && want.has(id)) (by[id] ??= []).push({ t, i }); });
   for(const [id, L] of Object.entries(by)){ const a = D.accounts.find(x => x.id === id); if(!a) continue;
-    const days = new Map(); for(const o of L) (days.get(o.t.d) || days.set(o.t.d, []).get(o.t.d)).push(o);
+    const ab = D.buch?.[id]?.from || ''; const days = new Map(); for(const o of L) if(o.t.d >= ab) (days.get(o.t.d) || days.set(o.t.d, []).get(o.t.d)).push(o);
     const now = Math.round((+accValRaw(a) || 0) * 100), K = [...days.keys()].sort(), put = (t, v, x) => { const s = t.bkd?.[id]?.s; out.set(t.id + '|' + id, { v: v / 100, ok: !x.soon && s != null && Math.abs(Math.round(s * 100) - v) < 1, ...x }); };
     let cur = now, n = 0;
     for(const d of K.filter(d => d <= today).reverse()) for(const { t } of stSortDay(days.get(d), id)){ const e = Math.round(nfEff(t, id) * 100); if(!e && stAcc(t) !== id) continue;

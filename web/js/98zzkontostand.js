@@ -17,22 +17,23 @@ abDialog = function(){
   const open = abMissing(), more = activeAccs().filter(a => !a.archived && !open.includes(a) && (D.bal?.[a.id] || D.tx.some(t => txEffect(t, a.id))) && !(typeof isL3 === 'function' && isL3(a) && !l3Vis())), accs = [...open, ...more];
   const row = a => { const cur = accCur(a), an = D.bal?.[a.id], hide = typeof availAccs === 'function' && !availAccs().includes(a) && !l2Vis();
     return `<div class="li keli"><div class="sp"><b>${esc(a.name)}</b><div class="small muted">${open.includes(a) ? 'App rechnet' : an?.src === 'datei' ? '✓ aus der Bankdatei' : '✓ eingetragen'}: ${hide ? '•••••' : `${esc(cur)} ${chf(accValRaw(a))}`}${hide || !open.includes(a) ? '' : ` <button type="button" class="btn sm ghost" data-keok="${esc(a.id)}">stimmt</button>`}</div></div>
-      <input class="in" inputmode="decimal" id="ab_${esc(a.id)}" placeholder="${esc(cur)}" aria-label="Kontostand ${esc(a.name)} in ${esc(cur)}"></div>`; };
+      <input class="in" inputmode="decimal" id="ab_${esc(a.id)}" placeholder="${esc(cur)}" aria-label="Kontostand ${esc(a.name)} in ${esc(cur)}">${accGrp(a) === 'karte' || a.kind === 'debt' ? sgnSel(a.id, (+accValRaw(a) || -1) < 0) : ''}</div>`; };
   dialog(`<h3>Wie viel ist jetzt auf deinen Konten?</h3>
-    <p class="small muted" style="margin-top:-6px">Trag ein, was dein E-Banking <b>jetzt</b> zeigt (Schulden mit Minus, Bargeld gezählt). <b>Nur dieses eine Mal</b> – danach rechnet die App mit jeder Buchung selbst weiter.</p>
+    <p class="small muted" style="margin-top:-6px">Trag ein, was dein E-Banking <b>jetzt</b> zeigt (Bargeld gezählt). <b>Nur dieses eine Mal</b> – danach rechnet die App mit jeder Buchung selbst weiter.</p>
     <div class="list">${open.map(row).join('') || '<p class="small">✓ Alle Kontostände sind eingetragen.</p>'}</div>
     ${more.length ? `<details style="margin-top:10px"${open.length ? '' : ' open'}><summary class="small">Schon eingetragene Stände korrigieren (${more.length})</summary><div class="list">${more.map(row).join('')}</div></details>` : ''}
     <details class="small" style="margin-top:8px"><summary>Der Stand ist von einem anderen Tag</summary><label class="f">Stand am Ende von<input id="abd" type="date" value="${todayIso()}" max="${todayIso()}"></label></details>
+    <p class="small">Stimmen auch die Buchungen nicht? <button type="button" class="btn sm ghost" data-act="nbopen">Sauber neu aufbauen</button></p>
     <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">Speichern</button></div>`,
   k => { if(k !== 'ok') return; const d = val('abd') || todayIso(), W = []; let bad = null;
-    for(const a of accs){ const el = document.getElementById('ab_' + a.id); if(!el || !el.value.trim()) continue; const v = parseNum(el.value); if(isNaN(v)){ el.style.borderColor = 'var(--bad)'; bad ??= el; } else W.push([a.id, v]); }
+    for(const a of accs){ const el = document.getElementById('ab_' + a.id); if(!el || !el.value.trim()) continue; const v = sgnVal(a.id, parseNum(el.value)); if(isNaN(v)){ el.style.borderColor = 'var(--bad)'; bad ??= el; } else W.push([a.id, v]); }
     if(bad){ bad.focus(); toastMsg('Bitte einen gültigen Betrag eintragen.'); return false; }
     if(!W.length){ toastMsg('Bitte mindestens einen Kontostand eintragen.'); return false; }
     S.undo = { snap: JSON.stringify(D), label: 'Kontostände' }; for(const [id, v] of W) ksApply(id, v, d);
     try{ if(typeof _atC === 'object') _atC.clear(); }catch(e){} calc(); save(); const left = abMissing().length;
     setTimeout(() => { render(); toastMsg(W.length + (W.length > 1 ? ' Kontostände' : ' Kontostand') + ' übernommen.' + (left ? ` Bei ${left} ${left > 1 ? 'Konten' : 'Konto'} fehlt er noch.` : ' Die App rechnet ab jetzt selbst weiter.')); }, 50); }); };
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-keok]'); if(!b || !D) return; e.preventDefault(); e.stopPropagation();
-  const a = D.accounts.find(x => x.id === b.dataset.keok), el = document.getElementById('ab_' + b.dataset.keok); if(a && el) el.value = chf(accValRaw(a)); }, true);
+  const a = D.accounts.find(x => x.id === b.dataset.keok), el = document.getElementById('ab_' + b.dataset.keok); if(a && el){ const v = +accValRaw(a) || 0, s = document.querySelector(`#dlgbody [data-sgn="${CSS.escape(a.id)}"]`); el.value = chf(s ? Math.abs(v) : v); if(s) s.value = v < 0 ? '-' : '+'; } }, true);
 // Beim Öffnen der App von selbst fragen – einmal pro Start, nur solange etwas fehlt
 var KE = { asked: false, t: 0 };
 render = (prev => function(){ const r = prev.apply(this, arguments);

@@ -26,9 +26,17 @@ function ggLearn(){                                          // Text → Gegenko
     const g = txOfAmt(v).find(o => o !== t && !o.gg && !o.planned && ggHome(o) !== ggHome(t) && Math.abs(dupVal(o) + v) < 0.011 && Math.abs(bkDayDiff(o.d, t.d)) <= 4 && isTr(o)); if(g){ const m = n[key] ??= {}; m[ggHome(g)] = (m[ggHome(g)] || 0) + 1; } }
   const m = {}; for(const [key, c] of Object.entries(n)){ const L = Object.entries(c); if(L.length === 1 && L[0][1] >= 2 && !no.has(key)) m[key] = L[0][0]; }
   GG.lk = k; GG.ltx = D.tx; return GG.lm = m; }
+// Mehrere Kreditkarten: Alle Ladungen tragen bei PostFinance dieselbe Zielnummer – die Karte steht nicht im Text. Sicher ist es nur,
+// wenn die Ladung in der Datei einer Karte steht. Sonst '' = nachfragen, nie raten.
+const ggCards = own => D.accounts.filter(a => !a.archived && a.id !== own && accGrp(a) === 'karte' && !isLoanAcc(a));
+const ggMulti = t => t.imp && +t.sa < 0 && GG_LOAD.test(ggText(t)) && ggCards(ggHome(t)).length > 1;
+const ggK = t => ggHome(t) + '|' + ggKey(ggText(t)) + (ggMulti(t) ? '|' + t.id : '');
+function ggCardOf(t){ const C = new Set(ggCards(ggHome(t)).map(a => a.id)), L = txOfAmt(t.sa).filter(x => x.imp && !x.gg && C.has(ggHome(x)) && Math.abs(+x.sa + +t.sa) < 0.011 && Math.abs(bkDayDiff(x.d, t.d)) <= 5 && (isTr(x) || GG_LOAD.test(ggText(x))));
+  const S2 = new Set(L.map(ggHome)); return S2.size === 1 ? [...S2][0] : ''; }
 function ggTarget(t){                                        // Konto-ID, '' = unklar, null = kein Übertrag
-  const own = ggHome(t), good = id => id && id !== own && ggAcc(id) ? id : '', text = ggText(t), key = own + '|' + ggKey(text), pick = D.settings.ggMap?.[key];
+  const own = ggHome(t), good = id => id && id !== own && ggAcc(id) ? id : '', text = ggText(t), key = ggK(t), pick = D.settings.ggMap?.[key];
   if(good(t.ggo)) return t.ggo; if(pick === '-') return null; if(good(pick)) return pick;
+  if(ggMulti(t)) return ggCardOf(t);
   if(isTr(t) && good(t.toAcc)) return t.toAcc;
   const raw = bxIban(text); for(const [k, id] of Object.entries(D.accMap || {})) if(/^id:[A-Z]{2}\d{2}[A-Z0-9]{8,}$/.test(k) && raw.includes(k.slice(3)) && good(id)) return id;
   if(!ggHint(t)) return null;
@@ -51,6 +59,7 @@ function ggSync(){
     if(why){ ggArch(g, why); if(o && why === 'geändert') delete o.ggd; R.weg.push(g); } }
   // 2. fehlende anlegen
   const O = D.tx.filter(t => ggOrigin(t) && t.d >= from && t.d <= today && fxCurOf(ggHome(t)) === 'CHF').sort((a, b) => a.d.localeCompare(b.d)), used = new Set();
+  for(const o of O) if(o.c === '_offen' && GG_LOAD.test(ggText(o))){ o.c = BK_TRANSFER; o.a = 0; }     // Kartenladung ist nie eine Ausgabe
   const Q = O.map(o => ({ o, b: ggTarget(o) })).filter(q => q.b !== null);
   // Paare bilden: jede Buchung gehört höchstens zu einem Übertrag; feste Paare (t.gg) zuerst, dann das nächste Datum
   const by = new Map(Q.map(q => [q.o.id, q])), pair = (o, c, accC) => { used.add(o.id + '|' + ggHome(o)); used.add(c.id + '|' + accC); const p = by.get(o.id), q = by.get(c.id); if(p) p.has = c; if(q) q.has = o; };
@@ -82,7 +91,7 @@ fiApply = (prev => function(P, X){
     GG.last = ggSync(); GG.offen = GG.last.offen.length; if(GG.last.neu.length || GG.last.weg.length){ calc(); save(); if(S.undo) S.undo.snap = snap; } }catch(e){ console.warn('gg', e); }
   return out; })(fiApply);
 function ggAskHtml(L){                                       // unklare Überträge: einmal fragen, merken
-  const by = {}; for(const o of L) (by[ggHome(o) + '|' + ggKey(ggText(o))] ??= []).push(o);
+  const by = {}; for(const o of L) (by[ggK(o)] ??= []).push(o);
   return Object.entries(by).slice(0, 8).map(([k, q]) => { const o = q.at(-1); return `<div class="li small ggask"><span class="sp"><b>${esc(accName(ggHome(o)))}</b> ${esc(dShort(o.d))} · CHF ${chf(o.sa)}<em class="muted" style="display:block;font-style:normal">${esc(String(o.n || '').slice(0, 60))}${q.length > 1 ? ` · ${q.length}×` : ''}</em></span>
     <select data-ggmap="${esc(k)}" aria-label="Anderes Konto"><option value="">Welches Konto?</option>${activeAccs().filter(a => a.id !== ggHome(o)).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}<option value="-">Kein eigenes Konto</option></select></div>`; }).join(''); }
 function ggInfo(R){

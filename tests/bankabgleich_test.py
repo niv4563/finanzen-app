@@ -116,7 +116,7 @@ with sync_playwright() as pw:
     # B5–B8: Überträge und regelmässige Zahlungen
     r = p.evaluate("(fs)=>{ const P = bxBuild(Object.entries(fs).map(([n,t])=>bxParse(n,t))); const g = (k, d, sa) => { const a = P.accs.find(a => a.key === k), x = a.list.find(x => x.d === d && x.sa === sa); return x && {tr:!!x.tr, cat:x.cat, gegen:x.gegen||''}; };"
                    " return {spA:g('id:CH000000000000000001A','2026-04-30',-100), spB:g('id:CH000000000000000002B','2026-04-30',100), mieteUbs:g('id:CH000000000000000001A','2026-06-01',900), mietePf:g('id:CH0000000000000000003','2026-06-01',-900),"
-                   " ladPf:g('id:CH0000000000000000003','2026-06-02',-300), ladKk:g('id:0000000000000004','2026-06-02',300), revKk:g('id:0000000000000004','2026-06-08',-50), revIn:g('revolut:CHF','2026-06-08',50), lohn:g('id:CH0000000000000000003','2026-06-05',5000),"
+                   " ladPf:g('id:CH0000000000000000003','2026-06-02',-300), ladKk:g('id:0000000000000004-9876','2026-06-02',300), revKk:g('id:0000000000000004-9876','2026-06-08',-50), revIn:g('revolut:CHF','2026-06-08',50), lohn:g('id:CH0000000000000000003','2026-06-05',5000),"
                    " rec:P.rec.map(x=>({name:x.name, amount:x.amount, day:x.day, tr:x.tr, von:x.von})) }; }", FILES)
     check('B5 Dauerauftrag aufs Sparkonto: beide Seiten Übertrag, Gegenkonto gesetzt', r['spA']['tr'] and r['spB']['tr'] and 'B' in r['spA']['gegen'], r)
     check('B6 Miete: PostFinance-Seite bleibt «Miete», Gutschrift aufs Hauskonto wird Übertrag', not r['mietePf']['tr'] and r['mietePf']['cat'] == 'Miete' and r['mieteUbs']['tr'], r)
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     acc = p.evaluate("()=>[...document.querySelectorAll('#dlg select[id^=fia]')].map(s=>s.value)")
     check('B9 Konten werden selbst erkannt (gleiche Buchungen bzw. Name)', acc[:1] == ['hh'] and 'rc' in acc and 're' in acc, acc)
     # restliche Konten zuordnen (erstes Mal)
-    p.evaluate("()=>{ const s=[...document.querySelectorAll('#dlg select[id^=fia]')]; const want={'id:CH000000000000000002B':'hs','id:CH0000000000000000003':'pf','id:0000000000000004':'kk'};"
+    p.evaluate("()=>{ const s=[...document.querySelectorAll('#dlg select[id^=fia]')]; const want={'id:CH000000000000000002B':'hs','id:CH0000000000000000003':'pf','id:0000000000000004-9876':'kk'};"
                " s.forEach((x,i)=>{ const k=S._bxP.accs[i].key; if(want[k]) x.value=want[k]; }); }")
     p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(1000)
     t = p.evaluate("()=>$('#dlg').innerText")
