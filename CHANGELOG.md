@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.7.0
+
+**Gemeinsamer Speicher auf dem eigenen NAS: Handy und PC auf demselben Stand.**
+- **Neu unter Einstellungen › Daten & Sicherheit:** «Gemeinsamer Speicher (NAS)». Beide Geräte greifen auf denselben Stand zu. Änderungen erscheinen nach wenigen Sekunden auf dem anderen Gerät.
+- **Sicher:** Verschlüsselt wird auf dem Gerät, das NAS kann nichts lesen. Jedes Gerät hat einen eigenen Zugang und lässt sich einzeln sperren. Nur mit App-Sperre, am PC mit einem Passwort ab 12 Zeichen. Der Zugang geht nur über HTTPS im privaten Tailscale-Netz.
+- **Gerät hinzufügen ohne Scannen:** einmaliger Code, 10 Minuten gültig.
+- **Ohne Verbindung weiterarbeiten:** Beide Geräte behalten ihre Kopie und gleichen später ab. Gleichzeitige Änderungen gehen nicht verloren. Ist derselbe Betrag auf beiden Geräten verschieden geändert, fragt die App.
+- **Kontostände beim Abgleich:** werden immer als Ganzes übernommen. Dieselbe Bankdatei auf beiden Geräten ergibt keine doppelten Buchungen.
+- Dienst, Vorlage und Anleitung liegen im Ordner `nas`. Wer das NAS nicht einrichtet, merkt keinen Unterschied.
+- Neue Testreihe `nas` (44 Prüfungen mit zwei Browsern und dem echten Dienst, erfundene Daten).
+
 ## 2.6.1
 
 **Kreditkarten-Auszüge aus Excel, pro Karte eine Datei.**
