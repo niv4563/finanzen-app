@@ -442,9 +442,9 @@ async function xlsxRead(buf){
   for(const r of rel.getElementsByTagNameNS('*','Relationship')) rmap[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/');
   const sheets=[];
   for(const s of wb.getElementsByTagNameNS('*','sheet')){ const rid=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'), doc=await xml(rmap[rid]); if(!doc) continue;
-    const rows=[]; for(const r of doc.getElementsByTagNameNS('*','row')){ const row=[]; for(const c of r.getElementsByTagNameNS('*','c')){ const ref=c.getAttribute('r'), col=ref.replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1, t=c.getAttribute('t');
+    const rows=[]; for(const r of doc.getElementsByTagNameNS('*','row')){ const row=[]; for(const c of r.getElementsByTagNameNS('*','c')){ const ref=c.getAttribute('r'), col=ref ? ref.replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1 : row.length, t=c.getAttribute('t');
         const v=c.getElementsByTagNameNS('*','v')[0]?.textContent, is=c.getElementsByTagNameNS('*','is')[0]?.textContent;
-        row[col] = t==='s' ? ss[+v] : t==='inlineStr' ? is : t==='str' ? v : v!=null && v!=='' ? +v : undefined; } rows.push(row); }
+        row[col] = t==='s' ? ss[+v] : t==='inlineStr' ? is : t==='str' || t==='d' ? v : t==='e' ? undefined : v!=null && v!=='' ? +v : undefined; } rows.push(row); }
     sheets.push({name:s.getAttribute('name'), rows}); }
   return sheets;
 }
@@ -502,7 +502,7 @@ function bkPick(accept, multiple, capture){ return new Promise(res=>{ const i=do
 document.addEventListener('click', async e=>{
   const a=e.target.closest('[data-act]'); if(!a || !D) return; const k=a.dataset.act, id=a.dataset.id;
   const H = {
-    bkimport: async()=>{ const f=await bkPick('.csv,text/csv,text/plain,.txt,.xml,.zip',true); if(f.length) bkImportFiles(f); },
+    bkimport: async()=>{ const f=await bkPick('.csv,text/csv,text/plain,.txt,.xml,.zip,.xlsx,.xlsm,.xls',true); if(f.length) bkImportFiles(f); },
     rcphoto: ()=>dialog(`<h3>Rechnung oder Beleg</h3><p class="small muted" style="margin-top:-8px">QR-Rechnung: den QR-Code gut sichtbar und scharf fotografieren. Kassenzettel: flach hinlegen, ganzer Zettel im Bild.</p>
         <div class="acts" style="justify-content:stretch"><button class="btn pri" data-dlg="cam" style="flex:1">📷 Foto aufnehmen</button><button class="btn" data-dlg="file" style="flex:1">🖼 Bild wählen</button></div><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button></div>`,
       k2=>{ (async()=>{ const f=await bkPick('image/*',false,k2==='cam'); if(f[0]) rcHandle(f[0]); })(); }),
