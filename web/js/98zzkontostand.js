@@ -38,7 +38,7 @@ var KE = { asked: false, t: 0 };
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked && !KE.asked && !KE.t && D.accounts.length){ KE.t = setTimeout(function go(){ KE.t = 0; if(KE.asked || !D || S.locked) return;
       if($('#dlg')?.open || (D.walletApi?.token && !D.settings.wlCutAsked)){ KE.t = setTimeout(go, 1500); return; }        // zuerst die Frage «Wallet trennen»
-      KE.asked = true; if(S.view === 'start' && abMissing().length) abDialog(); }, 700); } }catch(e){ console.warn('ke', e); }
+      KE.asked = true; if(S.view === 'start' && !S.abLater && abMissing().length) abDialog(); }, 700); } }catch(e){ console.warn('ke', e); }
   return r; })(render);
 // Beim Hochladen nicht mehr nach dem Stand fragen, wenn er eingetragen ist
 bkUpDialog = (prev => function(){ const r = prev.apply(this, arguments);
