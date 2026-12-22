@@ -70,7 +70,7 @@ function bxParse(name, text){
     for(const r of body) push({d:csvDate(r[cD]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
   } else if(col('buchungsdetails') >= 0){  // PostFinance Kreditkarte
     const kk = String(meta.kartenkonto || '').replace(/\D/g, ''), karte = String(meta.karte || ''), last4 = (karte.match(/(\d{4})\s*\S*\s*(?:PostFinance|Visa|Master|Card)/i) || karte.match(/(\d{4})(?!.*\d{4})/) || [])[1] || '';
-    A = {key:'id:' + kk, name:'Kreditkarte …' + (last4 || kk.slice(-4)), cur:'CHF', art:'Kreditkarte', bank:'PostFinance', last4};
+    A = {key:'id:' + kk + (last4 ? '-' + last4 : ''), name:'Kreditkarte …' + (last4 || kk.slice(-4)), cur:'CHF', art:'Kreditkarte', bank:'PostFinance', last4};
     const cE = col('einkaufsdatum'), cB = col('buchungsdatum'), cT = col('buchungsdetails'), cG = col('gutschrift in chf'), cL = col('lastschrift in chf'), cK = col('kategorie');
     for(const r of body) push({d:csvDate(r[cE]) || csvDate(r[cB]), d2:csvDate(r[cB]), sa:Math.abs(num(r[cG])) - Math.abs(num(r[cL])), text:r[cT], raw:r[cT], cat:String(r[cK] || '').trim(), saldo:NaN});
   } else if(col('datum des beginns') >= 0 && col('status') >= 0){  // Revolut
@@ -135,9 +135,18 @@ function bxRecurring(P){
 // Kauf, Gebühr oder Rückerstattung – nie ein Übertrag, auch wenn auf einem anderen Konto zufällig derselbe Betrag steht.
 // Auf der Kreditkarte ist nur eine Ladung bzw. Einzahlung ein Übertrag, alles andere sind Käufe.
 var bxShop = (text, card) => card ? !/ladung|einzahlung|(ü|ue)bertrag|ihre zahlung|rückzahlung|lsv|zahlung.{0,12}(dank|erhalten)/i.test(text || '') : /(^|[^a-zäöü])(kauf|einkauf|dienstleistung|bargeldbezug|bancomat|postomat|gebühr|gebuehr|zins|twint)/i.test(text || '');
+// Mehrere Dateien desselben Kontos: überschneiden sie sich, zählt jede Bankzeile nur einmal. Bis 2.4.0 wurden die Listen
+// einfach aneinandergehängt – zwei Dateien mit gemeinsamem Zeitraum in einem Hochladen ergaben alles doppelt.
+function bxJoin(ex, A){
+  const key = x => [x.d, x.tm || '', Math.round(x.sa * 100), bkNorm(x.text)].join('|'), day = L => { const m = new Map(); for(const x of L) (m.get(x.d) || m.set(x.d, []).get(x.d)).push(x); return m; };
+  const P = day(ex.list), Q = day(A.list), out = [];
+  for(const d of [...new Set([...P.keys(), ...Q.keys()])].sort()){ let [p, q] = [P.get(d) || [], Q.get(d) || []]; if(q.length > p.length) [p, q] = [q, p];
+    const n = new Map(); for(const x of p) n.set(key(x), (n.get(key(x)) || 0) + 1);
+    out.push(...p); for(const x of q){ const c = n.get(key(x)) || 0; if(c) n.set(key(x), c - 1); else out.push(x); } }
+  ex.list = out; ex.file += ', ' + A.file; if(A.endDate && (!ex.endDate || A.endDate > ex.endDate)){ ex.endDate = A.endDate; ex.endSaldo = A.endSaldo; } }
 function bxBuild(results){
   const P = {accs:[], rec:[]};
-  for(const A of results){ const ex = P.accs.find(b => b.key === A.key); if(ex){ ex.list.push(...A.list); ex.list.sort((a, b) => a.d.localeCompare(b.d)); ex.file += ', ' + A.file; } else P.accs.push(A); }
+  for(const A of results){ const ex = P.accs.find(b => b.key === A.key); if(ex) bxJoin(ex, A); else P.accs.push(A); }
   bxTransfers(P);
   for(const a of P.accs) for(const x of a.list){ if(x.tr) x.cat = ''; }
   P.rec = bxRecurring(P);

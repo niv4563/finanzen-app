@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.5.0
+
+**Sauber neu aufbauen: Alle Konten und beide Kreditkarten genau wie bei der Bank.**
+- **Neu aufbauen (Startseite und Daten):** Alle Bankdateien auf einmal wählen, pro Datei das Konto bestätigen, heutigen Stand eintragen. Danach gilt im Zeitraum der Dateien genau die Bank: jede Zeile einmal, sonst nichts. Kategorien, Notizen und Belege bleiben. Doppeltes und Falsches kommt ins Archiv, ein Tippen macht alles rückgängig.
+- **Einträge aus Wallet mitnehmen:** Den Wallet-Export (CSV) einfach mitwählen. Ältere Einträge kommen vollständig herein, mit Kategorie, Notiz, Empfänger und Labels. Im Zeitraum der Bankdateien ergänzt Wallet nur diese Angaben, damit nichts doppelt wird. Der Export lässt sich auch später allein nachladen; die Kontostände ändern sich dadurch nicht.
+- **Prüfung am Schluss:** pro Konto «82 von 82 Bankzeilen», der heutige Stand und der Stand am letzten Monatsende zum Vergleichen mit dem E-Banking.
+- **Zwei Kreditkarten:** Jede Karte hat ihr eigenes Konto. Zwei Karten im gleichen Konto lässt die App nicht mehr zu.
+- **Fehler behoben – Ladung auf der falschen Karte:** Alle Kartenladungen tragen bei PostFinance dieselbe Zielnummer. Die App erkennt die Karte jetzt nur noch aus der Kartendatei und fragt sonst nach, statt zu raten.
+- **Fehler behoben – zwei Dateien desselben Kontos gleichzeitig** mit gemeinsamem Zeitraum ergaben doppelte Buchungen.
+- **Kontostand pro Buchung** wird nach dem Neuaufbau nur dort gezeigt, wo er durch Bankdateien belegt ist.
+- Neue Testreihe `neuaufbau` (22 Prüfungen, erfundene Daten).
+
 ## 2.4.0
 
 **Kontostand einmal eintragen, danach nie mehr. Bestehende Buchungen lassen sich richtig bearbeiten.**
