@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.2.1
+
+**Hinter jeder Buchung steht der Kontostand danach. Dazu ein Härtetest, der drei Fehler gefunden hat – alle behoben.**
+- **Kontostand pro Buchung:** Unter jedem Betrag steht «Stand …», der Kontostand nach dieser Buchung. Jede Buchung zählt dazu oder ab, die oberste zeigt den heutigen Kontostand. Ein ✓ heisst: genau gleich wie der Saldo in der Bankdatei. Reserve und Säule 3a bleiben verdeckt.
+- **Fehler behoben – gleicher Betrag an nahen Tagen:** Zweimal derselbe Betrag innerhalb von drei Tagen (z. B. Kaffee am Montag und Dienstag) wurde beim nächsten Hochladen als «schon da» weggelassen, und der Kontostand war falsch. Jede Bankzeile hat jetzt einen festen Ausweis aus Datum, Betrag und Text und zählt genau einmal.
+- **Fehler behoben – Reihenfolge am selben Tag:** Buchungen desselben Tages stehen jetzt in der Reihenfolge der Bank.
+- **Fehler behoben – unmögliche Daten:** Zeilen mit einem Datum wie 99.99.9999 wurden übernommen. Jetzt werden sie abgewiesen und gemeldet.
+- Neue Testreihe `haerte`: zufällige Monate mit überlappenden, wiederholten und kaputten Dateien, Barbezügen, Löschen und Ändern, nach jedem Schritt auf den Rappen geprüft (erfundene Daten).
+
 ## 2.2.0
 
 **Alles in dieser App: Kontostand auch rückwirkend richtig.**

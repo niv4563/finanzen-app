@@ -1,6 +1,14 @@
 /* Schlussstand einer Datei: neuester Tag; bei mehreren Buchungen am selben Tag die zeitlich letzte.
    Bisher wurde bei gleichem Datum die Zeile genommen, die in der Datei zuletzt steht – bei Dateien mit der neuesten
    Buchung zuoberst (UBS, PostFinance) war das die ÄLTESTE des Tages. */
+// Zeilen zeitlich ordnen, älteste zuerst – auch innerhalb des Tages. Dateien mit der neuesten Zeile zuoberst werden zuerst
+// umgedreht; bisher wurde nur nach Datum sortiert, und die Buchungen desselben Tages blieben verkehrt gereiht.
+function bkChrono(list){
+  const n = list.length; if(n < 2) return list; const a = list[0].d, b = list[n - 1].d; let desc = a > b;
+  if(a === b){ let up = 0, down = 0; for(let i = 1; i < n; i++){ const p = list[i - 1], q = list[i]; if(!isFinite(p.saldo) || !isFinite(q.saldo)) continue;
+      if(Math.abs(p.saldo + q.sa - q.saldo) < 0.005) up++; if(Math.abs(q.saldo + p.sa - p.saldo) < 0.005) down++; }
+    desc = up === down ? !list.every(x => x.tm) : down > up; }
+  return (desc ? list.reverse() : list).sort((x, y) => x.d.localeCompare(y.d)); }
 function bkEndSaldo(list, a){
   if(a && isFinite(a.endSaldo) && a.endDate) return { d: a.endDate, saldo: a.endSaldo };          // «Schlusssaldo» im Dateikopf
   const L = (list || []).filter(x => isFinite(x.saldo) && !x.pend); if(!L.length) return null;
@@ -78,8 +86,9 @@ function bxParse(name, text){
     A = {key:f.accKey, name:(f.bank !== 'Bank' ? f.bank + ' ' : '') + (f.isCard ? 'Kreditkarte' : 'Konto') + ' (' + name.replace(/\.[^.]+$/, '').slice(0, 24) + ')', cur:'CHF', art:f.isCard ? 'Kreditkarte' : f.isSaving ? 'Sparkonto' : 'Konto', bank:f.bank};
     for(const x of bkRowsFrom(rows, f)) push({d:x.d, tm:x.tm, sa:x.sa, text:x.text, raw:x.text, cat:x.wcat || '', saldo:x.saldo});
   }
-  if(!list.length) return null;
-  A.file = name; A.list = list.sort((a, b) => a.d.localeCompare(b.d)); return A;
+  const good = list.filter(x => zuDay(x.d) && isFinite(x.sa)); ZU.bad = (ZU.bad || 0) + list.length - good.length;   // unmögliches Datum: nie übernehmen
+  if(!good.length) return null;
+  A.file = name; A.list = bkChrono(good); return A;
 }
 // Überträge zwischen den hochgeladenen Konten erkennen und paaren
 function bxTransfers(P){

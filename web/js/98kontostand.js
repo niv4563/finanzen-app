@@ -28,7 +28,7 @@ render = (prev => function(){ if(!KS.wrapped && typeof bankBalance === 'function
 function ksApply(id, v, d){
   const a = D.accounts.find(x => x.id === id); if(!a || !isFinite(v)) return null;
   const before = ksCalcAt(a, d), diff = Math.round((v - before) * 100) / 100, startAlt = +a.start || 0;
-  D.bal[id] = ksAnchor(id, d, v);                         // Bezugspunkt: gilt genau, Buchungen danach zählen dazu
+  (D.bal ??= {})[id] = ksAnchor(id, d, v);                         // Bezugspunkt: gilt genau, Buchungen danach zählen dazu
   if(diff) a.start = Math.round((startAlt + diff) * 100) / 100;
   (D.balLog ||= []).push({ id, d, at: new Date().toISOString(), alt: Math.round(before * 100) / 100, neu: v, diff, startAlt, startNeu: +a.start || 0 });
   if(D.balLog.length > 200) D.balLog.splice(0, D.balLog.length - 200);
