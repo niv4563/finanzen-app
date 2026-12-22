@@ -16,7 +16,7 @@ function zuPlan(P, accOf){
   const map = new Map(), by = {}; for(const a of P.accs){ const acc = accOf[a.key]; if(acc) (by[acc] ??= []).push(...a.list); }
   const near = (p, q) => Math.abs(bkDayDiff(p, q)), eq = (a, b) => Math.abs(a - b) < 0.011, taken = new Set();
   for(const [acc, R] of Object.entries(by)){ if(!R.length) continue;
-    const mine = D.tx.filter(t => !t.planned && !t.vorm && (t.bacc === acc || t.acc === acc || t.toAcc === acc));
+    const mine = D.tx.filter(t => !t.planned && !t.vorm && (t.bacc === acc || t.acc === acc || t.toAcc === acc || t.bkd?.[acc]));
     const K = [], O = []; for(const t of mine){ const z = zuId(t, acc); if(z) K.push({ t, z }); else O.push(t); }
     const lo = R.reduce((m, x) => x.d < m ? x.d : m, '9999'), hi = R.reduce((m, x) => x.d > m ? x.d : m, '0000'), left = new Set(R), free = new Set(K);
     const idx = new Map(); for(const k of K) (idx.get(k.z.d) || idx.set(k.z.d, []).get(k.z.d)).push(k);

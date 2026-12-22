@@ -31,3 +31,7 @@
 .kvtx .stnd{font-size:12px;font-weight:600;color:var(--muted)}
 /* 2.3.0 Überträge */
 .ggask{display:flex;flex-wrap:wrap;gap:8px}.ggask>.sp{flex:1 1 100%;overflow-wrap:anywhere}.ggask select{flex:1 1 100%;min-height:44px;max-width:100%}
+/* 2.4.0 Kontostand einmal eintragen */
+#dlgbody .keli{display:block;padding:12px 0}
+#dlgbody .keli .small{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+#dlgbody .keli .in{display:block;width:100%;min-height:48px;margin-top:4px;box-sizing:border-box}

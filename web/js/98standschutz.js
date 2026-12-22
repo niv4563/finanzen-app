@@ -13,7 +13,7 @@ const ssLost = () => { const out = [], today = todayIso(); if(D.settings?.ssNo =
     out.push({ a, e, an }); }
   return out; };
 function ssRestore(L){ S.undo = { snap: JSON.stringify(D), label: 'Kontostand wiederherstellen' };
-  for(const { a, e } of L){ D.bal[a.id] = { d: e.d, v: e.neu, at: e.at, ids: D.tx.filter(t => t.d === e.d && (t.created || '') <= e.at).map(t => t.id) }; nfMark(a.id); }
+  for(const { a, e } of L){ D.bal[a.id] = { d: e.d, v: e.neu, ok: 1, at: e.at, ids: D.tx.filter(t => t.d === e.d && (t.created || '') <= e.at).map(t => t.id) }; nfMark(a.id); }
   try{ if(typeof _atC === 'object') _atC.clear(); }catch(er){} calc(); save(); }
 function ssDialog(){ const L = ssLost(); if(!L.length) return;
   dialog(`<h3>Dein Kontostand wurde überschrieben</h3>
@@ -26,7 +26,7 @@ function ssDialog(){ const L = ssLost(); if(!L.length) return;
     for(const x of L) (D.settings.ssSeen ??= {})[x.a.id] = x.e.at;                               // nicht nochmals fragen
     if(k === 'ok' && pick.length){ ssRestore(pick); setTimeout(() => { render(); toastMsg(`Kontostand wiederhergestellt: ${pick.map(x => x.a.name).join(', ')}`); }, 30); } else save(); }); }
 function ssStart(){
-  try{ if(!D || S.locked || S.view !== 'start' || document.querySelector('#sshint') || !D.balLog?.length) return; const n = ssLost().length;
+  try{ if(!D || S.locked || S.view !== 'start' || document.querySelector('#sshint') || !D.balLog?.length || (!S.abLater && abMissing().length)) return; const n = ssLost().length;
     if(n) document.querySelector('#main')?.insertAdjacentHTML('afterbegin', `<div class="hint row" id="sshint"><span class="sp"><b>Kontostand überschrieben:</b> Bei ${n === 1 ? 'einem Konto' : n + ' Konten'} hat Wallet deinen eingetragenen Stand ersetzt.</span><button class="btn sm pri" data-act="ssopen">Ansehen</button></div>`); }catch(e){ console.warn('ss', e); } }
 // erst nach den übrigen Schichten einfügen (die Startseite wird nach dem Zeichnen noch umgebaut)
 render = (prev => function(){ const r = prev.apply(this, arguments); queueMicrotask(() => queueMicrotask(ssStart)); return r; })(render);

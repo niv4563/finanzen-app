@@ -28,7 +28,7 @@ function ggLearn(){                                          // Text → Gegenko
   GG.lk = k; GG.ltx = D.tx; return GG.lm = m; }
 function ggTarget(t){                                        // Konto-ID, '' = unklar, null = kein Übertrag
   const own = ggHome(t), good = id => id && id !== own && ggAcc(id) ? id : '', text = ggText(t), key = own + '|' + ggKey(text), pick = D.settings.ggMap?.[key];
-  if(pick === '-') return null; if(good(pick)) return pick;
+  if(good(t.ggo)) return t.ggo; if(pick === '-') return null; if(good(pick)) return pick;
   if(isTr(t) && good(t.toAcc)) return t.toAcc;
   const raw = bxIban(text); for(const [k, id] of Object.entries(D.accMap || {})) if(/^id:[A-Z]{2}\d{2}[A-Z0-9]{8,}$/.test(k) && raw.includes(k.slice(3)) && good(id)) return id;
   if(!ggHint(t)) return null;
@@ -37,7 +37,7 @@ function ggTarget(t){                                        // Konto-ID, '' = u
     if(+t.sa < 0 && cards.length === 1) return cards[0].id;
     if(+t.sa > 0){ const P = [...new Set(Object.entries(D.accMap || {}).filter(([k]) => /^id:CH\d{2}09000/.test(k)).map(([, id]) => id))].filter(good); if(P.length === 1) return P[0]; } }
   return ''; }
-const ggOrigin = t => t.imp && t.src === 'bank' && !t.gg && !t.pend && !t.planned && !t.vorm && Math.abs(+t.sa || 0) >= 0.01;
+const ggOrigin = t => t.imp && t.src === 'bank' && !t.gg && !t.ggx && !t.pend && !t.planned && !t.vorm && Math.abs(+t.sa || 0) >= 0.01;
 const ggLastBank = () => { const m = {}; for(const t of D.tx){ if(t.gg || !t.imp || t.src !== 'bank') continue; for(const [a, z] of t.bkd ? Object.entries(t.bkd) : t.fi ? [[ggHome(t), t]] : []) if(!m[a] || z.d > m[a]) m[a] = z.d; }
   for(const t of D.tx) if(!t.imp && t.bkd) for(const [a, z] of Object.entries(t.bkd)) if(!m[a] || z.d > m[a]) m[a] = z.d; return m; };
 function ggArch(t, why){ (D.txArchiv ??= []).push({ ...t, archAt: new Date().toISOString(), archWhy: why }); markDel(t.id); D.tx = D.tx.filter(x => x !== t); }
@@ -62,10 +62,10 @@ function ggSync(){
     if(!b){ if(isTr(o) && !/umtausch|umgetauscht|exchange/i.test(ggText(o)) && !O.some(x => x !== o && ggHome(x) !== ggHome(o) && Math.abs(+x.sa + +o.sa) < 0.011 && Math.abs(bkDayDiff(x.d, o.d)) <= 5) && !D.tx.some(t => !t.imp && isTr(t) && (t.acc === ggHome(o) || t.toAcc === ggHome(o)) && Math.abs(txEffect(t, ggHome(o)) - o.sa) < 0.011 && Math.abs(bkDayDiff(t.d, o.d)) <= 5)) R.offen.push(o); continue; }
     if(fxCurOf(b) !== 'CHF' || (last[b] && last[b] >= dAdd(o.d, 1))) continue;                    // Datei des anderen Kontos deckt den Tag schon ab → Bank gilt
     const an = D.bal?.[b], a = ggAcc(b); if(an ? o.d <= an.d && an.src === 'datei' : o.d.slice(0, 7) < (a.startYm || '0000-00')) continue;
-    const early = an && nfBefore({ d: o.d }, an); if(early && o.d < dAdd(an.d, -14)) continue;
+    const early = an && (nfBefore({ d: o.d }, an) || keHas(an, o.d)); if(early && o.d < dAdd(an.d, -14)) continue;
     const g = { id: 'g_' + o.id, d: o.d, c: BK_TRANSFER, a: 0, sa: r2(-o.sa), n: (o.sa < 0 ? 'Übertrag von ' : 'Übertrag auf ') + accName(ggHome(o)), wc: 'Übertrag', src: 'bank', imp: true, bacc: b, acc: mainAcc().id, gg: o.id, created: new Date().toISOString() };
     if(byId.has(g.id)) continue; D.tx.push(g); o.ggd = 1; R.neu.push(g);
-    if(early){ R.vor.push(g); if(D.settings.nfOk) delete D.settings.nfOk[b]; } }                     // vor dem eingetragenen Stand: nicht still ändern, nachfragen
+    if(early){ R.vor.push(g); if(!nfBefore(g, an)) an.ids.push(g.id); if(D.settings.nfOk) delete D.settings.nfOk[b]; } }                     // vor dem eingetragenen Stand: nicht still ändern, nachfragen
   if(R.neu.length || R.weg.length) try{ if(typeof _atC === 'object') _atC.clear(); }catch(e){}
   return R; }
 // Regeln der Nachbarmodule: Gegenbuchungen sind keine alten Fehler und keine Doppelten
@@ -99,7 +99,7 @@ document.addEventListener('change', e => { const k = e.target?.dataset?.ggmap; i
   if(R.vor.length){ S._ggVor = [...(S._ggVor || []), ...R.vor.map(g => g.id)]; if(!$('#ggvor')) li?.closest('.list')?.insertAdjacentHTML('afterend', ggInfo({ neu: [], vor: R.vor, offen: [] })); } });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-act="ggcount"],[data-act="ggask"]'); if(!b || !D) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.act === 'ggask'){ const L = ggSync().offen; return dialog(`<h3>Überträge zuordnen</h3><p class="small muted">Einmal wählen – die App bucht ab dann beide Konten.</p><div class="list">${ggAskHtml(L) || '<p class="small">Alles zugeordnet.</p>'}</div><div class="acts"><button class="btn pri" data-dlg="ok">Fertig</button></div>`, () => { setTimeout(render, 30); }); }
-  for(const id of S._ggVor || []){ const g = D.tx.find(t => t.id === id), an = g && D.bal?.[g.bacc]; if(an && nfBefore(g, an)){ nfCount(an, g.bacc, [g]); nfMark(g.bacc); } }
+  for(const id of S._ggVor || []){ const g = D.tx.find(t => t.id === id), an = g && D.bal?.[g.bacc]; if(!an) continue; if(nfBefore(g, an)) nfCount(an, g.bacc, [g]); else an.ids = (an.ids || []).filter(i => i !== id); nfMark(g.bacc); }
   S._ggVor = null; calc(); save(); b.closest('p').innerHTML = '<span class="pos">Dazugerechnet ✓</span>'; }, true);
 // Bei jeder Änderung (Kategorie, Löschen, Rückgängig, Laden): Gegenseite nachführen
 const ggSig = () => { const f = dAdd(todayIso(), -GG_DAYS); let s = D.accounts.length + '|' + todayIso(); for(const t of D.tx) if(t.imp && t.src === 'bank' && (t.d >= f || t.gg)) s += t.id + t.sa + (isTr(t) ? 'T' : '') + (t.toAcc || '') + (t.bkd ? 1 : 0) + ';'; return bkHash(s); };

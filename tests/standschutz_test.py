@@ -14,7 +14,7 @@ def check(name, cond, detail=''):
     global passed
     if cond: passed += 1; print('  ok  ', name)
     else: fails.append(name); print('FEHLER', name, str(detail)[:500])
-SEED = """()=>{ const g=document.querySelector('#dlg'); if(g&&g.open) g.close(); D=blank(); const acc=(id,name,wid)=>({id,name,kind:'asset',grp:'alltag',cur:'CHF',rate:0,startYm:'2026-01',start:0,out:0,outM:{},abos:false,wid});
+SEED = """()=>{ const g=document.querySelector('#dlg'); if(g&&g.open) g.close(); D=blank(); (D.flags??={}).cls1=true; S.abLater=true; const acc=(id,name,wid)=>({id,name,kind:'asset',grp:'alltag',cur:'CHF',rate:0,startYm:'2026-01',start:0,out:0,outM:{},abos:false,wid});
   D.accounts=D.accounts.filter(a=>a.main); D.accounts.push(acc('ka','Testkonto A','wa'),acc('kb','Testkonto B','wb'),acc('kc','Testkonto C','wc'));
   D.accMap={'wallet:Testkonto A':'ka','wallet:Testkonto B':'kb','wallet:Testkonto C':'kc'}; D.walletApi={token:'test',auto:false,push:false}; D.settings.wlCutAsked=1;
   D.bal={ka:{d:'2026-12-20',v:900,src:'wallet',at:'2026-12-20T10:00:00.000Z'},kb:{d:'2026-12-20',v:500,src:'wallet',at:'2026-12-20T10:00:00.000Z'}};

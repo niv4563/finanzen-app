@@ -30,7 +30,7 @@ txDialog = (prev => function(t, preset = {}, onDone){ const isNew = !t;
   return prev.call(this, t, preset, x => { onDone?.(x);
     if(!isNew || !x || x.imp || x.planned || x.vorm) return;
     for(const acc of nfAccs(x)){ const an = D.bal?.[acc]; if(an && nfHandCounts(an) && nfBefore(x, an) && txEffect(x, acc)) nfCount(an, acc, [x]); }
-    const M = nfBankOf(x); if(M.length) setTimeout(() => nfSame(x, M), 60); }); })(txDialog);
+    const M = nfBankOf(x); setTimeout(() => M.length ? nfSame(x, M) : keAsk(x), 60); }); })(txDialog);
 const nfAccs = x => [...new Set([x.acc, x.toAcc].filter(Boolean))], nfHandCounts = an => an.src !== 'datei' && an.src !== 'wallet';
 // Steht die von Hand erfasste Zahlung schon in einer Bankdatei? Gleiches Konto, gleicher Betrag, ± 3 Tage.
 // Zwei gleiche Zahlungen sind möglich, darum entscheidet der Besitzer. (Umgekehrt – zuerst von Hand, dann die
@@ -63,7 +63,7 @@ function nfMerge(x, M){ const at = new Date().toISOString();
 const nfKey = an => String(an.at || '') + '|' + an.d;
 const nfMark = acc => { const an = D.bal?.[acc]; if(an) (D.settings.nfOk ??= {})[acc] = nfKey(an); };
 function nfCand(a){
-  const an = D.bal?.[a.id]; if(!an || an.src === 'datei') return [];
+  const an = D.bal?.[a.id]; if(!an || an.src === 'datei' || an.ok) return [];
   const lo = dAdd(an.d, -60), ids = new Set(an.ids || []);
   return D.tx.filter(t => t.d >= lo && nfBefore(t, an) && !ids.has(t.id) && !(an.late && t.id in an.late) && !t.pend && txEffect(t, a.id)
     && (t.imp ? t.src === 'bank' && (t.bacc || t.acc) === a.id : an.src !== 'wallet' && an.at && t.created && t.created > an.at)); }
@@ -116,7 +116,7 @@ function nfStart(){
     if(!main.querySelector('.nfbar')){ const el = document.createElement('div'); el.className = 'nfbar'; el.innerHTML = '<button type="button" class="btn pri" data-act="bkimport">Bankdatei hochladen</button><button type="button" class="btn" data-act="addtx">Buchung erfassen</button>';
       const tl = main.querySelector(':scope > .htiles'), tb = main.querySelector(':scope > .stabs') || main.querySelector(':scope > .hubtabs');
       tl ? tl.appendChild(el) : tb ? tb.after(el) : main.prepend(el); }
-    const n = main.querySelector('#nfhint') ? 0 : nfOpen(false).length;
+    const n = main.querySelector('#nfhint') || (!S.abLater && abMissing().length) ? 0 : nfOpen(false).length;
     if(n) main.insertAdjacentHTML('afterbegin', `<div class="hint row" id="nfhint"><span class="sp"><b>Kontostand prüfen:</b> Bei ${n === 1 ? 'einem Konto' : n + ' Konten'} sind frühere Buchungen evtl. noch nicht eingerechnet.</span><button class="btn sm pri" data-act="nfopen">Prüfen</button></div>`);
   }catch(e){ console.warn('nf', e); } }
 render = (prev => function(){ const r = prev.apply(this, arguments); queueMicrotask(() => queueMicrotask(nfStart)); return r; })(render);

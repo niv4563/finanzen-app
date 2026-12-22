@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.4.0
+
+**Kontostand einmal eintragen, danach nie mehr. Bestehende Buchungen lassen sich richtig bearbeiten.**
+- **Einmal fragen:** Beim Öffnen fragt die App nach den Kontoständen aller Konten auf einer Seite. Danach rechnet sie mit jeder Buchung selbst weiter und fragt nicht mehr, auch nicht beim Hochladen.
+- **Fehler behoben – Kontostand nach dem Hochladen falsch:** Seit 2.1.3 wurden Buchungen von vor dem Eintrag nochmals abgezogen, obwohl der eingetragene Stand sie schon enthielt. Jetzt gilt: Der eingetragene Stand enthält alles bis zu diesem Zeitpunkt, jede spätere Buchung zählt. Bei der Kreditkarte zählt der Buchungstag.
+- **Fehler behoben – Buchung antippen zeigte leere Felder:** Antippen öffnet jetzt immer die Buchung mit Art, Betrag, Konto, Kategorie, Datum und Text. Vorher landete man bei Buchungen ohne Kategorie auf einer anderen Seite, und Überträge aus der Bankdatei zeigten 0.00.
+- **Anpassen wirkt überall:** Betrag, Konto, Datum, Kategorie und Art (Ausgabe, Einnahme, Übertrag) von Bankbuchungen lassen sich ändern. Die Datei nochmals hochladen ändert deine Anpassung nicht und erzeugt nichts Doppeltes.
+- Neue Testreihe `einmal` (26 Prüfungen, erfundene Daten).
+
 ## 2.3.0
 
 **Eingetragener Kontostand bleibt. Kontoüberträge: immer auf beiden Konten.**
