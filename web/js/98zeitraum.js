@@ -15,7 +15,7 @@ statsPrefApply = (prev => function(){ prev.apply(this, arguments);
 
 /* (2) Tagesstand schnell: Tagesänderungen je Konto einmal sammeln, dann pro Tag nachschlagen (gleiches Ergebnis wie balAt) */
 function zrWrapBalAt(prev){ return function(acc, d){
-  if(!ZR.on || !D) return prev.apply(this, arguments);
+  if(!ZR.on || !D || typeof balNow !== 'function') return prev.apply(this, arguments);   // beim Start ist balNow (99er-Schicht) evtl. noch nicht da
   const an = D.bal?.[acc], sig = D.tx.length + '|' + (an ? an.d + ':' + an.v + ':' + (an.src || '') : '-') + '|' + todayIso();
   let e = ZR.m.get(acc);
   if(!e || e.sig !== sig){ const now = balNow(acc);

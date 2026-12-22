@@ -5,6 +5,8 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 ## 2.6.2
 
 - **Einkäufe aus MenuPilot per Datei einlesen – kostenlos, ohne Server.** Unter Einstellungen › «Einkäufe aus MenuPilot» liest du den Finanzexport von MenuPilot (JSON) ein. Einkäufe werden nur vorgemerkt; hat die Bank sie schon gebucht, werden sie abgeglichen, eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Dieselbe Datei zweimal einlesen hat keine Wirkung; ungültige oder veränderte Einträge werden verworfen.
+- **LifePilot (vorbereitet, noch aus):** Ist LifePilot einmal eingeschaltet und gerade nicht erreichbar (z. B. NAS aus, kein Internet), läuft «Finanzen» normal weiter – nur der Austausch mit MenuPilot pausiert. Gesperrt wird nur bei einer bestätigten Sicherheitssperre oder einem gesperrten Gerät; diese gilt dann auch offline.
+- **Fehler behoben:** Beim Öffnen der App mit vorhandenen Daten trat auf der Startseite ein Programmfehler auf («balNow is not a function»), weil die Startseite gezeichnet wurde, bevor alle Bausteine geladen waren.
 - 7 neue Kern-Tests (Fall Q).
 
 ## 2.6.1

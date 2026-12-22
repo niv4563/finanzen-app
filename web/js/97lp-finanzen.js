@@ -2,7 +2,8 @@
    LifePilot-Anbindung von «Finanzen» (Pflichtenheft §7, §22, §55–§57)
    Standardmässig AUS. Aktiv nur, wenn beim Bauen Serveradressen erlaubt wurden
    (LIFEPILOT_ORIGINS) und du sie unter Einstellungen › LifePilot einschaltest.
-   - Sicherheitsstatus: bei Lockdown, fehlender Freigabe oder > 5 min ohne Prüfung → Sperrbildschirm
+   - Sicherheitsstatus: bestätigter Lockdown, fehlende Freigabe oder gesperrtes Gerät → Sperrbildschirm (gilt auch offline);
+     LifePilot nicht erreichbar → «Finanzen» läuft normal weiter, nur der Austausch pausiert (ADR-0006)
    - sendet NUR das Lebensmittelbudget (Plan, Rest, Status) – nie Konten, Lohn, Buchungen
    - empfängt Einkaufskosten von MenuPilot als Vormerkung (nie automatisch gebucht);
      passende Bankbuchung = erledigt, Barzahlung nur nach deiner Bestätigung
@@ -20,7 +21,7 @@ function lpOverlay(on, why){
       document.body.appendChild(el); }
     // Neutraler Hinweis ohne vertrauliche Inhalte (§39)
     el.innerHTML = '<div><h2 style="margin:0 0 8px">LifePilot ist gesperrt</h2><p style="margin:0;opacity:.85">' +
-      (why === 'unverifiable' ? 'Der Sicherheitsstatus konnte seit über 5 Minuten nicht geprüft werden.' : why === 'device_blocked' ? 'Dieses Gerät ist gesperrt.' : 'Die Wiederfreigabe erfolgt nur manuell durch den Systeminhaber.') +
+      (why === 'device_blocked' ? 'Dieses Gerät ist gesperrt.' : why === 'not_released' ? 'Diese App ist noch nicht wieder freigegeben. Die Freigabe erfolgt nur manuell durch den Systeminhaber.' : 'Sicherheitssperre aktiv. Die Wiederfreigabe erfolgt nur manuell durch den Systeminhaber.') +
       '</p><button id="lpretry" style="margin-top:16px;padding:10px 16px">Erneut prüfen</button></div>';
     others.forEach(x => { x.inert = true; });
   } else if(el){ el.remove(); others.forEach(x => { x.inert = false; }); }
@@ -98,7 +99,7 @@ async function lpTick(){
   lpBusy = true;
   try{
     const s = await lpClient.checkStatus();
-    if(s.locked) return;
+    if(s.locked || !lpClient.exchangeAllowed()) return;   // gesperrt oder nicht erreichbar: Austausch pausiert
     const b = lpBudget(), key = 'lifepilot-finanzen-lastBudget';
     const sig = b ? JSON.stringify({ ...b, as_of: 0 }) : null;
     const last = (() => { try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } })();
@@ -123,6 +124,7 @@ function lpCard(){
     return `<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(x.date)} · ${esc(x.merchant || 'Einkauf')} · CHF ${chf(x.amount_minor / 100)}<br><span class="small muted">${lab}</span></span>${m.status === 'pending' ? `<button class="btn sm" data-act="lpbook" data-ref="${esc(x.purchase_ref)}">Als Ausgabe buchen</button>` : ''}</div>`; }).join('');
   return `<div class="card" id="lpcard"><h3>Einkäufe aus MenuPilot ${srv ? (c.enabled ? '<span class="tag">LifePilot ein</span>' : '<span class="tag w">LifePilot aus</span>') : ''}</h3>
     <p class="small muted">Einkäufe aus MenuPilot werden hier nur vorgemerkt – gebucht wird erst, wenn die Bank sie meldet oder du bestätigst. So entsteht keine Doppelbuchung.</p>
+    ${srv && c.enabled && !lpClient.exchangeAllowed() ? `<p class="small"><b>Austausch pausiert:</b> LifePilot ist gerade nicht erreichbar. «Finanzen» funktioniert normal, der Austausch läuft von selbst weiter, sobald die Verbindung wieder da ist.</p>` : ''}
     <p class="small"><b>Kostenlos per Datei:</b> In MenuPilot unter Einkauf den Finanzexport (JSON) speichern und hier einlesen.</p>
     <label class="btn">Datei von MenuPilot einlesen<input type="file" id="lpfile" accept=".json,application/json" hidden></label>
     ${srv ? `<details class="mt"><summary class="small">Automatisch über den LifePilot-Server</summary>
@@ -168,7 +170,7 @@ document.addEventListener('change', async e => {
 
 window.addEventListener('load', () => {
   if(!lpClient || !lpClient.enabled()) return;
-  if(lpClient.initialLock()) lpOverlay(true, 'unverifiable');
+  const why = lpClient.initialLock(); if(why) lpOverlay(true, why);
   lpTick(); setInterval(lpTick, 60 * 1000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) lpTick(); });
 });

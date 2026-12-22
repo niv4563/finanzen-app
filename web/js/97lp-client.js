@@ -4,7 +4,10 @@
  *
  *  - Geräteschlüssel ECDSA P-256 mit NICHT exportierbarem privatem Schlüssel (IndexedDB) – §25, §48
  *  - signierte Anfragen an Hub und Security Center (gleiches Format wie services/common)
- *  - Sicherheitsstatus: gesperrt, wenn Lockdown, App nicht freigegeben, oder Status länger als 5 min nicht prüfbar (§22, fail closed)
+ *  - Sicherheitsstatus (ADR-0006, Entscheid Systeminhaber 22.12.2026):
+ *      App GESPERRT bei bestätigtem Lockdown, fehlender Freigabe oder gesperrtem Gerät – der zuletzt bestätigte
+ *      Zustand bleibt auch offline gültig (Neustart, kein Netz).
+ *      Status länger als 5 min NICHT PRÜFBAR (NAS/Netz weg): App bleibt nutzbar, nur der Austausch über den Hub pausiert.
  *  - Nachrichten über den Hub senden/abholen (§7, §24)
  * Standardmässig AUS: ohne Konfiguration und ohne beim Bauen erlaubte Serveradresse passiert nichts.
  */
@@ -69,7 +72,19 @@
 
     function setLocked(v, why){ if(locked !== v){ locked = v; try{ onLock(v, why); }catch(e){} } }
 
-    /** Sicherheitsstatus prüfen. Gibt {locked, reason} zurück. Fail closed. */
+    /** Zuletzt bestätigter harter Sperrgrund (gilt auch offline) oder null. */
+    function hardLock(){
+      if(store.get('blocked')) return 'device_blocked';
+      const s = st(); if(!s.state) return null;
+      if(s.state !== 'NORMAL') return 'lockdown';
+      if(!(Array.isArray(s.released) && s.released.includes(app))) return 'not_released';
+      return null;
+    }
+    const fresh = () => { const s = st(); return !!(s.okAt && now() - s.okAt <= STATUS_MAX_AGE_MS); };
+    /** Austausch über den Hub nur mit frisch bestätigtem Status (≤ 5 min) und ohne harte Sperre. */
+    const exchangeAllowed = () => enabled() && !hardLock() && fresh();
+
+    /** Sicherheitsstatus prüfen. Gibt {locked, reason} zurück. locked = ganze App gesperrt. */
     async function checkStatus(){
       if(!enabled()){ setLocked(false, 'off'); return { locked: false, reason: 'off' }; }
       try{
@@ -77,19 +92,23 @@
         const prev = st();
         if(!(s.epoch >= prev.epoch)) throw Object.assign(new Error('epoch_rollback'), { code: 'epoch_rollback' });   // Server darf nicht zurückfallen
         const ok = s.state === 'NORMAL' && Array.isArray(s.released) && s.released.includes(app);
+        store.set('blocked', false);
         store.set('status', { state: s.state, epoch: s.epoch, released: s.released, okAt: ok ? now() : 0 });
         const reason = ok ? 'ok' : (s.state !== 'NORMAL' ? 'lockdown' : 'not_released');
         setLocked(!ok, reason); return { locked: !ok, reason };
       }catch(e){
-        if(e.code === 'unauthenticated'){ setLocked(true, 'device_blocked'); return { locked: true, reason: 'device_blocked' }; }
-        const fresh = st().okAt && now() - st().okAt <= STATUS_MAX_AGE_MS;
-        setLocked(!fresh, fresh ? 'offline_grace' : 'unverifiable'); return { locked: !fresh, reason: fresh ? 'offline_grace' : 'unverifiable' };
+        if(e.code === 'unauthenticated'){ store.set('blocked', true); setLocked(true, 'device_blocked'); return { locked: true, reason: 'device_blocked' }; }
+        const hard = hardLock();
+        if(hard){ setLocked(true, hard); return { locked: true, reason: hard }; }
+        // Nicht prüfbar: App bleibt nutzbar, Austausch pausiert nach Ablauf der Frist
+        const reason = fresh() ? 'offline_grace' : 'unverifiable';
+        setLocked(false, reason); return { locked: false, reason };
       }
     }
-    /** Beim Start: Zustand aus letzter Prüfung (ohne Netz). */
+    /** Beim Start: nur ein zuletzt BESTÄTIGTER Sperrgrund sperrt die App (ohne Netz). Gibt den Grund oder false zurück. */
     function initialLock(){
       if(!enabled()) return false;
-      const s = st(); return !(s.okAt && now() - s.okAt <= STATUS_MAX_AGE_MS && s.state === 'NORMAL');
+      return hardLock() || false;
     }
 
     function envelope(type, target, payload, purpose){
@@ -100,12 +119,13 @@
     }
     async function send(type, target, payload, purpose){
       if(!enabled()) throw Object.assign(new Error('off'), { code: 'off' });
-      if(locked) throw Object.assign(new Error('locked'), { code: 'locked' });
+      if(locked || hardLock()) throw Object.assign(new Error('locked'), { code: 'locked' });
+      if(!fresh()) throw Object.assign(new Error('unverifiable'), { code: 'unverifiable' });   // Austausch pausiert
       return signedFetch(cfg().hub, 'POST', '/v1/messages', envelope(type, target, payload, purpose));
     }
     /** Abholen; handler(msg) muss true liefern, damit quittiert wird (Empfänger prüft selbst, Kontrollstufe 3). */
     async function receive(handler){
-      if(!enabled() || locked) return 0;
+      if(!exchangeAllowed() || locked) return 0;
       const r = await signedFetch(cfg().hub, 'GET', '/v1/inbox');
       const done = [];
       for(const m of r.messages || []){ try{ if(await handler(m)) done.push(m.message_id); }catch(e){} }
@@ -118,8 +138,8 @@
       store.set('cfg', { hub, sc, keyId, enabled: !!en });
       if(!en) setLocked(false, 'off');
     }
-    async function resetKey(){ await store.delKey(); store.set('status', null); }
-    return { app, enabled, cfg, configure, publicJwk, checkStatus, initialLock, send, receive, isLocked: () => !!locked, status: st, resetKey, _okOrigin: okOrigin };
+    async function resetKey(){ await store.delKey(); store.set('status', null); store.set('blocked', false); }
+    return { app, enabled, cfg, configure, publicJwk, checkStatus, initialLock, exchangeAllowed, send, receive, isLocked: () => !!locked, status: st, resetKey, _okOrigin: okOrigin };
   }
 
   /** Lebensmittelbudget aus Plan und Ausgaben (Rappen). Identisch zur Logik in packages/finanzen-adapter. Fehlt etwas → null (nichts senden). */
