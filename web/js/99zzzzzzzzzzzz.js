@@ -67,7 +67,7 @@ function bkUpDialog(pre){
   dialog(`<h3>Bankdatei hochladen</h3>
     <p class="small muted" style="margin-top:-6px">Datei so, wie das E-Banking sie liefert – CSV oder Excel (.xlsx). Die App erkennt die Spalten selbst, überspringt, was schon da ist (auch aus Wallet), und erkennt Überträge zwischen deinen Konten.</p>
     <label class="f">Konto<select id="bkacc">${accs.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
-    <label class="f">Datei (CSV oder Excel)<input type="file" id="bkfile" multiple ${NATIVE ? '' : 'accept=".csv,.txt,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"'}></label>
+    <label class="f">Datei (CSV, XML, ZIP oder Excel)<input type="file" id="bkfile" multiple ${NATIVE ? '' : 'accept=".csv,.txt,.xml,.zip,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"'}></label>
     <label class="f">Kontostand heute laut Bank-App <span class="muted">(freiwillig)</span><input id="bkbal" inputmode="decimal" placeholder="z. B. 2'345.10 – Kreditkarte: offener Betrag mit Minus"></label>
     <p class="small muted">Mit dem Kontostand aus der Bank-App prüft die App am Schluss, ob alles übereinstimmt. Steht der Saldo in der Datei, nimmt sie ihn von dort.</p>
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Hochladen</button></div>`,

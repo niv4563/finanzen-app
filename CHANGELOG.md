@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.6.0
+
+**Absicherung: geprüfte Monate, tägliche Sicherung, Kontoauszug als XML oder ZIP.**
+- **Geprüfte Monate:** Stimmt der Kontostand am Monatsende mit der Bank überein, gilt der Monat für dieses Konto als geprüft. Ändert danach etwas eine Buchung in diesem Monat, meldet es die App sofort mit Konto, Betrag und Tag. War es ein Versehen, macht ein Tipp die Änderung rückgängig.
+- **Kreditkarten im Monatsabschluss:** Der Vergleich mit dem Bankauszug umfasst jetzt alle Konten und jede Kreditkarte. Liefert die Bankdatei den Saldo, ist er schon ausgefüllt.
+- **Tägliche Sicherung:** Die verschlüsselte Sicherung im Handy läuft jeden Tag statt jede Woche, dazu vor jedem Hochladen und vor dem Neuaufbau. Einmal im Monat erinnert die App an eine Kopie ausserhalb des Handys.
+- **Kontoauszug als XML (camt.053) oder ZIP:** Diese Dateien enthalten auch bei Banken ohne Saldo in der CSV-Datei den Kontostand. CSV und XML desselben Kontos dürfen sich überschneiden.
+- **Kontoverlauf:** Vor den ersten Bankdateien ist die Linie gestrichelt und mit «geschätzt» angeschrieben.
+- **Fehler behoben – aufgeteilte Bankbuchungen:** Die Hauptkategorie zählte weiter den ganzen Betrag, die Teile kamen dazu. Aufteilen konnte ausserdem den Kontostand verschieben, und ein erneutes Hochladen kannte die Teile nicht. Bestehende Aufteilungen werden beim Start berichtigt.
+- Neue Testreihe `absicherung` (44 Prüfungen, erfundene Daten).
+
 ## 2.5.0
 
 **Sauber neu aufbauen: Alle Konten und beide Kreditkarten genau wie bei der Bank.**

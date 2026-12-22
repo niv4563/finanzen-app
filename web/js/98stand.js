@@ -8,16 +8,19 @@ function stSortDay(L, acc){ if(L.length < 2) return L;
   const seq = L.every(o => o.t.bkd?.[acc]?.i != null); if(!seq && L.every(o => o.t.tm)) return L.sort((a, b) => b.t.tm.localeCompare(a.t.tm) || a.i - b.i);
   const s = o => o.t.bkd?.[acc]?.i ?? null; return L.sort((a, b) => { const p = s(a), q = s(b); return p == null && q == null ? a.i - b.i : p == null ? -1 : q == null ? 1 : q - p || a.i - b.i; }); }
 function stMap(accs){
-  const want = new Set(accs), by = {}, today = todayIso(), out = new Map();
-  D.tx.forEach((t, i) => { if(!t.d || t.planned || t.vorm) return; for(const id of new Set([stAcc(t), t.toAcc])) if(id && want.has(id)) (by[id] ??= []).push({ t, i }); });
+  const want = new Set(accs), by = {}, today = todayIso(), out = new Map(), main = new Map(), kids = new Map();
+  // Teile einer aufgeteilten Buchung sind für den Kontostand eine einzige Bewegung
+  for(const t of D.tx) if(t.spl) main.set(t.id, t); if(main.size) for(const t of D.tx) if(t.sp && main.get(t.sp)?.d === t.d && stAcc(main.get(t.sp)) === stAcc(t)) (kids.get(t.sp) || kids.set(t.sp, []).get(t.sp)).push(t);
+  const part = new Set([...kids.values()].flat()), eff = (t, id) => Math.round((nfEff(t, id) + (kids.get(t.id) || []).reduce((s, k) => s + nfEff(k, id), 0)) * 100);
+  D.tx.forEach((t, i) => { if(!t.d || t.planned || t.vorm || part.has(t)) return; for(const id of new Set([stAcc(t), t.toAcc])) if(id && want.has(id)) (by[id] ??= []).push({ t, i }); });
   for(const [id, L] of Object.entries(by)){ const a = D.accounts.find(x => x.id === id); if(!a) continue;
     const ab = D.buch?.[id]?.from || ''; const days = new Map(); for(const o of L) if(o.t.d >= ab) (days.get(o.t.d) || days.set(o.t.d, []).get(o.t.d)).push(o);
-    const now = Math.round((+accValRaw(a) || 0) * 100), K = [...days.keys()].sort(), put = (t, v, x) => { const s = t.bkd?.[id]?.s; out.set(t.id + '|' + id, { v: v / 100, ok: !x.soon && s != null && Math.abs(Math.round(s * 100) - v) < 1, ...x }); };
+    const now = Math.round((+accValRaw(a) || 0) * 100), K = [...days.keys()].sort(), put = (t, v, x) => { const s = t.bkd?.[id]?.s; for(const q of [t, ...(kids.get(t.id) || [])]) out.set(q.id + '|' + id, { v: v / 100, ok: !x.soon && s != null && Math.abs(Math.round(s * 100) - v) < 1, ...x }); };
     let cur = now, n = 0;
-    for(const d of K.filter(d => d <= today).reverse()) for(const { t } of stSortDay(days.get(d), id)){ const e = Math.round(nfEff(t, id) * 100); if(!e && stAcc(t) !== id) continue;
+    for(const d of K.filter(d => d <= today).reverse()) for(const { t } of stSortDay(days.get(d), id)){ const e = eff(t, id); if(!e && stAcc(t) !== id) continue;
       put(t, cur, { n: n++ }); cur -= e; }
     // Buchungen mit Datum in der Zukunft: voraussichtlicher Kontostand, vorwärts gerechnet
-    cur = now; n = 0; for(const d of K.filter(d => d > today)) for(const { t } of stSortDay(days.get(d), id).reverse()){ const e = Math.round(nfEff(t, id) * 100); if(!e && stAcc(t) !== id) continue; cur += e; put(t, cur, { n: --n, soon: true }); } }
+    cur = now; n = 0; for(const d of K.filter(d => d > today)) for(const { t } of stSortDay(days.get(d), id).reverse()){ const e = eff(t, id); if(!e && stAcc(t) !== id) continue; cur += e; put(t, cur, { n: --n, soon: true }); } }
   return out; }
 const stHide = (acc, view) => { const a = D.accounts.find(x => x.id === acc); if(!a) return true;
   if(typeof isL3 === 'function' && isL3(a) && !l3Vis()) return true;                                   // Säule 3a/Anlagen nur nach Fingerabdruck

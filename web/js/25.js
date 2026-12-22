@@ -268,10 +268,7 @@ function vLabels(){
 }
 
 /* ---------- Buchung aufteilen ---------- */
-function splitUndo(p){
-  const kids = D.tx.filter(x=>x.sp===p.id); for(const k of kids){ if(p.imp) p.sa = r2(p.sa + k.sa); else p.a = r2(p.a + k.a); markDel(k.id); }
-  D.tx = D.tx.filter(x=>x.sp!==p.id); delete p.spl;
-}
+function splitUndo(p){ for(const r of spJoin(p)) markDel(r.id); }   // 98zzteilen.js
 function splitDialog(id){
   const p = D.tx.find(x=>x.id===id); if(!p) return; const kids = D.tx.filter(x=>x.sp===p.id);
   const total = r2(Math.abs(sv(p)) + kids.reduce((s,k)=>s+Math.abs(sv(k)),0)), rows = kids.map(k=>({c:k.c, a:Math.abs(sv(k))}));
@@ -290,9 +287,7 @@ function splitDialog(id){
     if(!L.length){ $('#splerr').textContent = 'Mindestens eine Kategorie mit Betrag angeben.'; return false; }
     if(sum >= total-0.004){ $('#splerr').textContent = `Die Teile (CHF ${chf(sum)}) müssen kleiner sein als das Total (CHF ${chf(total)}).`; return false; }
     splitUndo(p);
-    L.forEach((r,i)=>{ const a = r2(r.a), kid = {...p, id:p.id+'_s'+(i+1)+uid().slice(0,3), c:r.c, sp:p.id}; delete kid.spl; delete kid.rcpt;
-      if(p.imp){ kid.sa = -a; kid.a = a; p.sa = r2(p.sa + a); } else { kid.a = a; p.a = r2(p.a - a); } D.tx.push(kid); });
-    p.spl = 1; calc();
+    spSplit(p, L); calc();
   });
 }
 document.addEventListener('input', e=>{ if(!e.target.closest?.('#splrows')) return; const tot = +String($('#dlgbody p.small.muted')?.textContent.match(/total CHF ([\d'.,]+)/)?.[1]||'0').replace(/'/g,'');
