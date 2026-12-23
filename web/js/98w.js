@@ -54,8 +54,8 @@ function pcLogout(){
 }
 vDaten2 = (prev => function(){
   let h = prev.apply(this, arguments);
-  if(!NATIVE && D) h = `<div class="card"><h3>Dieser PC</h3><p class="small muted">${pcKept() ? `Gemerkt seit ${dShort(localStorage.getItem(PC_KEEP).slice(0,10))} – öffnet mit ${localStorage.getItem(NAS_PC) ? 'deinem Passwort' : 'deiner PC-PIN'}${localStorage.getItem(PK_KEY) ? ' oder Windows Hello' : ''}.` : 'Verbunden bis heute 23:59.'}</p>
-    <div class="row">${pcKept() ? '' : '<button class="btn sm pri" data-act="pckeep">Diesen PC merken</button>'}<button class="btn sm" data-act="pclogout">Diesen PC abmelden</button></div></div>` + h;
+  if(!NATIVE && D) h = `<div class="card"><h3>Dieser PC</h3><p class="small muted">${pcKept() ? `Gemerkt seit ${dShort(localStorage.getItem(PC_KEEP).slice(0,10))} – öffnet mit ${localStorage.getItem(NAS_PC) ? 'deinem Passwort' : 'deiner PC-PIN'}${localStorage.getItem(PK_KEY) ? ' oder Windows Hello' : ''}.` : localStorage.getItem(DAY_KEY) ? 'Verbunden bis heute 23:59.' : 'Eigenständig, noch ohne Passwort.'}</p>
+    <div class="row">${pcKept() || !localStorage.getItem(DAY_KEY) ? '' : '<button class="btn sm pri" data-act="pckeep">Diesen PC merken</button>'}<button class="btn sm" data-act="pclogout">Diesen PC abmelden</button></div></div>` + h;
   return h;
 })(vDaten2);
 

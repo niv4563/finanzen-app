@@ -13,18 +13,21 @@ function nsOpen(){
     <ol class="small" style="padding-left:18px"><li>In Wallet alle Einträge exportieren (CSV).</li><li>Die Datei hier wählen. <b>Alle bisherigen Buchungen und Kontostände in Finanzen werden gelöscht</b> und durch Wallet ersetzt.</li><li>Den heutigen Stand jedes Kontos eintragen.</li><li>Danach ergänzen die Bankdateien, was fehlt.</li></ol>
     <p class="small">Exportiere Wallet am besten heute, damit alles dabei ist. In Wallet selbst wird nichts verändert.</p>
     <label class="f">Wallet-Export (CSV)<input type="file" id="nsfile" multiple ${NATIVE ? '' : 'accept=".csv,.txt,.zip,text/csv"'}></label><p class="small bad" id="nserr"></p>
-    ${NATIVE ? '' : '<p class="small muted">Am PC vorher eine <button type="button" class="btn sm ghost" data-act="export">Sicherungsdatei speichern</button></p>'}
+    ${NATIVE || !D.tx.length ? '' : '<p class="small muted">Am PC vorher eine <button type="button" class="btn sm ghost" data-act="export">Sicherungsdatei speichern</button></p>'}
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Weiter</button></div>`,
   k => { if(k !== 'ok') return; const F = [...($('#nsfile')?.files || [])], bad = t => { const e = $('#nserr'); if(e) e.textContent = t; }; if(!F.length){ bad('Bitte zuerst die Datei wählen.'); return false; }
     (async () => { let W = []; for(const f of await zipOpen(F)){ try{ W = W.concat(nwParse(await bkReadFile(f)) || []); }catch(e){} } if(!W.length){ bad('Das ist kein Wallet-Export. Erwartet wird die CSV-Datei mit den Spalten account, category, amount und date.'); return; } $('#dlg').close(); setTimeout(() => nsAsk(W), 40); })(); return false; }); }
 const nsName = a => esc(a.name) + (accCur(a) !== 'CHF' ? ' (' + esc(accCur(a)) + ')' : '');
 const nsCats = W => { const M = {}; for(const x of W){ if(x.tr || !x.wcat || /^(unbekannt|fehl|unknown|missing)/i.test(x.wcat)) continue; const o = M[x.wcat] ??= { n: 0, p: 0 }; o.n++; if(x.sa > 0) o.p++; }
   return Object.entries(M).filter(([k, o]) => { const m = D.walletMap?.[k.toUpperCase().slice(0, 40)] || D.walletMap?.[k]; if(m === '_skip' || m === '_inc' || D.cats.some(c => c.id === m && !c.archived) || D.cats.some(c => !c.archived && bkNorm(c.name) === bkNorm(k))) return false; return !(o.p > o.n / 2 && /einnahm|einkommen|lohn|gehalt|zins/i.test(k)); }).map(([k]) => k); };
+const nsFrisch = () => !D.tx.length && !Object.keys(D.bal || {}).length && ggAcc('pf')?.name === 'Privatkonto';
 function nsAsk(W){
   const N = [...new Set(W.map(x => x.acc))], lo = W.reduce((m, x) => x.d < m ? x.d : m, '9999'), hi = W.reduce((m, x) => x.d > m ? x.d : m, ''), cnt = n => W.reduce((s, x) => s + (x.acc === n), 0), neuC = nsCats(W), spaeter = D.tx.filter(t => !t.planned && t.d > hi && t.d <= todayIso()).length;
-  const seen = {}; for(const n of N) if(ggAcc(D.accMap?.['wallet:' + n])) seen[n] = D.accMap['wallet:' + n]; const g0 = Object.fromEntries(N.map(n => [n, seen[n] || bkGuessAcc(n, { wallet: true })]));
+  const seen = {}; for(const n of N) if(ggAcc(D.accMap?.['wallet:' + n])) seen[n] = D.accMap['wallet:' + n]; const g0 = Object.fromEntries(N.map(n => [n, seen[n] || bkGuessAcc(n, { wallet: true })])), frisch = nsFrisch();
+  // Ganz neu begonnen: Das Konto mit den höchsten Einnahmen wird dein Hauptkonto (statt eines leeren «Privatkontos» daneben)
+  if(frisch && !Object.values(g0).includes('pf')){ const ein = n => W.reduce((s, x) => s + (x.acc === n && !x.tr && x.sa > 0 && (x.cur || 'CHF') === 'CHF' ? x.sa : 0), 0), h = N.filter(n => !/kredit|karte|visa|master|schuld/i.test(n)).sort((a, b) => ein(b) - ein(a))[0]; if(h && ein(h) > 0) g0[h] = 'pf'; }
   const rest = D.accounts.filter(a => !a.archived && !Object.values(g0).includes(a.id)), stand = (k, debt) => `<label class="f">Kontostand jetzt laut Bank<input data-nsv="${esc(k)}" inputmode="decimal" placeholder="leer = bleibt wie bisher"></label>${debt ? sgnSel(k, true) : ''}`, isD = a => accGrp(a) === 'karte' || a.kind === 'debt';
-  dialog(`<h3>Neustart: Stimmt das so?</h3><p class="small"><b>${W.length} Einträge</b> aus Wallet, ${nbD(lo)} bis ${nbD(hi)}. Sie ersetzen <b>alle ${D.tx.filter(t => !t.planned).length} Buchungen</b> in Finanzen.</p>
+  dialog(`<h3>Neustart: Stimmt das so?</h3><p class="small"><b>${W.length} Einträge</b> aus Wallet, ${nbD(lo)} bis ${nbD(hi)}. ${D.tx.length ? `Sie ersetzen <b>alle ${D.tx.filter(t => !t.planned).length} Buchungen</b> in Finanzen.` : ''}</p>
     ${spaeter ? `<p class="small bad" id="nslate"><b>Achtung:</b> ${spaeter} Buchungen in Finanzen sind neuer als der Export. Sie gehen verloren. Besser zuerst Wallet heute neu exportieren.</p>` : ''}
     ${N.map((n, i) => { const g = g0[n], a = ggAcc(g); return `<fieldset class="nfacc" data-ns="${i}"><legend>${esc(n)} <span class="muted small">${cnt(n)} Einträge</span></legend>
       <label class="f">Gehört zu<select data-nsacc><option value="">– nicht übernehmen –</option><option value="_new" ${g === '_new' || !a ? 'selected' : ''}>＋ Neues Konto «${esc(n)}»</option>${D.accounts.filter(x => !x.archived).map(x => `<option value="${esc(x.id)}" ${x.id === g ? 'selected' : ''}>${nsName(x)}</option>`).join('')}</select></label>
@@ -34,17 +37,18 @@ function nsAsk(W){
     ${chk('nswipe', false, 'Auch Budgets, geplante Zahlungen und Ziele löschen')}
     ${chk('nskeep', false, 'Kategorien, Notizen und Belege aus Finanzen mitnehmen, wo dieselbe Buchung wieder vorkommt')}
     ${D.walletApi?.token ? '<p class="small"><b>Die direkte Verbindung zu Wallet wird getrennt.</b> Sonst kämen dieselben Einträge doppelt herein.</p>' : ''}
-    ${chk('nsok', false, 'Ich weiss, dass alle bisherigen Buchungen in Finanzen gelöscht werden.')}
-    <p class="small bad" id="nserr" role="status"></p><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn danger" data-dlg="ok">Löschen und neu starten</button></div>`,
+    ${chk('nsok', !D.tx.length, 'Ich weiss, dass alle bisherigen Buchungen in Finanzen gelöscht werden.')}
+    <p class="small bad" id="nserr" role="status"></p><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn ${D.tx.length ? 'danger' : 'pri'}" data-dlg="ok">${D.tx.length ? 'Löschen und neu starten' : 'Übernehmen'}</button></div>`,
   k => { if(k !== 'ok') return; const map = {}, bal = [], err = (t, el) => { $('#nserr').textContent = t; el?.focus(); return false; }, lies = i => { if(!i?.value.trim()) return null; return sgnVal(i.dataset.nsv, parseNum(i.value)); };
     for(const f of document.querySelectorAll('#dlgbody [data-ns]')){ const n = N[+f.dataset.ns], id = f.querySelector('[data-nsacc]').value, i = f.querySelector('[data-nsv]'), v = id ? lies(i) : null; map[n] = id; if(v == null) continue; if(isNaN(v)) return err('Bitte einen gültigen Betrag eintragen.', i);
       if(id !== '_new' && bal.some(b => b.id === id)) return err(`«${accName(id)}» ist zweimal gewählt. Bitte den Kontostand nur einmal eintragen.`, i); bal.push({ n, id, v }); }
     for(const f of document.querySelectorAll('#dlgbody [data-nsr]')){ const i = f.querySelector('[data-nsv]'), v = lies(i); if(v == null) continue; if(isNaN(v)) return err('Bitte einen gültigen Betrag eintragen.', i); if(!bal.some(b => b.id === f.dataset.nsr)) bal.push({ id: f.dataset.nsr, v }); }
     if(!Object.values(map).some(Boolean)) return err('Bitte mindestens ein Konto wählen.'); if(!$('#nsok').checked) return err('Bitte zuerst bestätigen, dass alles gelöscht wird.', $('#nsok'));
     const o = { keep: $('#nskeep').checked, wipe: $('#nswipe').checked, cats: $('#nscat')?.checked ? neuC : [] };
-    setTimeout(() => grobAsk('Neustart', 'Alle Buchungen und Kontostände in Finanzen werden gelöscht und durch den Wallet-Export ersetzt.', async () => {
-      try{ if(NATIVE) await snapWrite('vor-neustart'); }catch(e){ console.warn('ns', e); toastMsg('Die Sicherung ist nicht gelungen. Es wurde nichts verändert.'); return; } nsDone(nsRun(W, map, bal, o)); }), 40); }); }
+    setTimeout(() => (D.tx.length ? grobAsk : (a, b, f) => f())('Neustart', 'Alle Buchungen und Kontostände in Finanzen werden gelöscht und durch den Wallet-Export ersetzt.', async () => {
+      try{ if(NATIVE) await snapWrite('vor-neustart'); else if(D.tx.length) await pcsRun('vor-neustart', true); }catch(e){ console.warn('ns', e); toastMsg('Die Sicherung ist nicht gelungen. Es wurde nichts verändert.'); return; } nsDone(nsRun(W, map, bal, o)); }), 40); }); }
 function nsRun(W, map, bal, o = {}){
+  if(nsFrisch()){ const n = Object.keys(map).find(n => map[n] === 'pf'); if(n) ggAcc('pf').name = n.slice(0, 60); }
   const snap = JSON.stringify(D), today = todayIso(), hi = W.reduce((m, x) => map[x.acc] && x.d > m ? x.d : m, ''); if(D.walletApi) wlCut();
   const isCard = a => accGrp(a) === 'karte' && !isLoanAcc(a), vor = {}; for(const a of D.accounts) if(D.bal?.[a.id] || +a.start || D.tx.some(t => txEffect(t, a.id))) vor[a.id] = r2(+accValRaw(a) || 0);
   const old = D.tx.filter(t => !t.planned), rest = D.tx.filter(t => t.planned);
@@ -70,7 +74,7 @@ function nsRun(W, map, bal, o = {}){
   return { n: neu.length, soll: soll.length, ok: neu.length === soll.length && rp(neu) === rp(soll) && Object.entries(val).every(([id, v]) => Math.abs(accValRaw(ggAcc(id)) - v) < 0.005), alt: old.length, mit, cats: (o.cats || []).length, set: D.accounts.filter(a => !a.archived && (a.id in vor || Object.values(map).includes(a.id))).map(a => a.id) }; }
 function nsDone(R){
   dialog(`<h3>${R.ok ? '✓ Neu gestartet' : 'Neu gestartet – bitte prüfen'}</h3>
-    <p class="small" id="nsres"><b>${R.n}</b> von ${R.soll} Einträgen aus Wallet sind drin. ${R.alt} bisherige Buchungen wurden gelöscht.${R.cats ? ` ${R.cats} Kategorien sind neu.` : ''}${R.mit ? ` Bei ${R.mit} kamen deine Kategorien, Notizen oder Belege aus Finanzen mit.` : ''}</p>
+    <p class="small" id="nsres"><b>${R.n}</b> von ${R.soll} Einträgen aus Wallet sind drin.${R.alt ? ` ${R.alt} bisherige Buchungen wurden gelöscht.` : ''}${R.cats ? ` ${R.cats} Kategorien sind neu.` : ''}${R.mit ? ` Bei ${R.mit} kamen deine Kategorien, Notizen oder Belege aus Finanzen mit.` : ''}</p>
     <div class="list">${R.set.map(ggAcc).filter(Boolean).map(a => `<div class="li small"><span class="sp">${nsName(a)}</span><b class="num">${typeof availAccs === 'function' && !availAccs().includes(a) && !l2Vis() ? '•••••' : chf(accValRaw(a))}</b></div>`).join('')}</div>
     <p class="small"><b>Weiter mit den Bankdateien:</b> Zuerst kommen fehlende Buchungen herein, danach fehlende Angaben wie Empfänger, Kontonummer, Adresse und Bemerkung.</p>${pcNeedsSend() ? '<p class="small" id="nssend"><b>Dein Handy hat noch den alten Stand.</b> Danach auf der Startseite «Aufs Handy übertragen» wählen. Der Neustart ersetzt dort alles.</p>' : ''}
     <div class="acts"><button class="btn" data-dlg="undo">Rückgängig</button><button class="btn" data-dlg="ok">Später</button><button class="btn pri" data-dlg="bank">Bankdatei hochladen</button></div>`,

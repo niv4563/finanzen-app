@@ -22,6 +22,6 @@ var _bioUnlock1180 = bioUnlock;
 bioUnlock = async function(){ await _bioUnlock1180(); if(S.locked) pinReveal(); };
 var _lock1180 = lock;
 lock = function(){ S.pinShown = false; _lock1180(); };
-// PIN nur aus Zahlen: Zahlen-Tastatur und keine Buchstaben
-document.addEventListener('input', e=>{ if(['p1','p2'].includes(e.target.id)) e.target.value = e.target.value.replace(/\D/g,''); }, true);
+// PIN nur aus Zahlen: nur am Handy (Zahlen-Tastatur). Am PC sind Buchstaben erlaubt; bis 2.9.0 wurden sie dort still entfernt.
+document.addEventListener('input', e=>{ if(NATIVE && ['p1','p2'].includes(e.target.id)) e.target.value = e.target.value.replace(/\D/g,''); }, true);
 document.addEventListener('click', e=>{ const a = e.target.closest('[data-act="pinshow"]'); if(!a) return; e.stopPropagation(); e.preventDefault(); pinReveal(); }, true);
