@@ -16,6 +16,10 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# LifePilot auf dem eigenen NAS (nur im privaten Tailscale-Netz erreichbar): Hub, Security Center
+env:
+  LIFEPILOT_ORIGINS: "https://ds920.tail169204.ts.net:8445 https://ds920.tail169204.ts.net:8443"
+
 jobs:
   build:
     runs-on: ubuntu-latest
