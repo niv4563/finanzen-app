@@ -18,7 +18,7 @@ WALLET = '\n'.join([HEAD, w('Testbank Lohnkonto', 'Lohn', 5000, '2026-12-01', 'L
 PW = 'Testwort mit Leerzeichen 7'
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chromium');        # vollständiger Browser: Der abgespeckte Testbrowser kennt keine Ordner-Berechtigungen und stürzt ab
-     ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
+    ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
     p = ctx.new_page(); errs = []; msgs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: (msgs.append(d.message), d.accept())); at = lambda *a: p.clock.set_fixed_time(datetime.datetime(*a)); p.clock.install(time=datetime.datetime(2026, 12, 23, 14, 0)); U = f'http://127.0.0.1:{port}/index.html'
     # Ordnerwahl: echter Ordner im Browser (OPFS) statt Dateidialog
     p.add_init_script("window.showDirectoryPicker=async()=>{ const r=await navigator.storage.getDirectory(); return r.getDirectoryHandle('sicher',{create:true}); };")
