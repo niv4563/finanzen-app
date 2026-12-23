@@ -12,6 +12,7 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 - **Grobe Änderungen bestätigen:** Neustart, Neuaufbau, Wiederherstellen und 100 oder mehr neue Buchungen gelten erst nach Fingerabdruck am Handy oder Passwort am PC. Eine Bestätigung genügt.
 - **Sicherung einmal pro Woche, ein Jahr lang:** Danach ersetzt die neue die älteste. Vor jedem Hochladen, Neuaufbau und Neustart kommt eine zusätzliche dazu. Auf dem NAS gilt dasselbe (`nas/server.js` ersetzen).
 - **Zwei Geräte:** Nach einem Neustart gilt der neue Stand überall als Ganzes. Alte Buchungen kommen vom anderen Gerät nicht zurück.
+- **Fehler behoben:** Eine Buchung, die genau beim Speichern nach einem Abgleich erfasst wurde, erschien auf dem anderen Gerät erst mit der nächsten Änderung.
 - **Fehler behoben:** Der Banktext aus Wallet («KAUF/DIENSTLEISTUNG …») galt als Empfänger und verhinderte den richtigen Namen aus der Bankdatei. Beim Auszug camt.053 konnte bei Gutschriften die eigene Kontonummer als Gegenkonto stehen.
 - Neue Testreihe `neustart` (41 Prüfungen, erfundene Daten).
 
