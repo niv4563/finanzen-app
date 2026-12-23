@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.8.0
+
+**PC einmal per QR-Code mit dem NAS verbinden, danach genügt das Passwort.**
+- **Erste Einrichtung per QR-Code:** Der PC zeigt den Code, das Handy scannt ihn und bestätigt mit dem Fingerabdruck. Am PC wählst du ein Passwort ab 12 Zeichen. Adresse und Code musst du nicht mehr abtippen.
+- **Danach ohne Handy:** Der PC öffnet nur mit deinem Passwort und holt die Daten selbst vom NAS. Passwort vergessen? QR-Code neu scannen und ein neues wählen.
+- **Sicher:** Beim Scannen geht nur eine einmalige, verschlüsselte Einladung an den PC, keine Finanzdaten. Sie gilt 10 Minuten.
+- **Fehler behoben:** Ein PC, der nur für heute verbunden war und dann auf das NAS wechselte, verlangte beim nächsten Öffnen ein Passwort, das niemand kannte.
+- **Fehler behoben:** Mit dem NAS verbunden, meldete der PC weiter «Änderungen nur auf diesem PC».
+- **Speicher auf dem NAS (`nas/server.js`):** Startet der Netz-Container allein neu, etwa nach einem Stromausfall, kommt der Speicher jetzt von selbst zurück. Dafür die Datei auf dem NAS ersetzen und das Projekt neu starten.
+- Testreihe `nas` auf 64 Prüfungen erweitert.
+
 ## 2.7.0
 
 **Gemeinsamer Speicher auf dem eigenen NAS: Handy und PC auf demselben Stand.**

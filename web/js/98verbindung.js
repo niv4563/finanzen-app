@@ -78,6 +78,7 @@ async function xfOpen(kps, topic, msg, attText){
   let o; try{ o = JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64u(iv), additionalData:te.encode(topic)}, key, unb64u(ct)))); }
   catch(e){ throw new Error('Die Datei lässt sich nicht öffnen (falscher PC oder beschädigt).'); }
   if(!o.u) throw new Error('Die Datei ist unvollständig.');
+  if(o.n){ nasJoinQr(o.n, o.u); return; }                             // Handy ist mit dem NAS verbunden: nur Einladung, keine Daten (98nas.js)
   const keepR = async () => { if(o.r && D){ D._xrPc = o.r; S.noDirty = true; try{ await save(); }finally{ S.noDirty = false; } } };
   if(o.c){ try{ await webGhLogin(o.c, o.u); await keepR(); return; }catch(err){ if(!o.a) throw err; } }
   const enc = typeof attText === 'function' ? await attText() : attText; if(!enc) throw new Error('Die Daten vom Handy fehlen. Bitte nochmals senden.');
