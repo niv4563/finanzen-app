@@ -25,7 +25,7 @@ function kvDeltaFn(a){ const src = balSrc(a.id); if(src) return t => txDelta(t, 
   const from = (a.startYm || '0000-00') + '-01'; return t => t.d >= from ? kvDelta(t, a) : 0; }
 // Ab wann ist der Stand durch Bankdateien belegt? Davor ist er aus alten Einträgen zurückgerechnet, also nur geschätzt.
 const kvFrom = accs => accs.reduce((m, a) => { const f = D.buch?.[a.id]?.from || ''; return f > m ? f : m; }, '');
-function kvNow(a){ const bn = balSrc(a.id) ? balNow(a.id) : null; return bn != null ? +bn : (+accValRaw(a) || 0); }
+function kvNow(a){ const bn = (typeof balNow === 'function' && balSrc(a.id)) ? balNow(a.id) : null; return bn != null ? +bn : (+accValRaw(a) || 0); }
 // Stand am Ende jedes Tages von..bis (Summe der Konten, in CHF)
 function kvDaily(accs, from, to){
   const today = todayIso(), end = to < today ? to : today, out = new Map(); if(end < from) return out;
