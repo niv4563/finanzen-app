@@ -14,11 +14,6 @@
    ===================================================================== */
 
 /* ---------- Sicherung: wöchentlich, Notfall-Schlüssel, Wiederherstellen aus Datei ---------- */
-monthSnap = (prev => async function(force){
-  if(!force && D && !S.locked && D.snapAt && dDiff(D.snapAt.slice(0,10), todayIso()) >= 1) force = true;
-  if(force && D) D.snapAt = new Date().toISOString();
-  return prev(force);
-})(monthSnap);
 var fmtKey = k => String(k||'').match(/.{1,4}/g)?.join(' ') || '';
 var keyFromCode = c => String(c||'').replace(/[\s-]/g,'');
 function backupState(){
@@ -54,7 +49,7 @@ async function restoreFromFile(){
 vDaten2 = (prev => function(){ const h = prev(); const B = backupState();
   return h + `<div class="card mt"><h3>Sicherung ausserhalb der App</h3>
     <div class="li"><span class="sp"><b>Geräte-Abgleich</b><em class="small muted" style="display:block;font-style:normal">${typeof nasOn === 'function' && nasOn()?'eingerichtet – verschlüsselt auf deinem NAS':B.sync?'eingerichtet – verschlüsselte Kopie ausserhalb des Handys':'nicht eingerichtet – Daten liegen nur auf diesem Gerät'}</em></span><b class="${B.sync || (typeof nasOn === 'function' && nasOn())?'in':'neg'}">${B.sync || (typeof nasOn === 'function' && nasOn())?'✓':'!'}</b></div>
-    ${NATIVE?`<div class="li"><span class="sp"><b>Tägliche Sicherung im Handy</b><em class="small muted" style="display:block;font-style:normal">${B.snap?'zuletzt '+esc(String(B.snap).slice(0,10).split('-').reverse().join('.')):'noch keine'} · Dokumente › Finanzen</em></span><b class="${B.snap?'in':'neg'}">${B.snap?'✓':'!'}</b></div>
+    ${NATIVE?`<div class="li"><span class="sp"><b>Wöchentliche Sicherung im Handy</b><em class="small muted" style="display:block;font-style:normal">${B.snap?'zuletzt '+esc(String(B.snap).slice(0,10).split('-').reverse().join('.')):'noch keine'} · Dokumente › Finanzen</em></span><b class="${B.snap?'in':'neg'}">${B.snap?'✓':'!'}</b></div>
     <div class="li"><span class="sp"><b>Notfall-Schlüssel aufgeschrieben</b><em class="small muted" style="display:block;font-style:normal">nötig, um eine Sicherung auf einem neuen Handy zu öffnen</em></span><b class="${B.keyOk?'in':'neg'}">${B.keyOk?'✓':'!'}</b></div>`:''}
     <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${NATIVE?'<button class="btn sm" data-act="rkshow">Notfall-Schlüssel zeigen</button><button class="btn sm" data-act="rkrestore">Sicherung aus Datei wiederherstellen</button>':''}</div></div>
     <div class="card mt"><h3>Erkennungsbericht</h3><p class="small muted">Zeigt, was die App erkannt hat (Abos, Lohntag, Kategorien, Rechnungen) – <b>ohne Beträge, ohne Namen von Personen, ohne Kontonummern</b>. Zum Weitergeben, wenn etwas nicht richtig erkannt wird.</p>
@@ -172,7 +167,7 @@ function backupNag(){
   if(NATIVE && (nas || (B.snap && B.keyOk))){ const n = D.backupAt ? dDiff(D.backupAt.slice(0,10), todayIso()) : null; if(n != null && n < 35) return '';     // einmal pro Monat an die Kopie ausserhalb des Handys erinnern
     return `<div class="hint" style="display:block;margin-bottom:12px"><b>Kopie ausserhalb des Handys:</b> ${n == null ? 'noch keine' : `die letzte ist ${n} Tage alt`}. Geht das Handy verloren, hilft nur sie.
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm pri" data-act="export">Sicherungsdatei speichern</button><button class="btn sm ghost" data-act="bkhide">Später</button></div></div>`; }
-  return `<div class="hint" style="display:block;margin-bottom:12px"><b>Deine Daten liegen nur auf diesem ${NATIVE?'Handy':'PC'}.</b> ${NATIVE?'Geht das Handy verloren oder wird die App gelöscht, sind sie weg.':''} Richte den Geräte-Abgleich ein${NATIVE?' oder schreib den Notfall-Schlüssel für die tägliche Sicherung auf':''}.
+  return `<div class="hint" style="display:block;margin-bottom:12px"><b>Deine Daten liegen nur auf diesem ${NATIVE?'Handy':'PC'}.</b> ${NATIVE?'Geht das Handy verloren oder wird die App gelöscht, sind sie weg.':''} Richte den Geräte-Abgleich ein${NATIVE?' oder schreib den Notfall-Schlüssel für die wöchentliche Sicherung auf':''}.
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm pri" data-go="daten">Sicherung einrichten</button><button class="btn sm" data-act="export">Sicherungsdatei speichern</button>${NATIVE?'<button class="btn sm" data-act="rkshow">Notfall-Schlüssel</button>':''}<button class="btn sm ghost" data-act="bkhide">Später</button></div></div>`;
 }
 render = (prev => function(){ const r = prev.apply(this, arguments);

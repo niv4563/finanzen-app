@@ -103,7 +103,7 @@ function fiPreview(P, accOf, catOf){
     <p class="small" style="margin:8px 0 0"><b>${X.neu} neue Buchungen</b> werden übernommen. <b>${X.da}</b> sind schon in der App und werden übersprungen${X.besser ? `, <b>${X.besser}</b> bestehende bekommen die Kategorie bzw. werden als Übertrag erkannt` : ''}.</p>
     ${X.rec.length ? `<label class="chk" style="margin-top:10px;align-items:flex-start"><input type="checkbox" id="fir" ${newRec.length ? 'checked' : ''}><span><b>Regelmässige Zahlungen übernehmen</b> – ${newRec.length} neu, ${X.rec.length - newRec.length} schon geplant<br><span class="small muted">Daueraufträge, Abos und Jahresrechnungen werden geplante Zahlungen. Dann zeigt die App unter «Kommende Zahlungen» und «Bis zum Lohn», was diesen Monat schon abgebucht ist und was noch kommt.</span></span></label>` : ''}
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Importieren</button></div>`,
-  k => { if(k !== 'ok') return; const withRec = !!$('#fir')?.checked; setTimeout(() => fiApply(P, X, withRec), 40); });
+  k => { if(k !== 'ok') return; const withRec = !!$('#fir')?.checked; setTimeout(() => X.neu >= 100 && typeof grobAsk === 'function' ? grobAsk(`${X.neu} neue Buchungen`, 'So viele Buchungen auf einmal verändern deine Zahlen stark.', () => fiApply(P, X, withRec)) : fiApply(P, X, withRec), 40); });
 }
 function fiApply(P, X, withRec){
   const snap = JSON.stringify(D), have = new Set(D.tx.map(t => t.id)), occ = {}, st = {neu:0, da:X.da, besser:0, plans:0}, added = [];

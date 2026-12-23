@@ -25,4 +25,4 @@ Am Adressnamen `ts.net` ist für andere höchstens der Name sichtbar, nie der In
 - **Gerät verloren:** Am anderen Gerät «Geräte ansehen» › «Sperren», dazu das Gerät in der Tailscale-Verwaltung entfernen.
 - **Beide Geräte verloren:** Die Daten auf dem NAS lassen sich ohne ein verbundenes Gerät nicht öffnen. Darum weiterhin eine Sicherungsdatei ausserhalb aufbewahren.
 - **Neuer Einrichtcode:** nur nötig, wenn kein Gerät mehr verbunden ist. Erscheint dann beim nächsten Start von selbst.
-- Unter `daten/verlauf` liegen die letzten 20 Stände und je einer pro Tag (30 Tage), ebenfalls verschlüsselt.
+- Unter `daten/verlauf` liegen die letzten 20 Stände und je einer pro Woche für ein Jahr, ebenfalls verschlüsselt. Danach ersetzt der neue den ältesten.

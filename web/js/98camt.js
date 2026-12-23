@@ -15,7 +15,8 @@ function camtRow(n){
   const nm = t ? camtTx(t, `RltdPties/${who}/Pty/Nm`) || camtTx(t, `RltdPties/${who}/Nm`) : '', msg = t ? camtKids(camtAt(t, 'RmtInf'), 'Ustrd').map(x => x.textContent.trim()).join(' ') : '';
   const L = [camtTx(n, 'AddtlNtryInf'), nm, msg, t && !msg ? camtTx(t, 'AddtlTxInf') : ''].filter(Boolean), out = []; for(const s of L) if(!out.some(o => bkNorm(o).includes(bkNorm(s)))) out.push(s);
   const text = out.join(' · ').slice(0, 300) || 'Buchung', ib = t ? ['CdtrAcct', 'DbtrAcct'].map(k => camtTx(t, `RltdPties/${k}/Id/IBAN`)).filter(Boolean).join(' ') : '';
-  return { d: camtDay(n, 'BookgDt') || camtDay(n, 'ValDt'), sa: camtAmt(n, sg), text, raw: (text + ' ' + ib).trim(), cat: '', saldo: NaN, full: 1, ...(nm ? { pe: nm } : {}), ...(sts === 'PDNG' ? { pend: 1 } : {}) }; }
+  const oi = t ? bxIban(camtTx(t, `RltdPties/${who}Acct/Id/IBAN`)) : '', pa = t && (camtAt(t, `RltdPties/${who}/Pty/PstlAdr`) || camtAt(t, `RltdPties/${who}/PstlAdr`)), J = (...a) => a.filter(Boolean).join(' '), ad = pa ? [J(camtTx(pa, 'StrtNm'), camtTx(pa, 'BldgNb')), J(camtTx(pa, 'PstCd'), camtTx(pa, 'TwnNm')), ...camtKids(pa, 'AdrLine').map(x => x.textContent.trim())].filter(Boolean).join(', ') : '';
+  return { d: camtDay(n, 'BookgDt') || camtDay(n, 'ValDt'), sa: camtAmt(n, sg), text, raw: (text + ' ' + ib).trim(), cat: '', saldo: NaN, full: 1, ...(nm ? { pe: nm } : {}), ...(oi ? { kn: oi } : {}), ...(ad ? { ad } : {}), ...(msg ? { mi: msg } : {}), ...(sts === 'PDNG' ? { pend: 1 } : {}) }; }
 function camtParse(name, txt){
   const doc = new DOMParser().parseFromString(String(txt).replace(/^\uFEFF/, ''), 'application/xml'); if(doc.getElementsByTagName('parsererror').length) return null;
   const by = new Map();

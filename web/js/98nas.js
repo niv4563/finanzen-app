@@ -68,7 +68,10 @@ async function nasSync(opt = {}){
       D._sb = { ...sbSnap(pay), rev: w.rev }; const mehr = nasHash(syncPayload(D)) !== h; D.sync = { rev: w.rev, ep: w.ep, h, dirty: mehr }; if(mehr) NAS.again = true; break; }
     if(!later){ NAS.at = Date.now(); NAS.err = ''; D.sync = { ...D.sync, at: new Date().toISOString(), err: null }; }
   }catch(e){ if(alive()){ NAS.err = e.message || String(e); if(e.s === 401) NAS.stop = true; D.sync = { ...(D.sync || {}), err: NAS.err }; } }
-  finally{ NAS.busy = false; if(alive()){ const nd = S.noDirty; S.noDirty = true; try{ await save(); } finally { S.noDirty = nd; } nasShow(); if(pulled){ safeRender(); if(!opt.still) toastMsg('Aktualisiert – Änderung vom anderen Gerät'); } if(NAS.again || later){ clearTimeout(NAS.t); NAS.t = setTimeout(() => nasSync(), later || 400); } } } }
+  finally{ NAS.busy = false; if(alive()){ const nd = S.noDirty; S.noDirty = true; try{ await save(); } finally { S.noDirty = nd; }
+    // Während dieses Speicherns Erfasstes galt sonst als schon übertragen (2.9.0): am Inhalt prüfen, nicht am Merker
+    if(alive() && D.sync?.h && !D.sync.dirty && nasHash(syncPayload(D)) !== D.sync.h){ D.sync = { ...D.sync, dirty: true }; if(!NAS.err) NAS.again = true; }
+    nasShow(); if(pulled){ safeRender(); if(!opt.still) toastMsg('Aktualisiert – Änderung vom anderen Gerät'); } if(NAS.again || later){ clearTimeout(NAS.t); NAS.t = setTimeout(() => nasSync(), later || 400); } } } }
 syncSoon = (prev => function(){ if(!nasOn()) return prev.apply(this, arguments); clearTimeout(NAS.t); NAS.t = setTimeout(() => nasSync(), 700); })(syncSoon);
 // Wartende Anfrage: antwortet, sobald ein anderes Gerät gespeichert hat
 async function nasLoop(){ if(NAS.loop || !nasOn()) return; const c = NAS.loop = new AbortController(); let warte = 2000;
