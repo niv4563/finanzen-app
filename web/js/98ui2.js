@@ -28,7 +28,7 @@ function ui2Setup(){
     { k: 'goenn',  n: 'Gönnen',              i: icon('goenn'), tabs: [['goennen', 'Gönn-Topf'], ['kaufen', 'Kaufliste'], ['wuensche', 'Wünsche']] },
     { k: 'ana',    n: 'Analyse',             i: icon('ana'), tabs: [...T('bericht', 'Bericht'), ['statistik', 'Rückblick'], ['analyse', 'Ausgaben'], ['prognose', 'Ausblick'], ...T('invest', 'Investitionen'), ...T('gesamt', 'Gesamtvermögen')] },
     { k: 'kat',    n: 'Kategorien & Regeln', i: icon('kat'), tabs: [['mbw', 'Ordnen'], ['zuordnung', 'Zuordnen'], ...T('angaben', 'Angaben ergänzen'), ['autoregeln', 'Regeln'], ...T('labels', 'Etiketten')] },
-    { k: 'einst',  n: 'Einstellungen',       i: all.daten?.[1] || ICON.list, tabs: [['konten', 'Konten'], ['daten', 'Daten & Sicherheit'], ...T('wallet', 'Wallet'), ...(all.pcverbinden ? [['pcverbinden', 'PC verbinden']] : [])] });
+    { k: 'einst',  n: 'Einstellungen',       i: all.daten?.[1] || ICON.list, tabs: [['konten', 'Konten'], ['daten', 'Daten & Sicherheit'], ...T('wallet', 'Wallet'), ['pcverbinden', 'Server']] });
   const hub = k => { const h = HUBS.find(x => x.k === k); return ['@' + k, h.i, h.n]; };
   NAV4.length = 0;
   NAV4.push([null, [[ 'start', all.start?.[1] || ICON.start, 'Startseite' ], hub('buch'), hub('budget'), hub('zahl')]],

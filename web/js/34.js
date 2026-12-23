@@ -17,7 +17,7 @@ wbSync = async function(opt={}){
 var _render1230 = render;
 render = function(){
   const was = S._wasLocked; if(D && !S.locked) fixPfType(); _render1230(); S._wasLocked = !!S.locked;
-  if(was && !S.locked && D){ setTimeout(()=>{ try{ if(typeof ghOn==='function' && ghOn()) ghSync(); }catch(e){} if(D.walletApi) D.walletApi.last = null; wbAutoPull(); }, 400); }
+  if(was && !S.locked && D){ setTimeout(()=>{ if(!D) return; try{ if(typeof ghOn==='function' && ghOn()) ghSync(); }catch(e){} if(D.walletApi) D.walletApi.last = null; wbAutoPull(); }, 400); }
 };
 
 // «PostFinance» ist kein Kredit (früher wurde «finance» im Namen als Kredit erkannt)

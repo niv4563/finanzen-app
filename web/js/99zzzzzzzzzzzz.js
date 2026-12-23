@@ -79,7 +79,7 @@ function bkUpDialog(pre){
     try{ const r = await bkParseAny(fl), hint = $('#bkhint') || (ev.target.closest('label').insertAdjacentHTML('afterend', '<p class="small" id="bkhint" style="margin:-4px 0 8px"></p>'), $('#bkhint'));
       if(!r.f){ hint.textContent = 'Spalten nicht automatisch erkannt – du kannst sie nach dem Hochladen zuordnen.'; return; }
       const known = !r.f.wallet && D.accMap[r.f.accKey], a = known && D.accounts.find(x=>x.id===known);
-      if(a){ $('#bkacc').value = a.id; }
+      if(a && $('#bkacc').value === sel){ $('#bkacc').value = a.id; }      // bewusst gewähltes Konto bleibt (2.12.0)
       hint.textContent = `Erkannt: ${r.list.length} Buchungen vom ${r.list.map(x=>x.d).sort()[0].split('-').reverse().join('.')} bis ${r.list.map(x=>x.d).sort().at(-1).split('-').reverse().join('.')}${r.f.bank!=='Bank'?' · '+r.f.bank:''}${a?` · gehört laut Datei zu «${a.name}»`:''}.`; }catch(e){} });
 }
 async function bkUpRun(files, acc, bankBal){

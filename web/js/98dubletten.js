@@ -280,7 +280,7 @@ function fiAccCheck(){
   for(const s of S2){ const d = s.value && s.value !== '_new' && cnt[s.value] > 1, n = !s.value; dup += d; none += n;
     s.style.outline = d ? '2px solid var(--bad)' : n ? '2px solid var(--warn)' : ''; }
   let note = $('#fiaccnote'); if(!note){ S2[0].closest('label,div')?.parentElement?.insertAdjacentHTML('beforebegin', '<p class="small" id="fiaccnote"></p>'); note = $('#fiaccnote'); }
-  if(note) note.innerHTML = dup ? '<b class="bad">Mehrere Dateien zeigen auf dasselbe Konto.</b> Jede Datei gehört zu ihrem eigenen Konto – bitte prüfen.' : none ? '<b>Bei einer Datei ist kein Konto gewählt</b> – sie wird nicht importiert.' : '';
+  if(note) note.innerHTML = dup ? '<b class="bad">Mehrere Dateien zeigen auf dasselbe Konto.</b> Jede Datei gehört zu ihrem eigenen Konto – bitte prüfen.' : none ? '<b>Bei einer Datei ist noch kein Konto gewählt.</b> Bitte wählen.' : '';
 }
 fiAccDialog = (prev => function(P){ const r = prev.apply(this, arguments);
   setTimeout(() => { if(S._bxP === P){ const h = $('#dlgbody h3'); if(h) h.textContent = `Kontoauszüge: ${P.accs.length} Konten, ${P.accs.reduce((s, a) => s + a.list.length, 0)} Buchungen`; } fiAccCheck(); }, 20);

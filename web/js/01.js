@@ -176,7 +176,8 @@ function save(){
   if(!D) return SAVEQ; D.savedAt = new Date().toISOString();
   if(!S.noDirty && SYNCCODE){ D.sync = {...(D.sync||{}), dirty:true}; syncSoon(); }
   if(CK){ const key=CK, salt=SALT, payload={d:JSON.parse(JSON.stringify(D,(k,v)=>k==='_p'?undefined:v)), s:SYNCCODE};
-    SAVEQ = SAVEQ.then(()=>encryptObj(key, salt, payload)).then(blob=>{ if(CK===key) localStorage.setItem(ENC_KEY, JSON.stringify(blob)); });
+    SAVEQ = SAVEQ.then(()=>encryptObj(key, salt, payload)).then(blob=>{ let alt = null; if(!CK) try{ alt = JSON.parse(localStorage.getItem(ENC_KEY))?.salt; }catch(e){}   // gleich nach dem Speichern gesperrt: trotzdem fertig schreiben (2.12.0)
+      if(CK===key || (alt && alt === blob.salt)) localStorage.setItem(ENC_KEY, JSON.stringify(blob)); });
     return SAVEQ; }
   localStorage.setItem(KEY, JSON.stringify(D,(k,v)=>k==='_p'?undefined:v)); return SAVEQ;
 }
