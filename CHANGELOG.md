@@ -2,6 +2,29 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.11.0
+
+**Belege: am Handy fotografieren, am PC gross ansehen.**
+- **Bild bleibt erhalten:** Eine fotografierte Quittung, Rechnung oder ein Vertrag wurde bisher nur gelesen und dann verworfen. Jetzt hängt das Bild an der Buchung, Rechnung oder Zahlung. Meldet die Bank eine vorgemerkte Zahlung, wandert es zur echten Buchung.
+- **Neue Seite «Belege»** unter Buchungen: Vorschau nach Jahr, Suche nach Geschäft, Betrag und Kategorie, grosse Ansicht mit Vergrössern, mehrere Seiten, am PC auch speichern.
+- **PDF** lassen sich ebenfalls anhängen (bis 9 MB).
+- **Von selbst auf beiden Geräten** mit dem gemeinsamen Speicher (NAS). Ohne Verbindung wird nachgeholt. Dafür auf dem NAS `server.js` ersetzen.
+- **Verschlüsselt:** Jeder Beleg hat einen eigenen Schlüssel. Auf dem NAS liegen nur unlesbare Blöcke, ein vorhandener wird nie überschrieben.
+- **Wochensicherung am PC** enthält die Belege im Unterordner «Belege» und holt fehlende von dort zurück.
+- Neue Testreihe `belege` (29 Prüfungen, zwei Geräte und echter NAS-Dienst, erfundene Daten).
+
+## 2.10.0
+
+**Der PC ist ein vollständiges Gerät, auch ohne Handy.**
+- **«Am PC beginnen»** auf der ersten Seite: Passwort wählen, Wallet-Export hochladen, Kontostände eintragen. Danach öffnet Finanzen am PC jeden Tag nur mit dem Passwort.
+- **Wochensicherung in einen Ordner deiner Wahl** (Edge oder Chrome), zum Beispiel auf dem NAS-Laufwerk: verschlüsselt, ein Jahr lang, danach ersetzt die neue die älteste. Vor einem Neustart kommt eine zusätzliche dazu. Jede Datei wird nach dem Schreiben zurückgelesen.
+- **Schutz für das einzige Exemplar:** Liegen die Daten nur auf diesem PC, sagen «Abmelden» und «Alle Daten löschen» das deutlich und verlangen das Passwort.
+- **NAS vom PC aus einrichten:** Der PC kann das erste Gerät sein. Das Handy kommt später mit einem Code dazu.
+- **Neustart auf leerem PC:** keine Löschwarnung, wo nichts zu löschen ist. Das Konto mit dem Lohn wird zum Hauptkonto.
+- **Fehler behoben:** Die App-Sperre entfernte am PC Buchstaben aus dem Passwort, ohne es zu sagen (Regel der Handy-PIN).
+- **Fehler behoben:** «Diesen PC abmelden» behauptete immer, die Daten seien noch auf dem Handy.
+- Neue Testreihe `pcallein` (31 Prüfungen, erfundene Daten).
+
 ## 2.9.0
 
 **Neustart: alles löschen, Wallet-Export einlesen, Kontostände eintragen.**

@@ -77,7 +77,7 @@ document.addEventListener('click', e=>{
     <p class="small muted">Wird automatisch übernommen, sobald die Abbuchung von der Bank bzw. Wallet kommt. Bei Barzahlung ohne Wallet-Eintrag kannst du sie selbst buchen.</p>
     <div class="acts"><button class="btn danger" data-dlg="del">Vormerkung löschen</button><span class="sp"></span><button class="btn" data-dlg="cancel">Schliessen</button><button class="btn" data-dlg="book">Jetzt buchen (bar bezahlt)</button></div>`,
   k=>{ if(k==='del'){ D.pend = D.pend.filter(x=>x!==p); markDel?.(p.id); }
-    if(k==='book'){ D.pend = D.pend.filter(x=>x!==p); D.tx.push({id:uid(), d:p.d>todayIso()?todayIso():p.d, c:p.c||'_offen', a:p.a, n:p.n, acc:p.acc||mainAcc().id, src:'hand'}); calc(); } });
+    if(k==='book'){ D.pend = D.pend.filter(x=>x!==p); D.tx.push({id:uid(), d:p.d>todayIso()?todayIso():p.d, c:p.c||'_offen', a:p.a, n:p.n, acc:p.acc||mainAcc().id, src:'hand', pendOf:p.id}); pendSweep(); calc(); } });
 }, true);
 
 /* ---------- Abgleich nach jeder Änderung und bei Wallet-/Bank-Daten ---------- */

@@ -23,7 +23,7 @@ async function pcKey(priv, pubRaw, topic){
 }
 const pcDayMode = () => !NATIVE && !!localStorage.getItem(DAY_KEY);
 const pcDirty = () => !!localStorage.getItem(PCD_KEY);
-const pcNeedsSend = () => pcDayMode() && pcDirty() && !ghOn() && !(typeof nasOn === 'function' && nasOn());   // mit NAS ist alles schon gemeinsam gespeichert
+const pcNeedsSend = () => pcDayMode() && pcDirty() && !ghOn() && !(typeof pcSolo === 'function' && pcSolo()) && !(typeof nasOn === 'function' && nasOn());   // mit NAS ist alles schon gemeinsam gespeichert
 var pcRelayMsgs = async topic => { const r = await fetch(PAIR_RELAY + topic + '/json?poll=1&since=15m', {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'});
   if(!r.ok) return []; return (await r.text()).split('\n').map(l=>{ try{ return JSON.parse(l); }catch(e){ return null; } }).filter(m=>m?.event==='message'); };
 

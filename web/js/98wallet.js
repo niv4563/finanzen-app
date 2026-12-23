@@ -28,7 +28,7 @@ txDialog = (prev => function(t, preset = {}, onDone){
   try{ const body = $('#dlgbody'), h = body?.querySelector('h3');
     if(!t){ h?.insertAdjacentHTML('afterend', wlTplRow()); const ft = $('#ftags'); if(ft && preset?.tags?.length && !ft.value) ft.value = preset.tags.join(', '); }
     else if(D.tx.includes(t)){
-      const att = D.att?.[t.id];
+      const att = belOf(t);
       body.querySelector('.acts')?.insertAdjacentHTML('beforebegin', `<div class="wlbar" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">
         <button type="button" class="chip" data-wlact="dup" data-id="${t.id}">Duplizieren</button>
         <button type="button" class="chip" data-wlact="tpl" data-id="${t.id}">Als Vorlage</button>
@@ -48,7 +48,7 @@ document.addEventListener('click', e => {
   if(k === 'dup'){ $('#dlg').close(); setTimeout(() => txDialog(null, {c:t.c, a:t.a, acc:t.acc, n:t.n, tags:(t.tags || []).slice(), toAcc:t.toAcc, d:todayIso()}), 20); toastMsg('Kopie – Datum heute, bitte prüfen und speichern'); }
   else if(k === 'tpl'){ const v = wlTplFrom(t); wlTpls().push(v); save(); b.textContent = '✓ Vorlage gespeichert'; b.disabled = true; }
   else if(k === 'ok'){ t.ok = t.ok ? 0 : 1; if(!t.ok) delete t.ok; save(); b.classList.toggle('on', !!t.ok); b.textContent = t.ok ? '✓ Bestätigt' : 'Bestätigen'; }
-  else if(k === 'att'){ if(D.att?.[t.id]) wlAttShow(t); else wlAttPick(t, () => { b.textContent = 'Beleg ansehen'; }); }
+  else if(k === 'att'){ if(belOf(t)) wlAttShow(t); else wlAttPick(t, () => { b.textContent = 'Beleg ansehen'; }); }
   else if(k === 'gar'){ $('#dlg').close(); setTimeout(() => wlGarDialog(null, t), 20); }
 }, true);
 function wlTplManage(){
@@ -88,7 +88,7 @@ render = (prev => function(){ const r = prev.apply(this, arguments);
     // Häkchen, Beleg und Auswahl in den Zeilen
     for(const row of document.querySelectorAll('#main [data-act="edittx"][data-id], #main [data-act="mapcats"][data-id]')){
       const t = D.tx.find(x => x.id === row.dataset.id); if(!t) continue; const mid = row.querySelector('.wmid b, .txt');
-      if(mid && !row.querySelector('.wlmark')) mid.insertAdjacentHTML('beforeend', `<span class="wlmark small" style="margin-left:6px;color:var(--ok)">${t.ok ? '✓' : ''}${D.att?.[t.id] ? ' 📎' : ''}</span>`);
+      if(mid && !row.querySelector('.wlmark')) mid.insertAdjacentHTML('beforeend', `<span class="wlmark small" style="margin-left:6px;color:var(--ok)">${t.ok ? '✓' : ''}${belOf(t) ? ' 📎' : ''}</span>`);
       row.classList.toggle('wlsel-on', !!S.wlSel?.has(t.id)); if(S.wlSel && !row.querySelector('.wlchk')) row.insertAdjacentHTML('afterbegin', `<input type="checkbox" class="wlchk" tabindex="-1" ${S.wlSel.has(t.id) ? 'checked' : ''} aria-label="Auswählen" style="margin-right:8px;width:20px;height:20px">`); }
     wlSelBar(); } else $('#wlselbar')?.remove(); }catch(e){ console.warn(e); }
   return r; })(render);

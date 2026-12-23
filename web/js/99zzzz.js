@@ -163,7 +163,7 @@ function todayCard(){
     <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm ghost" data-act="lohnplan">Bis zum nächsten Lohn ›</button></div></div>`;
 }
 function backupNag(){
-  const B = backupState(), nas = typeof nasOn === 'function' && nasOn(); if((nas && !NATIVE) || B.sync || (D.settings.bkHideUntil && D.settings.bkHideUntil > todayIso())) return '';
+  const B = backupState(), nas = typeof nasOn === 'function' && nasOn(); if((nas && !NATIVE) || (typeof pcSolo === 'function' && pcSolo()) || B.sync || (D.settings.bkHideUntil && D.settings.bkHideUntil > todayIso())) return '';
   if(NATIVE && (nas || (B.snap && B.keyOk))){ const n = D.backupAt ? dDiff(D.backupAt.slice(0,10), todayIso()) : null; if(n != null && n < 35) return '';     // einmal pro Monat an die Kopie ausserhalb des Handys erinnern
     return `<div class="hint" style="display:block;margin-bottom:12px"><b>Kopie ausserhalb des Handys:</b> ${n == null ? 'noch keine' : `die letzte ist ${n} Tage alt`}. Geht das Handy verloren, hilft nur sie.
       <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm pri" data-act="export">Sicherungsdatei speichern</button><button class="btn sm ghost" data-act="bkhide">Später</button></div></div>`; }

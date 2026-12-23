@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     check('W7 Bestätigen setzt ✓', p.evaluate("()=>D.tx.find(t=>t.id==='w2').ok===1"))
     with p.expect_file_chooser() as fc: p.click('[data-wlact="att"]')
     fc.value.set_files(files=[{'name': 'beleg.png', 'mimeType': 'image/png', 'buffer': PNG}]); p.wait_for_timeout(800)
-    check('W8 Beleg anhängen: Bild verkleinert als JPEG gespeichert', p.evaluate("()=>/^data:image\\/jpeg/.test(D.att?.w2 || '')"))
+    check('W8 Beleg anhängen: Bild verkleinert als JPEG gespeichert', p.evaluate("async()=>{ const x=belParts(D.att?.w2)[0]; if(!x?.id) return false; const u=await belBytes(x); return u[0]===255&&u[1]===216; }"))
     p.evaluate(CLOSE); p.evaluate("()=>{ S.view='buchungen'; render(); }"); p.wait_for_timeout(300)
     t = p.evaluate("()=>[...document.querySelectorAll('#main [data-id=\"w2\"] .wlmark')].map(x=>x.textContent).join('')")
     check('W9 Liste zeigt ✓ und 📎', '✓' in t and '📎' in t, t)

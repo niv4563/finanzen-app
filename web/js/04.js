@@ -168,7 +168,7 @@ function dialog(html, onSave){
     if(!a) return; const k=a.dataset.dlg;
     if(k==='cancel') d.close();
     else if(onSave){ const r=onSave(k); if(r!==false){ d.close(); save(); render(); } } };
-  const first=d.querySelector('input,select'); if(first) setTimeout(()=>first.focus(),30);
+  const first=d.querySelector('input,select'); if(first) setTimeout(()=>{ const f=document.activeElement; if(!(d.contains(f) && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName))) first.focus(); },30);
 }
 const val = id => $('#'+id).value;
 const acts = (isNew, delLabel='Löschen') => `<div class="acts">${isNew?'':`<button class="btn danger" data-dlg="del">${delLabel}</button><span class="sp"></span>`}<button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Speichern</button></div>`;
@@ -346,5 +346,6 @@ function exportJson(){
 async function importData(d){
   if(d.format==='finanzen-backup-enc'){
     return new Promise(res=>dialog(`<h3>Verschlüsseltes Backup</h3><label class="f">Backup-Passwort<input id="ip" type="password" autocomplete="current-password"></label><p class="small neg" id="ierr"></p>${acts(true)}`,
-      ()=>{ (async()=>{ try{ const key=await deriveKey($('#ip').value, unb64(d.salt)); const data=await decryptObj(key, d); $('#dlg').close(); res(await importData(data)); }
+      ()=>{ (async()=>{ try{ const key=await (d.v===2 && !d.d ? deriveKey2($('#ip').value, unb64(d.salt), false) : deriveKey($('#ip').value, unb64(d.salt)));   // 2.10.0: Wochensicherung vom PC öffnet auch auf einem leeren Gerät
+         const data=await decryptObj(key, d); $('#dlg').close(); res(await importData(data)); }
         catch(e){ $('#ierr').textContent='Falsches Passwort oder beschädigte Datei.'; } })(); return false; }));
