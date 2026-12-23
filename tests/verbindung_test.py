@@ -44,7 +44,7 @@ def context(b, native):
     if native: ctx.add_init_script(NATIVE_STUB)
     p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('dialog', lambda d: d.accept())
-    p.clock.install(time=datetime.datetime(2026, 6, 15, 10, 0, 0)); p.goto(BASE + '/index.html'); p.wait_for_timeout(1500)
+    p.clock.install(time=datetime.datetime(2026, 6, 15, 10, 0, 0)); p.goto(BASE + '/index.html'); p.wait_for_timeout(1500); p.evaluate('()=>{ QR_DATEN=true; render(); }')      # alter Übertragungsweg: seit 2.12.0 in der App abgeschaltet
     return ctx, p, errs
 
 PHONE_SEED = """() => { D = blank(); for(let i=0;i<40;i++) D.tx.push({id:'v'+i, d:'2026-06-'+String(1+i%14).padStart(2,'0'), c:D.cats[0].id, a:10+i, n:'Testladen '+i});

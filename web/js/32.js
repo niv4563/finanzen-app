@@ -89,7 +89,7 @@ function syncStatus(){
     return `<div class="sstat ${err?'warn':'ok'}"><span class="dot"></span><span class="sp">${err?'Wallet: '+esc(String(err).slice(0,80)):'Synchron mit Wallet'}${wAt?' · '+agoTxt(wAt):''}</span>${gh?'<span class="small">+ Web</span>':'<a class="link small" data-act="ghsetup">Web verbinden</a>'}</div>`;
   }
   if(!NATIVE){
-    if(!gh) return `<div class="sstat warn"><span class="dot"></span><span class="sp"><b>Nicht synchron:</b> Diese Web-Version hat nicht die Zahlen vom Handy.</span><a class="link small" data-act="ghjoin">Verbinden</a></div>`;
+    if(!gh) return `<div class="sstat warn"><span class="dot"></span><span class="sp"><b>Noch nicht mit dem Server verbunden.</b> Das Handy zeigt darum andere Zahlen.</span><a class="link small" data-go="pcverbinden">Zum Server</a></div>`;
     return `<div class="sstat ok"><span class="dot"></span><span class="sp">Stände vom Handy${wAt?' (Wallet '+agoTxt(wAt)+')':''}${S.ghLiveAt?' · live':''}</span></div>`;
   }
   return '';

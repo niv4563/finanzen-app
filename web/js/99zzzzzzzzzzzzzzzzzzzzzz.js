@@ -75,7 +75,7 @@ function fiPlan(P, accOf, catOf){
   return out;
 }
 function fiAccDialog(P){
-  const accOpts = sel => `<option value="">– nicht importieren –</option><option value="_new">＋ Neues Konto anlegen</option>${D.accounts.filter(a => !a.archived).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}${accCur(a) !== 'CHF' ? ' (' + esc(accCur(a)) + ')' : ''}</option>`).join('')}`;
+  const accOpts = sel => `<option value="">– bitte Konto wählen –</option><option value="_nein">Nicht importieren</option><option value="_new">＋ Neues Konto anlegen</option>${D.accounts.filter(a => !a.archived).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}${accCur(a) !== 'CHF' ? ' (' + esc(accCur(a)) + ')' : ''}</option>`).join('')}`;
   const cats = [...new Set(P.accs.flatMap(a => a.list.filter(x => !x.tr && x.cat).map(x => x.cat)))].sort((a, b) => a.localeCompare(b, 'de'));
   const catOpts = sel => `<option value="_offen">Ohne Kategorie (später zuordnen)</option><option value="_inc" ${sel === '_inc' ? 'selected' : ''}>Einkommen</option>${D.cats.filter(c => !c.archived && !c.wid).sort((a, b) => a.name.localeCompare(b.name, 'de')).map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}`;
   const n = P.accs.reduce((s, a) => s + a.list.length, 0);
@@ -87,8 +87,9 @@ function fiAccDialog(P){
     <div class="ficats">${cats.map((c, i) => `<label class="f">${esc(c)} <span class="small muted">· ${P.accs.reduce((s, a) => s + a.list.filter(x => !x.tr && x.cat === c).length, 0)}×</span><select id="fic${i}">${catOpts(fiGuessCat(c) || '_offen')}</select></label>`).join('')}</div></details>
     <div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Weiter zur Vorschau</button></div>`,
   k => { if(k !== 'ok') return;
+    if(P.accs.some((a, i) => !val('fia' + i))){ toastMsg('Bitte bei jeder Datei ein Konto wählen'); try{ fiAccCheck(); }catch(e){} return false; }      // früher wurde sie still übersprungen
     const accOf = {}, catOf = {};
-    P.accs.forEach((a, i) => { let v = val('fia' + i);
+    P.accs.forEach((a, i) => { let v = val('fia' + i); if(v === '_nein') v = '';
       if(v === '_new'){ const grp = /kredit|karte|visa/i.test(a.art + a.name) ? 'karte' : /spar/i.test(a.art + a.name) ? 'sparen' : a.cur !== 'CHF' ? 'alltag' : 'alltag';
         const id = 'a' + uid(), st = a.list.map(x => x.d).sort()[0]?.slice(0, 7) || TODAY;
         D.accounts.push({id, name:a.name, kind:grp === 'karte' ? 'debt' : 'asset', grp, cur:a.cur, rate:0, startYm:st, start:0, out:0, outM:{}, abos:false, liquid:grp !== 'karte'}); v = id; }

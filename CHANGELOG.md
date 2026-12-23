@@ -2,6 +2,18 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.12.0
+
+**Hochgeladenes geht nicht mehr verloren, Verbindung nur noch über den Server.**
+- **Schwerer Fehler behoben:** War Finanzen in zwei Registerkarten oder Fenstern offen, überschrieb das ältere beim Speichern den Stand des anderen. Gerade hochgeladene Bankdaten waren dann wieder weg. Jetzt arbeitet immer nur ein Fenster, das andere pausiert. Beim Wechsel geht es ohne Passwort mit dem aktuellen Stand weiter, solange die App-Sperre nicht abgelaufen ist.
+- **Fehler behoben:** Sperrte sich die App unmittelbar nach dem Speichern, ging die letzte Änderung verloren.
+- **Fehler behoben:** War bei einer Bankdatei kein Konto zugeordnet, wurde sie still übersprungen. Jetzt fragt die App nach.
+- **Hochladen mit Nachprüfung:** Am Schluss liest die App den Speicher zurück und zeigt «Gespeichert und nachgeprüft», mit Server auch «Auf dem Server». Klappt es nicht, sagt sie es deutlich.
+- **Schneller hochladen:** Kennt die App die Datei schon, geht es direkt zur Vorschau. Kontoauszüge lassen sich am PC auch auf die Seite ziehen.
+- **Verbindung nur über den Server (NAS):** Neue Seite Einstellungen › Server. Übertragen per QR-Code oder Datei, «Mit Handy anmelden» bis Mitternacht und «Aufs Handy übertragen» sind weg. Der QR-Code dient nur noch dazu, ein neues Gerät einmalig beim Server anzumelden.
+- **PC «nur für heute»:** Er löschte seine Daten um Mitternacht. Die App warnt jetzt und bietet ein eigenes Passwort an.
+- Neue Testreihe `fenster` (31 Prüfungen, erfundene Daten).
+
 ## 2.11.0
 
 **Belege: am Handy fotografieren, am PC gross ansehen.**
