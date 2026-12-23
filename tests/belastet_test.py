@@ -37,22 +37,27 @@ with sync_playwright() as pw:
     def dateizeit(h, m=0): p.evaluate("(t)=>{ window.DZ=t; if(window.dzAn) return; window.dzAn=1; Object.defineProperty(File.prototype,'lastModified',{get(){ return window.DZ; }}); }", int(datetime.datetime(2026, 12, 23, h, m).timestamp() * 1000))
     stand = lambda v: p.evaluate("(v)=>{ ksApply('all',v,todayIso()); calc(); save(); }", v)
     # Alltag: am Morgen Stand und Datei, am Abend eine neue Belastung
-    p.evaluate(SEED); uhr(8); stand(5000); dateizeit(8, 5); laden(pf(ZEILEN)); check('N1 Direkt nach dem Eintrag: Stand bleibt, zwei Beträge zur Auswahl', V() == 5000 and p.locator('#dlg .kbx').count() == 1 and "5'000.00" in p.inner_text('#dlg .kbx'), p.inner_text('#dlgbody'))
+    p.evaluate(SEED); uhr(8); stand(5000); dateizeit(8, 5); laden(pf(ZEILEN)); check('N1 Datei von kurz nach dem Eintrag: Stand bleibt, keine Frage', V() == 5000 and da() == 0, (V(), da()))
     if shot: p.screenshot(path=shot + '1.png')
-    p.click('#dlg [data-act=kbja]'); p.wait_for_timeout(150); check('N2 «schon enthalten»: Stand bleibt, Frage weg', V() == 5000 and p.evaluate("()=>kbList().length") == 0)
+    check('N2 Alle Zeilen der Datei sind da', p.evaluate("()=>D.tx.filter(t=>t.fi).length") == len(ZEILEN))
     uhr(19); dateizeit(19); Z2 = ZEILEN + [LAD(0, -500)]; laden(pf(Z2)); check('N3 Am Abend belastet: Kontostand sinkt von selbst, keine Frage', V() == 4500 and da() == 0, (V(), da()))
     m = p.evaluate("()=>{ const M=stMap(new Set(['all'])), t=D.tx.find(t=>t.sa===-500); return M.get(t.id+'|all').v; }"); check('N4 Die Zeile zeigt denselben neuen Kontostand', m == 4500, m)
     laden(pf(Z2)); check('N5 Gleiche Datei nochmals: nichts doppelt abgezogen', V() == 4500)
     laden(pf(Z2 + [LAD(2, -40, 'NACHGEREICHT')])); check('N6 Von der Bank nachgereicht, älteres Datum: zählt', V() == 4460 and da() == 0, (V(), da()))
     p.evaluate("()=>{ D=migrate(JSON.parse(JSON.stringify(D))); calc(); }"); check('N7 Speichern und Laden: gleich', V() == 4460)
+    # Zwei Dateien desselben Kontos: zuerst die ältere, dann die neuere
+    zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(8); stand(5000); dateizeit(8, 5); alt = pf([LAD(20 + n, -3 - n, f'ALT {n}') for n in range(6)]).replace(b'23.12.2026"', D8(18).encode() + b'"'); laden(alt); laden(pf([LAD(5 + n, -30 - n, f'JUNG {n}') for n in range(6)])); check('N8 Zuerst ältere, dann neuere Datei: Stand bleibt', V() == 5000, V())
+    laden(pf([LAD(5 + n, -30 - n, f'JUNG {n}') for n in range(6)] + [LAD(6, -9, 'WIRKLICH NEU')])); check('N9 Danach nachgereichte Buchung zählt trotzdem', V() == 4991, V())
     # Unklar: Stand am Morgen, erste Datei erst am Abend
     zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(8); stand(5000); uhr(19); dateizeit(19); laden(pf([LAD(0, -500), LAD(9, -7, 'LANGE HER')])); t = p.inner_text('#dlg .kbx'); check('U1 Unklar: beide Beträge stehen da', "5'000.00" in t and "4'500.00" in t, t); zu(); p.wait_for_timeout(450)
     p.evaluate("()=>{ S.view='start'; render(); }"); check('U2 Weggeklickt: Hinweis bleibt auf der Startseite', p.locator('#kboffen .kbx').count() == 1)
     if shot: p.screenshot(path=shot + '2.png')
     p.click('#kboffen [data-act=isacount]'); p.wait_for_timeout(200); check('U3 «noch nicht enthalten»: abgezogen, alte Buchung bleibt enthalten, Hinweis weg', V() == 4500 and p.locator('#kboffen').count() == 0, V())
+    zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(8); stand(5000); uhr(19); dateizeit(19); laden(pf([LAD(0, -500)])); p.click('#dlg [data-act=kbja]'); p.wait_for_timeout(150); check('U5 «schon enthalten»: Stand bleibt, Frage weg', V() == 5000 and p.evaluate("()=>kbList().length") == 0, V())
+    uhr(20); dateizeit(20); laden(pf([LAD(0, -500), LAD(0, -60, 'ABENDS')])); check('U6 Danach zählt Neues von selbst', V() == 4940 and da() == 0, (V(), da())); p.evaluate("()=>{ D.bal.all.ids=D.bal.all.ids.filter(i=>D.tx.find(t=>t.id===i)?.sa!==-500); }")
     p.evaluate("()=>{ D.bal.all.offen={ids:D.tx.filter(t=>t.sa===-500).map(t=>t.id)}; render(); }"); check('U4 Bereits gezählt: keine zweite Frage', p.evaluate("()=>kbList().length") == 0)
     # Datei stammt von vor dem Eintrag: kein Beleg
-    zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(12); stand(5000); dateizeit(9); laden(pf(ZEILEN)); p.click('#dlg [data-act=kbja]'); check('B1 Alte Datei gilt nicht als Beleg', p.evaluate("()=>!D.bal.all.seen")); dateizeit(13); laden(pf(Z2)); check('B2 … darum wird bei der nächsten gefragt statt geraten', V() == 5000 and da() >= 1)
+    zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(12); stand(5000); dateizeit(9); laden(pf(ZEILEN)); check('B1 Alte Datei gilt nicht als Beleg', p.evaluate("()=>!D.bal.all.seen")); dateizeit(13); laden(pf(Z2)); check('B2 … darum wird bei der nächsten gefragt statt geraten', V() == 5000 and da() >= 1)
     # Bereits falsch gezählt (vor 2.13.1)
     zu(); p.evaluate(SEED); p.evaluate("()=>{ (D.accMap??={})['id:CH5604835012345678009']='all'; }"); uhr(8); stand(5000); p.evaluate("()=>{ D.tx.push({id:'alt1',d:todayIso(),c:'_offen',a:30,sa:-30,n:'Laden',imp:true,fi:1,src:'bank',bacc:'all',acc:'pf'}); D.bal.all.ids.push('alt1'); delete D.settings.kbAlt; calc(); S.view='start'; render(); }"); check('R1 Früher still verschluckte Belastung wird einmal nachgefragt', p.locator('#kboffen').count() == 1); p.click('#kboffen [data-act=isacount]'); p.wait_for_timeout(150); check('R2 … und dann abgezogen', V() == 4970, V())
     # --- Datum und Uhrzeit

@@ -2,13 +2,25 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.14.0
+
+**Neue Oberfläche und Uhrzeit bei jeder Buchung.**
+- **Startseite am PC neu:** oben «Verfügbar» und alle Konten auf einen Blick, darunter die letzten Buchungen, rechts was heute wichtig ist.
+- **Besser lesbar:** grössere Schrift, dunklerer Text, mehr Abstand. In der Buchungsliste stehen Konto, Kontostand und Betrag in festen Spalten.
+- **Handy:** ruhigere Kontokacheln, grössere Beträge, Schalter in den Einstellungen nicht mehr abgeschnitten.
+- **Uhrzeit bei Buchungen:** von Hand erfasste Buchungen bekommen die aktuelle Uhrzeit, du kannst sie ändern. Kommt später die Bankzeile dazu, bleibt die Uhrzeit. Liefert die Bank nur den Tag, bleibt sie leer und lässt sich ergänzen.
+- **Kontostand und Uhrzeit:** Am Tag des eingetragenen Stands entscheidet die Uhrzeit, ob eine Buchung schon enthalten ist.
+- **Fehler aus 2.13.1 behoben:** Wurden zuerst eine ältere und dann eine neuere Datei desselben Kontos hochgeladen, zog die App Buchungen doppelt ab. Eine Datei beweist jetzt nur etwas für den Zeitraum, den sie abdeckt.
+- **Keine unnötige Rückfrage:** Wurde die Datei vor dem Eintragen des Stands heruntergeladen, sind ihre Buchungen sicher schon enthalten.
+- Neue Testreihe `ansicht` (28 Prüfungen, erfundene Daten).
+
 ## 2.13.1
 
 **Belastet heisst belastet: Der Kontostand bleibt nicht mehr stehen.**
 - **Fehler behoben:** Hast du den Kontostand eingetragen und am selben Tag danach etwas bezahlt, hielt die App die neue Buchung für «schon enthalten». Sie stand in der Liste, aber der Kontostand blieb gleich.
 - **Neu von selbst erkannt:** Fehlte eine Buchung in der letzten hochgeladenen Datei, ist sie sicher neu und wird abgezogen, auch wenn die Bank sie mit älterem Datum nachreicht.
 - **Unklar? Eine Frage mit zwei Beträgen:** Die App zeigt beide möglichen Kontostände, du tippst auf den, den dein E-Banking zeigt. Bis dahin bleibt der Hinweis stehen, statt still falsch zu rechnen.
-- **Kontostand mit Datum und Uhrzeit:** beim Anpassen eines Kontos, bei der Abfrage aller Kontostände und beim Neustart. Buchungen mit Uhrzeit (Wallet, Revolut, UBS) ordnet die App genau davor oder danach ein. Liefert die Bank nur den Tag (PostFinance, Kreditkarte), fragt sie bei Buchungen vom selben Tag nach.
+- **Kontostand mit Datum und Uhrzeit:** beim Anpassen eines Kontos, bei der Abfrage aller Kontostände und beim Neustart. Buchungen mit Uhrzeit (Revolut und von Hand erfasste) ordnet die App genau davor oder danach ein. Liefert die Bank nur den Tag (PostFinance, UBS, Kreditkarte), fragt sie bei Buchungen vom selben Tag nach.
 - Neue Testreihe `belastet` (erfundene Daten).
 
 ## 2.13.0

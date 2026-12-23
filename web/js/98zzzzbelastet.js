@@ -4,7 +4,12 @@
    Regel: War eine Datei desselben Kontos nach dem Eintrag schon da und die Buchung fehlte darin, ist sie neu und zählt (an.seen).
    Ohne diesen Beleg entscheidet nicht die App still, sondern der Besitzer: zwei Beträge, einer davon steht im E-Banking (an.offen). */
 const KB_TAGE = 3, KB_SPIEL = 10 * 60000;
-function kbNeu(an, key, d){ const lo = key && an?.seen?.[key]; return !!lo && d >= lo; }
+// an.seen[Kontoschlüssel] = Zeiträume [von, bis], die Dateien nach dem Eintrag wirklich abgedeckt haben. Ausserhalb beweist eine Datei nichts:
+// Zuerst eine ältere, dann eine neuere Datei hochladen darf die neueren Zeilen nicht als «dazugekommen» zählen (gefunden bei der Probe mit echten Dateien).
+function kbNeu(an, key, d){ const L = key && an?.seen?.[key]; return Array.isArray(L) && L.some(([lo, hi]) => d >= lo && d <= hi); }
+function kbSeen(an, key, lo, hi){ const L = [...(Array.isArray(an.seen?.[key]) ? an.seen[key] : []), [lo, hi]].sort((a, b) => a[0].localeCompare(b[0])), O = []; for(const [a, b] of L){ const l = O[O.length - 1]; if(l && a <= dAdd(l[1], 1)){ if(b > l[1]) l[1] = b; } else O.push([a, b]); } (an.seen ??= {})[key] = O.slice(-12); }
+// Ende des Zeitraums laut Dateikopf («Datum bis»), sonst die letzte Buchung
+const kbBis = txt => { const m = String(txt || '').slice(0, 1500).match(/(?:^|[\r\n])\W*(?:Datum\s+)?bis\W{1,8}(\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})/i); return m ? (m[1].includes('.') ? m[1].split('.').reverse().join('-') : m[1]) : ''; };
 const kbRows = (id, an) => { const S2 = new Set(an?.offen?.ids || []); return S2.size ? D.tx.filter(t => S2.has(t.id) && !(t.d === an.d && !an.ids?.includes(t.id)) && !(an.late && t.id in an.late)) : []; };
 const kbSum = (id, L) => r2(L.reduce((s, t) => s + nfEff(t, id), 0));
 function kbList(){ return Object.entries(D?.bal || {}).map(([id, an]) => { if(!an?.offen) return null; const a = D.accounts.find(x => x.id === id && !x.archived), L = a ? kbRows(id, an) : [], s = kbSum(id, L); return L.length && Math.abs(s) > .004 ? { id, a, an, L, s } : null; }).filter(Boolean); }
@@ -14,10 +19,11 @@ function kbCard(x){ const cur = accCur(x.a), v = +accValRaw(x.a) || 0, hide = (t
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="kbja" data-id="${esc(x.id)}">${z(v)} <span class="muted">schon enthalten</span></button><button type="button" class="btn sm" data-act="isacount" data-kbid="${esc(x.id)}">${z(r2(v + x.s))} <span class="muted">noch nicht enthalten</span></button><button type="button" class="btn sm ghost" data-act="kbandere" data-id="${esc(x.id)}">Anderer Betrag</button></div></div>`; }
 fiApply = (prev => function(P, X){ const ft = S.auto ? +S.auFileT || 0 : 0, r = prev.apply(this, arguments);
   try{ let w = 0; const inc = ISA.inc || [];
-    for(const x of inc){ const an = D.bal?.[x.acc]; if(!an?.ok) continue; const nah = D.tx.filter(t => x.ids.includes(t.id) && t.d >= dAdd(an.d, -KB_TAGE)); if(!nah.length || Math.abs(kbSum(x.acc, nah)) < .005) continue;
+    for(const x of inc){ const an = D.bal?.[x.acc]; if(!an?.ok) continue; if(ft && ft <= Date.parse(an.at) + KB_SPIEL) continue;   // Datei älter als der Stand: alles darin ist schon enthalten
+      const nah = D.tx.filter(t => x.ids.includes(t.id) && t.d >= dAdd(an.d, -KB_TAGE)); if(!nah.length || Math.abs(kbSum(x.acc, nah)) < .005) continue;
       an.offen = { ids: [...new Set([...kbRows(x.acc, an).map(t => t.id), ...nah.map(t => t.id)])] }; const S2 = new Set(nah.map(t => t.id)); x.ids = x.ids.filter(i => !S2.has(i)); x.n = x.ids.length; x.sum = kbSum(x.acc, D.tx.filter(t => x.ids.includes(t.id))); w = 1; }
     ISA.inc = inc.filter(x => x.n);
-    if(ft && !X.unsure) for(const a of P.accs){ const id = X.perAcc[a.key]?.acc, an = id && D.bal?.[id]; if(!an?.ok || !a.list.length || !(ft >= Date.parse(an.at) - KB_SPIEL)) continue; const lo = a.list.reduce((m, q) => q.d < m ? q.d : m, a.list[0].d); (an.seen ??= {})[a.key] = an.seen[a.key] && an.seen[a.key] < lo ? an.seen[a.key] : lo; w = 1; }
+    if(ft && !X.unsure) for(const a of P.accs){ const id = X.perAcc[a.key]?.acc, an = id && D.bal?.[id]; if(!an?.ok || !a.list.length || !(ft >= Date.parse(an.at) - KB_SPIEL)) continue; const T = a.list.map(q => q.d).sort(), hd = [new Date(ft)].map(n => `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`)[0], b = S.auBis?.[a.key] || ''; let hi = T[T.length - 1]; if(b > hi) hi = b < hd ? b : hd; kbSeen(an, a.key, T[0], hi < T[T.length - 1] ? T[T.length - 1] : hi); w = 1; }
     if(w){ calc(); save(); } }catch(e){ console.warn('kb', e); }
   return r; })(fiApply);
 fiDone = (prev => function(){ const r = prev.apply(this, arguments); setTimeout(() => { try{ const L = kbList(), acts = $('#dlgbody .acts'); if(L.length && acts && $('#dlg')?.open && !$('#dlgbody .kbx')) acts.insertAdjacentHTML('beforebegin', `<div class="card" style="margin:10px 0 0;padding:10px 12px">${L.map(kbCard).join('')}</div>`); }catch(e){ console.warn('kb', e); } }, 100); return r; })(fiDone);
