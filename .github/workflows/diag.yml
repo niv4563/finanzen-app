@@ -1,0 +1,12 @@
+name: Diagnose
+on:
+  push:
+    branches: [diag-ordner]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet playwright==1.63.0 && python3 -m playwright install --with-deps chromium && python3 diag/t.py
