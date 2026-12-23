@@ -73,7 +73,7 @@ function catAutoDialog(first){
     <p class="small muted" style="margin-top:0">${first ? 'Einige Kategorien waren falsch eingeordnet (z. B. Steuern oder Krankenkasse als Will). ' : ''}Vorschlag nach Bedeutung des Namens – Unterkategorien erben von ihrer Kategorie. Was du von Hand gesetzt hast, bleibt. Deine eigenen Budget-Kategorien sind nur angehakt, wenn sie Muss sein sollten.</p>
     <div class="autos">${P.map((p,i)=>`<label class="autor"><input type="checkbox" data-cp="${i}" ${p.pre?'checked':''}><span class="sp"><b>${esc(p.c.name)}</b>
       <span class="small muted">${esc(gLabel(p.c.group, p.c.pw))} ${mb(needOfCat(p.c))} → <b style="color:var(--ink)">${esc(gLabel(p.g, p.pw))}</b> ${mb(p.n)}${p.from!==p.c.name?` · wie «${esc(trCat(p.from))}»`:''}</span></span></label>`).join('')}</div>
-    <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">${P.length} übernehmen</button></div>`,
+    <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">Angehakte übernehmen</button></div>`,
   k=>{ if(k!=='ok') return; let n = 0;
     document.querySelectorAll('[data-cp]').forEach(x=>{ if(!x.checked) return; const p = P[+x.dataset.cp]; const c = p.c;
       c.group = p.g; c.need = p.n; if(p.g==='freizeit' && p.pw) c.pw = true; else delete c.pw; n++; });
