@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.12.1
+
+**Buchungsliste verschweigt nichts mehr.**
+- **Fehler behoben:** Der Kontofilter der Liste blieb dauerhaft gespeichert. Hochgeladene Buchungen eines anderen Kontos waren da, aber unsichtbar, ohne Hinweis.
+- **Deutlicher Hinweis:** «Du siehst nur «Kreditkarte». 18 Buchungen auf anderen Konten sind ausgeblendet» mit dem Knopf «Alle zeigen». Der Filter gilt nur noch bis zum nächsten Öffnen.
+- **Nach dem Hochladen** steht der Zeitraum der Datei, und «Buchungen ansehen» führt direkt zu den Buchungen.
+
 ## 2.12.0
 
 **Hochgeladenes geht nicht mehr verloren, Verbindung nur noch über den Server.**
