@@ -128,7 +128,7 @@ function docDialog(b, text){
 
 /* ---------- Einstieg: Foto oder PDF ---------- */
 async function rcHandle(file){
-  dialog(`<h3>Erkennung läuft …</h3><p class="small muted" id="rcst">Dokument wird vorbereitet …</p><p class="small muted">Alles passiert auf deinem Gerät. Das Dokument wird nicht gespeichert und nirgendwohin geschickt.</p><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button></div>`, ()=>{});
+  dialog(`<h3>Erkennung läuft …</h3><p class="small muted" id="rcst">Dokument wird vorbereitet …</p><p class="small muted">Alles passiert auf deinem Gerät. Nichts wird an fremde Dienste geschickt.</p><div class="acts"><button class="btn" data-dlg="cancel">Abbrechen</button></div>`, ()=>{});
   const say = t => { const e = $('#rcst'); if(e) e.textContent = t; };
   try{
     let text = '', raw = null;

@@ -21,7 +21,7 @@ function ui2Setup(){
   const T = (id, l) => has(id) ? [[id, l]] : [];
   HUBS.length = 0;
   HUBS.push(
-    { k: 'buch',   n: 'Buchungen',           i: all.buchungen?.[1] || ICON.list, tabs: [['buchungen', 'Liste'], ...T('kalender', 'Kalender'), ...T('rechnungen', 'Rechnungen'), ...T('import', 'Bankdateien')] },
+    { k: 'buch',   n: 'Buchungen',           i: all.buchungen?.[1] || ICON.list, tabs: [['buchungen', 'Liste'], ...T('kalender', 'Kalender'), ...T('rechnungen', 'Rechnungen'), ['belege', 'Belege'], ...T('import', 'Bankdateien')] },
     { k: 'budget', n: 'Budget',              i: icon('budget'), tabs: [['budget', 'Übersicht'], ...T('imgriff', 'Im Griff'), ['budgetedit', 'Planen'], ...T('einkommen', 'Einkommen'), ...T('geldfluss', 'Geldfluss'), ...T('regeln', 'Ampel')] },
     { k: 'zahl',   n: 'Kommende Zahlungen',  i: icon('zahl'), tabs: [['kommend', 'Alle'], ...T('plaene', 'Geplant & Lohn'), ['abos', 'Abos'], ['jahr', 'Jahreskosten'], ...T('vorschau', 'Vorausschau')] },
     { k: 'plan',   n: 'Planen',              i: all.plan?.[1] || icon('rat'), tabs: [...T('plan', 'Übersicht'), ...T('stabil', 'Stabilität'), ['ziele', 'Ziele & Reserve'], ...T('steuern', 'Steuern'), ...T('coach', 'Tipps'), ...T('empfehlungen', 'Empfehlungen'), ...T('assistent', 'Frag die App')] },

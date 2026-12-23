@@ -10,6 +10,7 @@ const DIR = process.env.DATEN || '/daten', PORT = +(process.env.PORT || 8080), H
 const ORIGINS = new Set((process.env.HERKUNFT || 'https://niv4563.github.io,https://localhost').split(',').map(s => s.trim()));
 const MAX = 40e6, WAIT = +(process.env.WARTEN || 25) * 1000, INV_MS = 10 * 60e3;
 const VER = path.join(DIR, 'verlauf'); fs.mkdirSync(VER, { recursive: true, mode: 0o700 });
+const BEL = path.join(DIR, 'belege'), BELRE = /^[\w-]{22}$/; fs.mkdirSync(BEL, { recursive: true, mode: 0o700 });
 const sha = s => C.createHash('sha256').update(s).digest('hex'), rnd = n => C.randomBytes(n).toString('base64url');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && C.timingSafeEqual(x, y); };
 function write(f, txt){ const p = path.join(DIR, f), t = p + '.neu', h = fs.openSync(t, 'w', 0o600); try{ fs.writeFileSync(h, txt); fs.fsyncSync(h); } finally { fs.closeSync(h); } fs.renameSync(t, p); try{ const d = fs.openSync(path.dirname(p), 'r'); fs.fsyncSync(d); fs.closeSync(d); }catch(e){} }
@@ -50,6 +51,11 @@ const srv = http.createServer(async (q, a) => {
     if(P === 'GET /v1/daten') return head.rev ? send(200, fs.readFileSync(path.join(DIR, 'stand.json'), 'utf8')) : send(404, { f: 'leer' });
     if(P === 'PUT /v1/daten'){ const b = await body(q, MAX); if(!/^[A-Za-z0-9+/]{16}$/.test(b.iv || '') || typeof b.ct !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.ct)) return send(400, { f: 'Inhalt ungültig' }); if(!G.L.includes(d)) return send(401, { f: 'gesperrt' });
       if(q.headers['if-match'] !== head.ep + ':' + head.rev) return send(409, head); keep(); const n = { ep: head.ep, rev: head.rev + 1, at: new Date().toISOString() }; write('stand.json', JSON.stringify({ ...n, iv: b.iv, ct: b.ct })); head = n; send(200, head); wake(); return; }
+    // Belege (2.11.0): unlesbare Blöcke mit zufälliger Nummer. Einmal geschrieben, nie verändert.
+    if(P === 'GET /v1/belege') return send(200, fs.readdirSync(BEL).filter(f => BELRE.test(f)));
+    if(u.pathname.startsWith('/v1/beleg/')){ const id = u.pathname.slice(10), f = path.join(BEL, id); if(!BELRE.test(id)) return send(400, { f: 'ungültig' });
+      if(q.method === 'GET') return fs.existsSync(f) ? send(200, { d: fs.readFileSync(f).toString('base64') }) : send(404, { f: 'fehlt' });
+      if(q.method === 'PUT'){ const b = await body(q, 14e6); if(typeof b.d !== 'string' || b.d.length < 40 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.d)) return send(400, { f: 'Inhalt ungültig' }); if(!G.L.includes(d)) return send(401, { f: 'gesperrt' }); if(!fs.existsSync(f)) write('belege/' + id, Buffer.from(b.d, 'base64')); return send(200, { ok: true }); } }
     if(P === 'POST /v1/einladung'){ const b = await body(q, 4000); if(!/^[0-9A-Z]{4}$/.test(b.id || '') || !/^[0-9a-f]{64}$/.test(b.h || '') || typeof b.box?.ct !== 'string') return send(400, { f: 'ungültig' }); inv.clear(); inv.set(b.id, { h: b.h, box: b.box, bis: Date.now() + INV_MS, n: 0 }); return send(200, { ok: true }); }
     if(P === 'GET /v1/geraete') return send(200, G.L.map(x => ({ id: x.id, name: x.name, at: x.at, seen: x.seen, ich: x === d })));
     if(q.method === 'DELETE' && /^\/v1\/geraete\/[\w-]{6,12}$/.test(u.pathname)){ const id = u.pathname.split('/').pop(); G.L = G.L.filter(x => x.id !== id); write('geraete.json', JSON.stringify(G)); wake(); return send(200, { ok: true }); }

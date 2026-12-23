@@ -168,7 +168,7 @@ function dialog(html, onSave){
     if(!a) return; const k=a.dataset.dlg;
     if(k==='cancel') d.close();
     else if(onSave){ const r=onSave(k); if(r!==false){ d.close(); save(); render(); } } };
-  const first=d.querySelector('input,select'); if(first) setTimeout(()=>first.focus(),30);
+  const first=d.querySelector('input,select'); if(first) setTimeout(()=>{ const f=document.activeElement; if(!(d.contains(f) && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName))) first.focus(); },30);
 }
 const val = id => $('#'+id).value;
 const acts = (isNew, delLabel='Löschen') => `<div class="acts">${isNew?'':`<button class="btn danger" data-dlg="del">${delLabel}</button><span class="sp"></span>`}<button class="btn" data-dlg="cancel">Abbrechen</button><button class="btn pri" data-dlg="ok">Speichern</button></div>`;
