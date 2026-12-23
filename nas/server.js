@@ -5,7 +5,7 @@
    • Geschrieben wird nur auf den Stand, den das Gerät kennt (If-Match). Sonst 409: Die App führt zuerst zusammen.
    • Eine neue Version wird vollständig geschrieben und erst dann umbenannt; frühere Stände bleiben eine Zeit lang liegen.
    Ohne Fremdpakete. Nach aussen nur über HTTPS (Tailscale) erreichbar, siehe compose.yml. */
-const http = require('http'), fs = require('fs'), path = require('path'), C = require('crypto');
+const os = require('os'), http = require('http'), fs = require('fs'), path = require('path'), C = require('crypto');
 const DIR = process.env.DATEN || '/daten', PORT = +(process.env.PORT || 8080), HOST = process.env.HOST || '127.0.0.1';
 const ORIGINS = new Set((process.env.HERKUNFT || 'https://niv4563.github.io,https://localhost').split(',').map(s => s.trim()));
 const MAX = 40e6, WAIT = +(process.env.WARTEN || 25) * 1000, INV_MS = 10 * 60e3;
@@ -57,3 +57,7 @@ const srv = http.createServer(async (q, a) => {
 });
 srv.requestTimeout = 120e3; srv.headersTimeout = 20e3; srv.listen(PORT, HOST, () => console.log('Finanzen-Speicher bereit, Stand ' + head.rev + ', Geräte ' + G.L.length));
 for(const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { write('geraete.json', JSON.stringify(G)); srv.close(); srv.closeAllConnections?.(); setTimeout(() => process.exit(0), 200); });
+/* Netzwache: Startet der Netz-Container (finanzen-netz) allein neu, etwa nach einem Stromausfall ohne Internet, bleibt dieser Dienst
+   in dessen altem, totem Netz zurück. Dann beendet er sich, und Docker startet ihn im neuen Netz wieder. Daten sind immer schon geschrieben. */
+if(process.env.NETZWACHE === '1' || (process.env.NETZWACHE !== '0' && fs.existsSync('/.dockerenv'))){ let weg = 0;
+  setInterval(() => { weg = Object.values(os.networkInterfaces()).flat().some(i => i && !i.internal) ? 0 : weg + 1; if(weg >= 2){ console.error('Netz verloren, starte neu'); process.exit(1); } }, +(process.env.NETZTAKT || 5) * 1000); }
