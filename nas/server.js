@@ -25,9 +25,10 @@ const blocked = () => bad.filter(t => Date.now() - t < 600e3).length >= 30;
 function newDev(name){ const id = rnd(6), tok = rnd(32); G.L.push({ id, h: sha(tok), name: String(name || 'Gerät').replace(/[^\p{L}\p{N} .·()-]/gu, '').slice(0, 40) || 'Gerät', at: new Date().toISOString(), seen: null }); write('geraete.json', JSON.stringify(G)); return { geraet: id, zugang: id + '.' + tok }; }
 function auth(q){ const m = /^Bearer ([\w-]{6,12})\.([\w-]{40,50})$/.exec(q.headers.authorization || ''), d = m && G.L.find(x => x.id === m[1]); if(!d || !same(d.h, sha(m[2]))) return null; d.seen = new Date().toISOString(); return d; }
 const body = (q, max) => new Promise((ok, no) => { const L = []; let n = 0; q.on('data', c => { n += c.length; if(n > max){ no(Object.assign(new Error('zu gross'), { s: 413 })); q.destroy(); } else L.push(c); }); q.on('end', () => { try{ ok(JSON.parse(Buffer.concat(L).toString('utf8'))); }catch(e){ no(Object.assign(new Error('Inhalt ungültig'), { s: 400 })); } }); q.on('error', no); });
-function keep(){                                                     // frühere Stände: die letzten 20 und je einer pro Tag (30 Tage)
+const woche = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); };
+function keep(){                                                     // frühere Stände: die letzten 20, dazu einer pro Woche für ein Jahr (53); danach fällt der älteste weg
   try{ const p = path.join(DIR, 'stand.json'); if(!fs.existsSync(p)) return; fs.copyFileSync(p, path.join(VER, `${new Date().toISOString().slice(0, 10)}_${String(head.rev).padStart(9, '0')}.json`));
-    const L = fs.readdirSync(VER).filter(f => /^\d{4}-\d\d-\d\d_\d+\.json$/.test(f)).sort().reverse(), day = new Set(); L.forEach((f, i) => { const d = f.slice(0, 10), first = !day.has(d); day.add(d); if(i >= 20 && !(first && day.size <= 30)) fs.unlinkSync(path.join(VER, f)); });
+    const L = fs.readdirSync(VER).filter(f => /^\d{4}-\d\d-\d\d_\d+\.json$/.test(f)).sort().reverse(), W = new Set(); L.forEach((f, i) => { const w = woche(f.slice(0, 10)), neu = !W.has(w); W.add(w); if(i >= 20 && !(neu && W.size <= 53)) fs.unlinkSync(path.join(VER, f)); });
   }catch(e){ console.error('Verlauf:', e.message); } }
 const wake = () => { for(const w of [...waiters]) w(); };
 

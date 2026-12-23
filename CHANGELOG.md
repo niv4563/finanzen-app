@@ -2,6 +2,19 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.9.0
+
+**Neustart: alles löschen, Wallet-Export einlesen, Kontostände eintragen.**
+- **Knopf «Neustart»** auf der Startseite und unter Einstellungen › Daten & Sicherheit. Er löscht alle Buchungen und Kontostände in Finanzen und übernimmt den Wallet-Export (CSV) vollständig, mit Kategorien, Notizen, Labels und Fremdwährungen. Fehlende Kategorien werden angelegt. Danach gilt der Kontostand, den du einträgst. Vorher entsteht am Handy eine Sicherung, Rückgängig ist möglich. In Wallet wird nichts verändert.
+- **Vergleich mit Wallet:** Solange du beides führst, neuen Export wählen. Die App zeigt, was nur in Wallet oder nur in Finanzen steht und wo der Betrag anders ist. Sie ändert dabei nichts.
+- **Bankdateien in zwei Schritten:** zuerst fehlende Buchungen, dann fehlende Angaben. Neu sind Adresse und Bemerkung (Mitteilung oder Zahlungsgrund, getrennt abwählbar). Eigenes wird nie überschrieben.
+- **Lücke erkennen:** Beginnt eine Bankdatei deutlich nach der letzten Buchung, sagt es die Vorschau.
+- **Grobe Änderungen bestätigen:** Neustart, Neuaufbau, Wiederherstellen und 100 oder mehr neue Buchungen gelten erst nach Fingerabdruck am Handy oder Passwort am PC. Eine Bestätigung genügt.
+- **Sicherung einmal pro Woche, ein Jahr lang:** Danach ersetzt die neue die älteste. Vor jedem Hochladen, Neuaufbau und Neustart kommt eine zusätzliche dazu. Auf dem NAS gilt dasselbe (`nas/server.js` ersetzen).
+- **Zwei Geräte:** Nach einem Neustart gilt der neue Stand überall als Ganzes. Alte Buchungen kommen vom anderen Gerät nicht zurück.
+- **Fehler behoben:** Der Banktext aus Wallet («KAUF/DIENSTLEISTUNG …») galt als Empfänger und verhinderte den richtigen Namen aus der Bankdatei. Beim Auszug camt.053 konnte bei Gutschriften die eigene Kontonummer als Gegenkonto stehen.
+- Neue Testreihe `neustart` (41 Prüfungen, erfundene Daten).
+
 ## 2.8.0
 
 **PC einmal per QR-Code mit dem NAS verbinden, danach genügt das Passwort.**

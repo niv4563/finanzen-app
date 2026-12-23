@@ -21,10 +21,15 @@ function nbOpen(){
   k => { if(k !== 'ok') return; const F = [...($('#nbfile')?.files || [])]; if(!F.length){ $('#nberr').textContent = 'Bitte zuerst die Bankdateien wählen.'; return false; } setTimeout(() => nbRead(F), 40); }); }
 /* Einträge aus Wallet mitnehmen (Wunsch des Besitzers): Export-Datei (CSV) mitwählen. Vor dem Zeitraum der Bankdateien kommt jeder
    Eintrag herein, der noch fehlt. Im Zeitraum der Bankdateien gilt die Bank: Dort gehen nur Kategorie, Notiz, Empfänger und Labels über. */
+/* Wallet schreibt bei Bankabgleichen den ganzen Banktext ins Feld «payee» («KAUF/DIENSTLEISTUNG VOM …») oder die Rubrik der Bank («Freizeit // Hotel»).
+   Das ist kein Empfänger: Es blockierte bisher den richtigen Namen aus der Bankdatei (2.9.0). */
+const BANKTXT = /^\s*(?:twint\b|kauf\b|kauf\/|lastschrift|gutschrift|bargeldbezug|dauerauftrag|e-?finance|auftrag\b|ladung\b|zahlung\b|belastung|preis\b|zins\b)|\/\/|karten? ?nr/i;
+function nwPayee(p){ p = String(p || '').trim(); if(!p || /\/\//.test(p)) return {}; if(!BANKTXT.test(p)){ const m = p.match(/^(.{2,}?)\s+((?:CH|LI)\d{2}[A-Z0-9]{17})$/i); return m ? { pe: m[1].slice(0, 80), kn: m[2].toUpperCase() } : { pe: p.slice(0, 80) }; }
+  const f = txFields({ text: p, raw: p }), o = {}; if(f.pe){ o.pe = f.pe; o.pa = 1; } for(const k of ['kn', 'ad', 'bt', 'wi', 'nt']) if(f[k]) o[k] = f[k]; if(o.nt) o.na = 1; return o; }
 function nwParse(txt){ const R = parseCSV(txt), H = (R[0] || []).map(h => String(h).trim().toLowerCase()), c = n => H.indexOf(n); if(c('account') < 0 || c('category') < 0 || c('amount') < 0 || c('date') < 0) return null;
   const out = []; for(const r of R.slice(1)){ const g = n => c(n) < 0 ? '' : String(r[c(n)] ?? '').trim(), raw = csvNum(g('amount')), ref = csvNum(g('ref_currency_amount')), d = csvDate(g('date')); if(!d || !isFinite(raw) || !raw) continue;
     const sg = /ausgabe|expense/i.test(g('type')) ? -1 : /einnahme|income/i.test(g('type')) ? 1 : Math.sign(raw), cur = g('currency') || 'CHF';
-    out.push({ d, tm: tmOf(g('date')), sa: r2(sg * Math.abs(isFinite(ref) && ref ? ref : raw)), oa: cur === 'CHF' ? null : r2(sg * Math.abs(raw)), cur, acc: g('account') || 'Wallet', wcat: g('category'), text: g('note'), pe: g('payee'), tags: kTags(g('labels').replace(/\|/g, ',')), tr: /true|ja|1/i.test(g('transfer')) }); }
+    out.push({ d, tm: tmOf(g('date')), sa: r2(sg * Math.abs(isFinite(ref) && ref ? ref : raw)), oa: cur === 'CHF' ? null : r2(sg * Math.abs(raw)), cur, acc: g('account') || 'Wallet', wcat: g('category'), text: g('note'), f: nwPayee(g('payee')), tags: kTags(g('labels').replace(/\|/g, ',')), tr: /true|ja|1/i.test(g('transfer')) }); }
   return out.length ? out : null; }
 function nwRun(W, map){ const st = { neu: 0, erg: 0, da: 0, nb: 0 }, idx = new Map(), used = new Set(), lo = {}, grp = {}, had = new Set(D.accounts.map(a => a.id)), delta = {};
   for(const n of new Set(W.map(x => x.acc))){ let id = map[n]; if(id === '_new'){ const f = W.find(x => x.acc === n), t = wTypeOf('', n), debt = /kredit|karte|visa|master|schuld/i.test(n); id = 'a' + uid();
@@ -37,15 +42,15 @@ function nwRun(W, map){ const st = { neu: 0, erg: 0, da: 0, nb: 0 }, idx = new M
   const occ = {}, add = [], rest = [], take = (x, max) => { const L = (idx.get(grp[map[x.acc]] + '|' + Math.round(x.sa * 100)) || []).filter(t => !used.has(t.id) && Math.abs(bkDayDiff(t.d, x.d)) <= max); L.sort((p, q) => Math.abs(bkDayDiff(p.d, x.d)) - Math.abs(bkDayDiff(q.d, x.d))); return L[0]; };
   const catOf = x => { if(x.tr) return BK_TRANSFER; const m = x.wcat.toUpperCase().slice(0, 40); let c = D.walletMap?.[m] || D.walletMap?.[x.wcat]; if(c === '_skip') c = ''; c ||= D.cats.find(q => !q.archived && bkNorm(q.name) === bkNorm(x.wcat))?.id; return c || (x.sa > 0 && /einnahm|einkommen|lohn|gehalt|zins/i.test(x.wcat) ? '_inc' : '_offen'); };
   const enrich = (t, x) => { let ch = 0; const c = catOf(x); if((!t.c || t.c === '_offen') && c !== '_offen'){ t.c = c; if(t.imp) t.a = c === BK_TRANSFER ? 0 : c === '_inc' ? Math.abs(t.sa) : -t.sa; ch = 1; }
-    if(x.text && !t.nt && bkNorm(t.n || '') !== bkNorm(x.text)){ t.nt = x.text.slice(0, 200); ch = 1; } if(x.pe && !t.pe){ t.pe = x.pe.slice(0, 80); ch = 1; }
+    if(x.text && !t.nt && bkNorm(t.n || '') !== bkNorm(x.text)){ t.nt = x.text.slice(0, 200); ch = 1; } for(const k of ['pe', 'kn', 'ad', 'bt', 'wi', 'nt']) if(x.f[k] && !t[k]){ t[k] = x.f[k]; if(k === 'pe' && x.f.pa) t.pa = 1; if(k === 'nt') t.na = 1; ch = 1; }
     if(x.tags.length){ const n = [...new Set([...(t.tags || []), ...x.tags])]; if(n.length !== (t.tags || []).length){ t.tags = n; ch = 1; } } return ch; };
   const todo = W.filter(x => map[x.acc]);
   const left = todo.filter(x => { const t = take(x, 0); if(!t) return true; used.add(t.id); enrich(t, x) ? st.erg++ : st.da++; return false; });
   for(const x of left){ const id = map[x.acc], t = take(x, 3), old = x.d < (lo[id] || '9999'); if(t && !(old && t.src === 'wallet')){ used.add(t.id); enrich(t, x) ? st.erg++ : st.da++; continue; }
     if(!old){ st.nb++; continue; }
     const b = [id, x.d, x.sa, x.text, x.wcat].join('|'); occ[b] = (occ[b] || 0) + 1; const c = catOf(x);
-    D.tx.push({ id: 'w_' + bkHash(b + '|' + occ[b]) + x.d.replace(/-/g, ''), d: x.d, c, a: c === BK_TRANSFER ? 0 : c === '_inc' ? Math.abs(x.sa) : -x.sa, sa: x.sa, n: (x.text || x.pe || x.wcat).slice(0, 140), wc: x.wcat.toUpperCase().slice(0, 40), src: 'wallet', imp: true, bacc: id, acc: mainAcc().id,
-      ...(x.tm ? { tm: x.tm } : {}), ...(x.pe ? { pe: x.pe.slice(0, 80) } : {}), ...(x.tags.length ? { tags: x.tags } : {}), ...(x.oa != null ? { oa: x.oa, ocur: x.cur } : {}) }); st.neu++; delta[id] = (delta[id] || 0) + (x.oa ?? x.sa); }
+    D.tx.push({ id: 'w_' + bkHash(b + '|' + occ[b]) + x.d.replace(/-/g, ''), d: x.d, c, a: c === BK_TRANSFER ? 0 : c === '_inc' ? Math.abs(x.sa) : -x.sa, sa: x.sa, n: (x.text || x.f.pe || x.wcat).slice(0, 140), wc: x.wcat.toUpperCase().slice(0, 40), src: 'wallet', imp: true, bacc: id, acc: mainAcc().id,
+      ...(x.tm ? { tm: x.tm } : {}), ...x.f, ...(x.tags.length ? { tags: x.tags } : {}), ...(x.oa != null ? { oa: x.oa, ocur: x.cur } : {}) }); st.neu++; delta[id] = (delta[id] || 0) + (x.oa ?? x.sa); }
   // Ältere Einträge ändern den heutigen Kontostand nie: bei Konten ohne eingetragenen Stand den Anfangsstand ausgleichen
   for(const id in delta){ const a = ggAcc(id); if(a && had.has(id) && !D.bal?.[id]) a.start = r2((+a.start || 0) - delta[id]); }
   TXI = null; return st; }
@@ -77,7 +82,7 @@ function nbAsk(P, bad){
       if(inp && (!inp.value.trim() || isNaN(v))) return err(`Bitte bei «${a.name}» den Kontostand eintragen.`, inp); V.push({ a, id, v }); }
     const R = []; for(const i of document.querySelectorAll('#dlgbody [data-nbrest]')){ if(!i.value.trim()) continue; const v = parseNum(i.value); if(isNaN(v)) return err('Bitte einen gültigen Betrag eintragen.', i); R.push([i.dataset.nbrest, v]); }
     const map = {}; document.querySelectorAll('#dlgbody [data-nw]').forEach(s => { map[WN[+s.dataset.nw]] = s.value; });
-    setTimeout(() => nbDone(nbRun(P, V, R, W && { W, map })), 40); }); }
+    setTimeout(() => grobAsk('Neu aufbauen', 'Im Zeitraum der Bankdateien gilt danach nur noch, was die Bank zeigt.', () => nbDone(nbRun(P, V, R, W && { W, map }))), 40); }); }
 function nbRun(P, V, rest, wal){
   const snap = JSON.stringify(D), today = todayIso(), accOf = {}, catOf = {}, res = []; let arch = 0; const at = new Date().toISOString();
   const keepBal = Object.entries(D.accMap || {});

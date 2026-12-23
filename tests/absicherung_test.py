@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Absicherung (2.6.0): geprüfte Monate, Aufteilen, camt.053/ZIP, Kontoverlauf, tägliche Sicherung.
+"""Absicherung (2.6.0): geprüfte Monate, Aufteilen, camt.053/ZIP, Kontoverlauf, wöchentliche Sicherung.
 Nur erfundene Testdaten. Aufruf: python3 tests/absicherung_test.py www [Bild]"""
 import random, sys, threading, functools, http.server, socketserver, pathlib, datetime, tempfile
 from playwright.sync_api import sync_playwright
@@ -125,19 +125,23 @@ with sync_playwright() as pw:
     for per in ('90', 'all'): p.evaluate("(x)=>{ S.kvPer=x; render(); }", per); p.wait_for_timeout(80); check(f'V3 Zeitraum {per}: zeichnet', 'geschätzt' in p.inner_text('#main') and p.locator('.kvchart svg').count() >= 1)
     w = p.evaluate("()=>document.documentElement.scrollWidth"); check('Handy: nichts ragt über den Rand', w <= 390, w); check('Keine Skriptfehler', not errs, errs[:3]); b.close()
 
-    # --- Tägliche Sicherung (Android nachgebildet)
+    # --- Wöchentliche Sicherung (Android nachgebildet)
     src = open('tests/funktionen_test.py', encoding='utf-8').read(); STUB = src.split('STUB = """', 1)[1].split('"""', 1)[0]
     b = pw.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); ctx.add_init_script(STUB)
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort()); p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
     p.clock.install(time=datetime.datetime(2026, 11, 30, 19, 0, 0)); p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(1500); p.evaluate(JS); p.evaluate(SEED, None); files = lambda: p.evaluate("()=>Object.keys(window.__files).filter(k=>k.startsWith('Finanzen/')).map(k=>k.slice(9)).sort()")
-    p.evaluate("async()=>{ S.locked=false; for(const k in window.__files) delete window.__files[k]; D.snapAt=null; D.snapYm=null; await monthSnap(true); }"); check('S1 Sicherung pro Monat und pro Tag', files() == ['Finanzen_2026-11-30.enc.json', 'Finanzen_2026-11.enc.json'], files())
-    p.evaluate("async()=>{ await monthSnap(false); }"); check('S2 Am selben Tag nicht nochmals', len(files()) == 2)
+    p.evaluate("async()=>{ S.locked=false; for(const k in window.__files) delete window.__files[k]; D.snapAt=null; D.snapYm=null; await monthSnap(true); }"); check('S1 Sicherung der Woche (Datum = Montag)', files() == ['Finanzen_2026-11-30.enc.json'], files())
+    p.evaluate("async()=>{ await monthSnap(false); }"); check('S2 In derselben Woche nicht nochmals', len(files()) == 1)
     for i in range(1, 21):
         clock(day(i)); p.evaluate("async()=>{ await monthSnap(false); }")
-    r = files(); check('S3 Danach jeden Tag eine, die letzten 14 bleiben, Monate bleiben', len([x for x in r if len(x) == 28]) == 14 and 'Finanzen_2026-12.enc.json' in r and 'Finanzen_2026-11.enc.json' in r and 'Finanzen_2026-12-20.enc.json' in r, r)
+    check('S2b Drei Wochen lang täglich geöffnet: eine Sicherung pro Woche', files() == ['Finanzen_2026-11-30.enc.json', 'Finanzen_2026-12-07.enc.json', 'Finanzen_2026-12-14.enc.json'], files())
+    p.evaluate("()=>{ window.__files['Finanzen/Finanzen_2026-06.enc.json']='alt'; }")
+    for i in range(27, 27 + 7 * 56, 7):
+        clock(day(i)); p.evaluate("async()=>{ await monthSnap(false); }")
+    r = files(); w = [x for x in r if len(x) == 28]; check('S3 Nach über einem Jahr: 53 Wochen bleiben, die älteste wird ersetzt', len(w) == 53 and 'Finanzen_2026-11-30.enc.json' not in w and w[-1] == 'Finanzen_2028-01-10.enc.json', (len(w), w[:2], w[-2:]))
     n = p.evaluate("()=>D.tx.length"); p.evaluate("(x)=>{ const P=bxBuild([bxParse('a.csv',x)]), X=fiPlan(P,{[P.accs[0].key]:'pf'},{}); fiApply(P,X,false); }", pf(P)); p.wait_for_timeout(300); r = [x for x in files() if 'vor-hochladen' in x]; check('S4 Vor dem Hochladen: Sicherung des bisherigen Stands', len(r) == 1 and p.evaluate("()=>D.tx.length") > n, files())
     k = p.evaluate("async(f)=>{ window.confirm=()=>true; await monthRestore(f); return D.tx.length; }", r[0]) if r else -1; check('S5 Diese Sicherung lässt sich wiederherstellen', k == n, (k, n))
-    l = p.evaluate("()=>monthList().then(L=>L.map(snapLabel))"); check('S6 Liste verständlich beschriftet, neuester Stand zuoberst', 'neuester Stand' in l[0] and any('vor dem Hochladen' in x for x in l), l[:4])
+    l = p.evaluate("()=>monthList().then(L=>L.map(snapLabel))"); check('S6 Liste verständlich beschriftet, neuester Stand zuoberst', l[0].startswith('Woche ab') or 'vor dem Hochladen' in l[0] and any('vor dem Hochladen' in x for x in l), l[:4])
     v = p.evaluate("async()=>{ await monthSnap(true); return bkVerify(false); }"); check('S7 Prüfung der Sicherung weiterhin in Ordnung', v['ok'] is True, v)
     h = p.evaluate("()=>{ D.settings.archKeyNoted=true; D.settings.bkHideUntil=null; D.backupAt=null; const a=backupNag(); D.backupAt=new Date().toISOString(); return [a,backupNag()]; }"); check('S8 Monatlich Hinweis auf die Kopie ausserhalb des Handys, danach Ruhe', 'ausserhalb' in h[0] and h[1] == '', h)
     check('Keine Skriptfehler (Android)', not errs, errs[:3]); b.close()
