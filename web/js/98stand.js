@@ -6,7 +6,7 @@ const stAcc = t => t.bacc || t.acc || mainAcc()?.id;
 // Reihenfolge am selben Tag (neueste zuerst): Reihenfolge der Bankdatei; sonst Uhrzeit, wenn alle eine haben; eigene zuoberst
 function stSortDay(L, acc){ if(L.length < 2) return L;
   const seq = L.every(o => o.t.bkd?.[acc]?.i != null); if(!seq && L.every(o => o.t.tm)) return L.sort((a, b) => b.t.tm.localeCompare(a.t.tm) || a.i - b.i);
-  const s = o => o.t.bkd?.[acc]?.i ?? null; return L.sort((a, b) => { const p = s(a), q = s(b); return p == null && q == null ? a.i - b.i : p == null ? -1 : q == null ? 1 : q - p || a.i - b.i; }); }
+  const s = o => o.t.bkd?.[acc]?.i ?? null; return L.sort((a, b) => { const p = s(a), q = s(b); return p == null && q == null ? (a.t.tm && b.t.tm ? b.t.tm.localeCompare(a.t.tm) : 0) || a.i - b.i : p == null ? -1 : q == null ? 1 : q - p || a.i - b.i; }); }
 function stMap(accs){
   const want = new Set(accs), by = {}, today = todayIso(), out = new Map(), main = new Map(), kids = new Map();
   // Teile einer aufgeteilten Buchung sind für den Kontostand eine einzige Bewegung
