@@ -20,7 +20,7 @@ renderWelcome = (prev => function(){ const r = prev.apply(this, arguments); if(!
 
 /* ---------- Sicherung pro Woche in einen Ordner ---------- */
 const pcsDb = () => new Promise((ok, no) => { const r = indexedDB.open('finanzen-ordner', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const pcsKv = async (m, v) => { const db = await pcsDb(); return new Promise((ok, no) => { const s = db.transaction('kv', m === 'get' ? 'readonly' : 'readwrite').objectStore('kv'), r = m === 'get' ? s.get('dir') : v ? s.put(v, 'dir') : s.delete('dir'); r.onsuccess = () => { db.close(); ok(r.result); }; r.onerror = () => { db.close(); no(r.error); }; }); };
+const pcsKv = async (m, v) => { const db = await pcsDb(); try{ return await new Promise((ok, no) => { const t = db.transaction('kv', m === 'get' ? 'readonly' : 'readwrite'), s = t.objectStore('kv'), r = m === 'get' ? s.get('dir') : v ? s.put(v, 'dir') : s.delete('dir'); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error || r.error); }); } finally { db.close(); } };      // erst fertig, wenn es wirklich gespeichert ist
 const PCS_RE = /^Finanzen_Woche_\d{4}-\d\d-\d\d\.json$/, PCS_RE2 = /^Finanzen_vor-[a-z]+_\d{4}-\d\d-\d\d_\d{4}\.json$/;
 var pcsDue = () => { const a = localStorage.getItem(PCS_AT); return !a || dDiff(a.slice(0, 10), todayIso()) >= 7; };
 async function pcsWrite(dir, why){

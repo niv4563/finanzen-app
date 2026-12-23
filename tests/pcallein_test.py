@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Alles am PC ohne Handy (2.10.0): beginnen, Passwort mit Buchstaben, Wallet-Export, Wochensicherung in einen Ordner, Wiederherstellen,
 Schutz vor dem Löschen des einzigen Exemplars, Tageswechsel. Nur erfundene Testdaten. Aufruf: python3 tests/pcallein_test.py www [Bild]"""
-import sys, threading, functools, http.server, socketserver, pathlib, datetime
+import sys, tempfile, threading, functools, http.server, socketserver, pathlib, datetime
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'www').resolve(); shot = sys.argv[2] if len(sys.argv) > 2 else ''
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -17,8 +17,8 @@ w = lambda acc, cat, v, d, n: f'{acc};{cat};CHF;{v:.2f};{v:.2f};x;x;{n};{d} 12:0
 WALLET = '\n'.join([HEAD, w('Testbank Lohnkonto', 'Lohn', 5000, '2026-12-01', 'Lohn'), w('Testbank Lohnkonto', 'Essen', -20, '2026-12-02', 'Testladen'), w('Testbank Zweitkonto', 'Essen', 100, '2026-12-03', 'x'), w('Testkarte Kredit', 'Kleider', -80, '2026-12-04', 'Testmode')])
 PW = 'Testwort mit Leerzeichen 7'
 with sync_playwright() as pw:
-    b = pw.chromium.launch(channel='chromium');        # vollständiger Browser: Der abgespeckte Testbrowser kennt keine Ordner-Berechtigungen und stürzt ab
-    ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
+    ctx = pw.chromium.launch_persistent_context(tempfile.mkdtemp(), channel='chromium', viewport={'width': 1280, 'height': 900}, service_workers='block', accept_downloads=True); b = ctx      # normales Profil: Im privaten Fenster stürzt Chromium 158 unter Ubuntu ab, sobald ein gemerkter Ordner gelesen wird
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
     p = ctx.new_page(); errs = []; msgs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: (msgs.append(d.message), d.accept())); at = lambda *a: p.clock.set_fixed_time(datetime.datetime(*a)); p.clock.install(time=datetime.datetime(2026, 12, 23, 14, 0)); U = f'http://127.0.0.1:{port}/index.html'
     # Ordnerwahl: echter Ordner im Browser (OPFS) statt Dateidialog
     p.add_init_script("window.showDirectoryPicker=async()=>{ const r=await navigator.storage.getDirectory(); return r.getDirectoryHandle('sicher',{create:true}); };")
