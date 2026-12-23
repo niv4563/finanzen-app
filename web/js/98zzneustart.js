@@ -26,9 +26,10 @@ function nsAsk(W){
   const seen = {}; for(const n of N) if(ggAcc(D.accMap?.['wallet:' + n])) seen[n] = D.accMap['wallet:' + n]; const g0 = Object.fromEntries(N.map(n => [n, seen[n] || bkGuessAcc(n, { wallet: true })])), frisch = nsFrisch();
   // Ganz neu begonnen: Das Konto mit den höchsten Einnahmen wird dein Hauptkonto (statt eines leeren «Privatkontos» daneben)
   if(frisch && !Object.values(g0).includes('pf')){ const ein = n => W.reduce((s, x) => s + (x.acc === n && !x.tr && x.sa > 0 && (x.cur || 'CHF') === 'CHF' ? x.sa : 0), 0), h = N.filter(n => !/kredit|karte|visa|master|schuld/i.test(n)).sort((a, b) => ein(b) - ein(a))[0]; if(h && ein(h) > 0) g0[h] = 'pf'; }
-  const rest = D.accounts.filter(a => !a.archived && !Object.values(g0).includes(a.id)), stand = (k, debt) => `<label class="f">Kontostand jetzt laut Bank<input data-nsv="${esc(k)}" inputmode="decimal" placeholder="leer = bleibt wie bisher"></label>${debt ? sgnSel(k, true) : ''}`, isD = a => accGrp(a) === 'karte' || a.kind === 'debt';
+  const rest = D.accounts.filter(a => !a.archived && !Object.values(g0).includes(a.id)), stand = (k, debt) => `<label class="f">Kontostand laut Bank<input data-nsv="${esc(k)}" inputmode="decimal" placeholder="leer = bleibt wie bisher"></label>${debt ? sgnSel(k, true) : ''}`, isD = a => accGrp(a) === 'karte' || a.kind === 'debt';
   dialog(`<h3>Neustart: Stimmt das so?</h3><p class="small"><b>${W.length} Einträge</b> aus Wallet, ${nbD(lo)} bis ${nbD(hi)}. ${D.tx.length ? `Sie ersetzen <b>alle ${D.tx.filter(t => !t.planned).length} Buchungen</b> in Finanzen.` : ''}</p>
     ${spaeter ? `<p class="small bad" id="nslate"><b>Achtung:</b> ${spaeter} Buchungen in Finanzen sind neuer als der Export. Sie gehen verloren. Besser zuerst Wallet heute neu exportieren.</p>` : ''}
+    <div class="g2" id="nszeit"><label class="f">Kontostände vom<input id="nsd" type="date" data-ksd value="${todayIso()}" max="${todayIso()}"></label><label class="f">um<input id="nsz" type="time" data-ksz value="${kbJetzt()}"></label></div>
     ${N.map((n, i) => { const g = g0[n], a = ggAcc(g); return `<fieldset class="nfacc" data-ns="${i}"><legend>${esc(n)} <span class="muted small">${cnt(n)} Einträge</span></legend>
       <label class="f">Gehört zu<select data-nsacc><option value="">– nicht übernehmen –</option><option value="_new" ${g === '_new' || !a ? 'selected' : ''}>＋ Neues Konto «${esc(n)}»</option>${D.accounts.filter(x => !x.archived).map(x => `<option value="${esc(x.id)}" ${x.id === g ? 'selected' : ''}>${nsName(x)}</option>`).join('')}</select></label>
       ${stand('ns' + i, a ? isD(a) : /kredit|karte|visa|master|schuld/i.test(n))}</fieldset>`; }).join('')}
@@ -44,7 +45,7 @@ function nsAsk(W){
       if(id !== '_new' && bal.some(b => b.id === id)) return err(`«${accName(id)}» ist zweimal gewählt. Bitte den Kontostand nur einmal eintragen.`, i); bal.push({ n, id, v }); }
     for(const f of document.querySelectorAll('#dlgbody [data-nsr]')){ const i = f.querySelector('[data-nsv]'), v = lies(i); if(v == null) continue; if(isNaN(v)) return err('Bitte einen gültigen Betrag eintragen.', i); if(!bal.some(b => b.id === f.dataset.nsr)) bal.push({ id: f.dataset.nsr, v }); }
     if(!Object.values(map).some(Boolean)) return err('Bitte mindestens ein Konto wählen.'); if(!$('#nsok').checked) return err('Bitte zuerst bestätigen, dass alles gelöscht wird.', $('#nsok'));
-    const o = { keep: $('#nskeep').checked, wipe: $('#nswipe').checked, cats: $('#nscat')?.checked ? neuC : [] };
+    const o = { keep: $('#nskeep').checked, wipe: $('#nswipe').checked, cats: $('#nscat')?.checked ? neuC : [], sd: val('nsd') || todayIso(), sz: val('nsz') || '' };
     setTimeout(() => (D.tx.length ? grobAsk : (a, b, f) => f())('Neustart', 'Alle Buchungen und Kontostände in Finanzen werden gelöscht und durch den Wallet-Export ersetzt.', async () => {
       try{ if(NATIVE) await snapWrite('vor-neustart'); else if(D.tx.length) await pcsRun('vor-neustart', true); }catch(e){ console.warn('ns', e); toastMsg('Die Sicherung ist nicht gelungen. Es wurde nichts verändert.'); return; } nsDone(nsRun(W, map, bal, o)); }), 40); }); }
 function nsRun(W, map, bal, o = {}){
@@ -67,11 +68,11 @@ function nsRun(W, map, bal, o = {}){
       if(D.att?.[x.id] && x.id !== t.id){ D.att[t.id] = D.att[x.id]; delete D.att[x.id]; ch = 1; } if(ch) mit++; } }
   // Belege ohne passende Buchung gehen ins Belege-Archiv
   const da = new Set(D.tx.map(t => t.id)); for(const id of Object.keys(D.att || {})) if(!da.has(id)){ (D.attArchiv ??= {})[id] = D.att[id]; delete D.att[id]; }
-  const val = {}; for(const b of bal) val[b.id] = b.v; for(const a of D.accounts){ if(a.id in val) ksApply(a.id, val[a.id], today); else if(nA.has(a.id) && a.id in vor) ksApply(a.id, vor[a.id], today); }
+  const val = {}; for(const b of bal) val[b.id] = b.v; for(const a of D.accounts){ if(a.id in val) ksApply(a.id, val[a.id], o.sd || today, o.sz); else if(nA.has(a.id) && a.id in vor) ksApply(a.id, vor[a.id], today); }
   GG.sig = null; const G = ggSync(); GG.offen = G.offen.length; try{ if(typeof _atC === 'object') _atC.clear(); }catch(e){} TXI = null; Object.assign(D.settings, { nbSeen: 1, nsAt: new Date().toISOString(), nsEp: new Date().toISOString(), nsHi: hi }); if(pcDayMode()) localStorage.setItem(PCD_KEY, new Date().toISOString()); calc(); save(); S.undo = { snap, label: 'Neustart' };
   // Prüfung: jeder Eintrag des Exports genau einmal, Summe auf den Rappen, Kontostand wie eingetragen
   const soll = W.filter(x => map[x.acc]), rp = L => L.reduce((s, x) => s + Math.round(x.sa * 100), 0);
-  return { n: neu.length, soll: soll.length, ok: neu.length === soll.length && rp(neu) === rp(soll) && Object.entries(val).every(([id, v]) => Math.abs(accValRaw(ggAcc(id)) - v) < 0.005), alt: old.length, mit, cats: (o.cats || []).length, set: D.accounts.filter(a => !a.archived && (a.id in vor || Object.values(map).includes(a.id))).map(a => a.id) }; }
+  return { n: neu.length, soll: soll.length, ok: neu.length === soll.length && rp(neu) === rp(soll) && Object.entries(val).every(([id, v]) => Math.abs((o.sd ? D.bal[id]?.v ?? NaN : accValRaw(ggAcc(id))) - v) < 0.005), alt: old.length, mit, cats: (o.cats || []).length, set: D.accounts.filter(a => !a.archived && (a.id in vor || Object.values(map).includes(a.id))).map(a => a.id) }; }
 function nsDone(R){
   dialog(`<h3>${R.ok ? '✓ Neu gestartet' : 'Neu gestartet – bitte prüfen'}</h3>
     <p class="small" id="nsres"><b>${R.n}</b> von ${R.soll} Einträgen aus Wallet sind drin.${R.alt ? ` ${R.alt} bisherige Buchungen wurden gelöscht.` : ''}${R.cats ? ` ${R.cats} Kategorien sind neu.` : ''}${R.mit ? ` Bei ${R.mit} kamen deine Kategorien, Notizen oder Belege aus Finanzen mit.` : ''}</p>

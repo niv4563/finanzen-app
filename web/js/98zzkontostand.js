@@ -22,7 +22,7 @@ abDialog = function(){
     <p class="small muted" style="margin-top:-6px">Trag ein, was dein E-Banking <b>jetzt</b> zeigt (Bargeld gezählt). <b>Nur dieses eine Mal</b> – danach rechnet die App mit jeder Buchung selbst weiter.</p>
     <div class="list">${open.map(row).join('') || '<p class="small">✓ Alle Kontostände sind eingetragen.</p>'}</div>
     ${more.length ? `<details style="margin-top:10px"${open.length ? '' : ' open'}><summary class="small">Schon eingetragene Stände korrigieren (${more.length})</summary><div class="list">${more.map(row).join('')}</div></details>` : ''}
-    <details class="small" style="margin-top:8px"><summary>Der Stand ist von einem anderen Tag</summary><label class="f">Stand am Ende von<input id="abd" type="date" value="${todayIso()}" max="${todayIso()}"></label></details>
+    <div class="g2"><label class="f">Stand vom<input id="abd" type="date" data-ksd value="${todayIso()}" max="${todayIso()}"></label><label class="f">um<input id="abz" type="time" data-ksz value="${kbJetzt()}"></label></div>
     <p class="small">Stimmen auch die Buchungen nicht? <button type="button" class="btn sm ghost" data-act="nbopen">Sauber neu aufbauen</button></p>
     <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">Speichern</button></div>`,
   k => { if(k !== 'ok') return; const d = val('abd') || todayIso(), W = []; let bad = null;

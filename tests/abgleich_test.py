@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     check('A2 Dialog listet die Konten mit Buchungen und einem Feld je Konto', p.evaluate("()=>!!document.getElementById('ab_pk') && !!document.getElementById('ab_eu') && !document.getElementById('ab_lv')"))
     p.fill('#ab_pk', '3000'); p.fill('#ab_eu', 'abc'); p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(200)
     check('A3 Ungültiger Betrag wird abgelehnt, nichts wird halb gespeichert', p.evaluate("()=>$('#dlg').open && !D.bal.pk && !D.bal.eu"))
-    p.fill('#ab_eu', '50,00'); p.evaluate("()=>document.querySelector('#abd').closest('details').open=true"); p.fill('#abd', '2026-06-12'); p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(400)
+    p.fill('#ab_eu', '50,00'); p.fill('#abd', '2026-06-12'); p.click('#dlg [data-dlg="ok"]'); p.wait_for_timeout(400)
     r = p.evaluate("()=>({pk:accValRaw(D.accounts.find(a=>a.id==='pk')), eu:accValRaw(D.accounts.find(a=>a.id==='eu')), bal:D.bal})")
     check('A4 Eingetragene Stände gelten genau (Buchungen bis zum Stichtag sind schon enthalten)', abs(r['pk'] - 3000) < .005 and abs(r['eu'] - 50) < .005, r)
     check('A5 Hinweis verschwindet, wenn alle Konten mit Buchungen einen Stand haben', p.evaluate("()=>!document.getElementById('abhint')"))

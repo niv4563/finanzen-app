@@ -29,9 +29,11 @@ fiApply = (prev => function(P, X){
       const a = D.accounts.find(x => x.id === acc); if(!a) continue; const an = D.bal?.[acc];
       // Eingetragener Stand (2.4.0): Er enthält alles bis zu diesem Zeitpunkt. Ältere Buchungen aus der Datei zählen nicht nochmals.
       if(an?.ok){ const rows = X.rows.filter(r => r.acc === acc && !r.m), inc = [], late = [];
-        for(const t of L){ const i = rows.findIndex(r => r.x.d === t.d && Math.abs(r.x.sa - t.sa) < 0.011), x = i >= 0 ? rows.splice(i, 1)[0].x : {}; if(inStand(t)) continue;
+        for(const t of L){ const i = rows.findIndex(r => r.x.d === t.d && Math.abs(r.x.sa - t.sa) < 0.011), R0 = i >= 0 ? rows.splice(i, 1)[0] : null, x = R0?.x || {}; if(inStand(t)) continue;
           const d = x.d2 && x.d2 > t.d ? x.d2 : t.d;                                                  // Kreditkarte: massgebend ist der Buchungstag
-          if(d < an.d || keHas(an, d)){ inc.push(t); if(t.d === an.d) an.ids.push(t.id); } else if(t.d < an.d) late.push(t); }
+          const uz = d === an.d && !an.full && t.d === an.d ? kbZeit(an) : ''; if(uz && t.tm){ if(t.tm.slice(0, 5) <= uz) an.ids.push(t.id); continue; }        // Uhrzeit bekannt: genau vor oder nach dem Stand
+          if(kbNeu(an, R0?.a?.key, d)){ if(t.d < an.d) late.push(t); continue; }                       // 2.13.1: fehlte in der letzten Datei → sicher neu
+          if(d < an.d || keHas(an, d) || (an.z && d === an.d && !an.full)){ inc.push(t); if(t.d === an.d) an.ids.push(t.id); } else if(t.d < an.d) late.push(t); }
         if(late.length) nfCount(an, acc, late);
         if(inc.length) ISA.inc.push({ acc, ids: inc.map(t => t.id), n: inc.length, d: an.d, sum: r2(inc.reduce((s, t) => s + nfEff(t, acc), 0)) });
         if(late.length || inc.length) ISA.touch = 1; continue; }
