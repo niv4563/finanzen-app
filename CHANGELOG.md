@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.11.1
+
+**LifePilot auf dem eigenen NAS, Einkäufe aus MenuPilot.**
+- **LifePilot-Adresse eingebaut:** Die App kennt jetzt die Adressen von LifePilot auf deinem NAS (nur im privaten Tailscale-Netz). Eingeschaltet wird es erst unter Einstellungen › LifePilot, nachdem das Gerät in der Verwaltungsseite eingetragen ist.
+- **Einkäufe aus MenuPilot per Datei einlesen:** Unter Einstellungen › «Einkäufe aus MenuPilot» den Finanzexport von MenuPilot (JSON) wählen. Einkäufe werden nur vorgemerkt; hat die Bank sie schon gebucht, werden sie abgeglichen, eine Barzahlung buchst du selbst mit «Als Ausgabe buchen». Dieselbe Datei zweimal einlesen hat keine Wirkung.
+- **LifePilot nicht erreichbar** (NAS aus, kein Internet): «Finanzen» läuft normal weiter, nur der Austausch mit MenuPilot pausiert. Gesperrt wird nur bei einer bestätigten Sicherheitssperre oder einem gesperrten Gerät, diese gilt dann auch offline.
+- **Fehler behoben:** Beim Öffnen mit vorhandenen Daten konnte auf der Startseite «balNow is not a function» erscheinen.
+- 7 neue Kern-Tests (Fall Q).
+
 ## 2.11.0
 
 **Belege: am Handy fotografieren, am PC gross ansehen.**
