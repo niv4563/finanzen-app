@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.13.0
+
+**Datei wählen, fertig. Die App erkennt selbst, wohin sie gehört.**
+- **Konto von selbst:** erkannt an der Konto- oder Kartennummer vom letzten Mal, an gleichen Buchungen, am Lohneingang und an deinen üblichen Geschäften. Bisher entschied oft der Kontoname, und der konnte falsch sein. Nur wenn es wirklich unklar ist, fragt die App einmal und merkt es sich.
+- **Kein Zwischenfenster mehr:** «Bankdatei hochladen» öffnet direkt die Dateiauswahl. Mehrere Dateien auf einmal gehen auch. Am Schluss stehen Konto, Zeitraum, Nachprüfung und «Rückgängig».
+- **Kategorien von selbst:** zuerst aus deinen eigenen Buchungen gelernt, dann aus der Kategorie der Bank. Unbekanntes bleibt offen. Frühere falsche Zuordnungen der App berichtigt sie beim nächsten Hochladen, deine eigene Wahl bleibt.
+- **Lohn aus der PostFinance-Datei** zählt jetzt als Einkommen statt als «Sonstiges».
+- **Dasselbe Konto zweimal:** Liegen Bankdatei und Wallet-Einträge in zwei Konten, bietet die App an, sie zusammenzulegen (mit «Rückgängig»).
+- Neue Testreihe `auto` (27 Prüfungen, erfundene Daten).
+
 ## 2.12.1
 
 **Buchungsliste verschweigt nichts mehr.**
