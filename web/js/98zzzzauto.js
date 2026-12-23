@@ -48,6 +48,7 @@ function auWahl(pre){ if($('#dlg')?.open) $('#dlg').close(); S.extUntil = Date.n
 const auAltDialog = F => { bkUpDialog(); try{ const dt = new DataTransfer(); F.forEach(f => dt.items.add(f)); const i = $('#bkfile'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); }catch(e){} };
 async function auLaden(files, pre){
   dialog('<h3>Datei wird gelesen …</h3><p class="small muted" role="status">Die App sucht das passende Konto.</p>', () => {}); const zu = () => { if($('#dlg')?.open) $('#dlg').close(); };
+  S.auFileT = Math.min(...files.map(f => +f.lastModified || 0));
   try{ const F = await zipOpen(files), ok = [], rest = []; let wal = false; for(const f of F){ let A = null, txt = ''; try{ txt = await bkReadFile(f); A = bxParse(f.name, txt); }catch(e){} if(A) ok.push(A); else { rest.push(f); try{ if(nwParse(txt)?.length) wal = true; }catch(e){} } }
     if(!ok.length){ zu(); if(wal) return void setTimeout(() => D.tx.length ? nvOpen() : nsOpen(), 60); return void setTimeout(() => auAltDialog(files), 60); }
     S._bxRest = rest.map(x => x.name); const P = S._bxP = bxBuild(ok); S._bxBefore = Object.fromEntries(D.accounts.map(a => [a.id, D.bal?.[a.id] ? r2(+D.bal[a.id].v) : NaN]));

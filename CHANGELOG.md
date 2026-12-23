@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.13.1
+
+**Belastet heisst belastet: Der Kontostand bleibt nicht mehr stehen.**
+- **Fehler behoben:** Hast du den Kontostand eingetragen und am selben Tag danach etwas bezahlt, hielt die App die neue Buchung für «schon enthalten». Sie stand in der Liste, aber der Kontostand blieb gleich.
+- **Neu von selbst erkannt:** Fehlte eine Buchung in der letzten hochgeladenen Datei, ist sie sicher neu und wird abgezogen, auch wenn die Bank sie mit älterem Datum nachreicht.
+- **Unklar? Eine Frage mit zwei Beträgen:** Die App zeigt beide möglichen Kontostände, du tippst auf den, den dein E-Banking zeigt. Bis dahin bleibt der Hinweis stehen, statt still falsch zu rechnen.
+- **Kontostand mit Datum und Uhrzeit:** beim Anpassen eines Kontos, bei der Abfrage aller Kontostände und beim Neustart. Buchungen mit Uhrzeit (Wallet, Revolut, UBS) ordnet die App genau davor oder danach ein. Liefert die Bank nur den Tag (PostFinance, Kreditkarte), fragt sie bei Buchungen vom selben Tag nach.
+- Neue Testreihe `belastet` (erfundene Daten).
+
 ## 2.13.0
 
 **Datei wählen, fertig. Die App erkennt selbst, wohin sie gehört.**
