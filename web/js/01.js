@@ -38,7 +38,12 @@ const uid = () => { const c = globalThis.crypto; if(c?.randomUUID) return c.rand
   const b = c.getRandomValues(new Uint8Array(16)); b[6] = b[6]&15|64; b[8] = b[8]&63|128;
   const h = [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; };
 const TODAY = ymOf(new Date());
-const todayIso = () => new Date().toISOString().slice(0,10);
+// Der Tag wird nur neu geschrieben, wenn er wechselt (wird pro Zeichnen tausendfach gefragt)
+let _tiN = -1, _tiS = '';
+const todayIso = () => { const n = Math.floor(Date.now() / 864e5); if(n !== _tiN){ _tiN = n; _tiS = new Date(n * 864e5).toISOString().slice(0,10); } return _tiS; };
+// Buchung nach Nummer: ein Verzeichnis statt für jede Zeile alle Buchungen zu durchsuchen. Gilt nur für den laufenden Ablauf, danach wird es verworfen.
+let _txIx = null;
+function txById(id){ if(!_txIx || _txIx.L !== D.tx || _txIx.n !== D.tx.length){ _txIx = { L: D.tx, n: D.tx.length, m: new Map() }; for(const t of D.tx) if(!_txIx.m.has(t.id)) _txIx.m.set(t.id, t); queueMicrotask(() => { _txIx = null; }); } return _txIx.m.get(id); }
 const r2 = v => Math.round(v*100)/100;
 const DEBT_TOL = 50;   // Restschulden unter CHF 50 gelten als getilgt
 const $ = s => document.querySelector(s);

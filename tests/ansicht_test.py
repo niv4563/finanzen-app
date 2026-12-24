@@ -63,5 +63,11 @@ with sync_playwright() as pw:
     f = p.evaluate("()=>Math.min(...[...document.querySelectorAll('#main .wrow *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize)))"); check('L5 Handy, Buchungen: kleinste Schrift mindestens 13.5', f >= 13.5, f)
     if shot: p.screenshot(path=shot + '2.png')
     p.set_viewport_size({'width': 390, 'height': 844}); los('konten'); p.evaluate("()=>{ document.querySelector('#main').insertAdjacentHTML('beforeend','<input type=checkbox class=sw id=swt checked>'); }"); check('L6 Schalter am Handy ganz sichtbar', p.evaluate("()=>document.querySelector('#swt').getBoundingClientRect().width>=46"))
+    # --- Tempo: Gemerktes ist nie veraltet
+    G = """async()=>{ const N=['stChecks','taxInfo','ltItems','coachState','kTips','autoFind'], bild=()=>JSON.stringify(N.map(n=>{ try{ return globalThis[n](); }catch(e){ return String(e); } })), out=[]; S.view='start'; render(); bild();
+      const steuer=D.cats.find(c=>!c.archived).id, T=[()=>D.tx.push({id:'g1',d:todayIso(),c:steuer,a:800,sa:-800,n:'Steueramt Musterort',imp:true,src:'bank',fi:1,bacc:'all',acc:'pf'}),()=>{ D.tx.find(t=>t.id==='g1').n='Laden'; },()=>{ D.cats.find(c=>c.id===steuer).name='Steuern Test'; },()=>{ D.yearly.push({id:'y9',name:'Serafe',amount:335,month:1,mode:'verteilt',from:'2026-01',cat:''}); },()=>{ D.tx=D.tx.filter(t=>t.id!=='g1'); }];
+      for(const f of T){ f(); calc(); await save(); const a=bild(); TEMPO.memo.clear(); out.push(a===bild()); } return out; }"""
+    g = p.evaluate(G); check('G1 Nach jeder Änderung stimmen die gemerkten Auswertungen', g == [True] * 5, g)
+    g = p.evaluate("async()=>{ S.view='start'; render(); const v=accValRaw(D.accounts.find(a=>a.id==='all')); await 0; await 0; D.tx.push({id:'g2',d:todayIso(),tm:'23:59:00',c:'_offen',a:5,sa:-5,n:'X',imp:true,src:'bank',fi:1,bacc:'all',acc:'pf'}); calc(); return [r2(v-accValRaw(D.accounts.find(a=>a.id==='all'))), txById('g2')?.a, txById('gibtsnicht')===undefined]; }"); check('G2 Neue Buchung direkt nach dem Zeichnen zählt sofort', g == [5, 5, True], g)
     check('Keine Skriptfehler', not errs, errs[:3]); b.close()
 print(f'\n{passed} bestanden, {len(fails)} Fehler'); sys.exit(1 if fails else 0)

@@ -37,7 +37,7 @@ fiDone = (prev => function(st){ const r = prev.apply(this, arguments); const inf
   return r; })(fiDone);
 // In der Liste: Originalbetrag anzeigen (z. B. «EUR 20.00»)
 render = (prev => function(){ const r = prev.apply(this, arguments);
-  try{ if(D && !S.locked && S.view === 'buchungen') for(const row of document.querySelectorAll('#main [data-id]')){ const t = D.tx.find(x => x.id === row.dataset.id); if(!t?.ocur || row.querySelector('.fxo')) continue;
+  try{ if(D && !S.locked && S.view === 'buchungen') for(const row of document.querySelectorAll('#main [data-id]')){ const t = txById(row.dataset.id); if(!t?.ocur || row.querySelector('.fxo')) continue;
     row.querySelector('.wend span, .wend')?.insertAdjacentHTML('beforeend', `<span class="fxo small muted" style="display:block">${esc(t.ocur)} ${chf(Math.abs(+t.oa))}</span>`); } }catch(e){ console.warn(e); }
   return r; })(render);
 
