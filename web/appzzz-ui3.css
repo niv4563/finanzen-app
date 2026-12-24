@@ -109,3 +109,23 @@ input.sw:checked::after{left:23px}
 .u3o:focus-visible{outline:3px solid #fff}
 @media(max-width:820px){.kkgrid.gross{grid-template-columns:1fr 1fr}.kke .btn.sm{min-height:44px;padding:4px 6px}}
 @media(min-width:821px){.u3v{font-size:34px}.u3bal{padding:20px 24px}}
+/* 2.16.0: ein Kontofenster, Kacheln anordnen */
+#kkinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.kdleiste{display:flex;gap:8px;margin:8px 0 0}
+#kkinfo .kdleiste{margin:0 0 0 auto}
+.kk{position:relative}
+.kkv{all:unset;cursor:pointer;position:absolute;right:6px;top:4px;padding:5px 7px;font-size:13.5px;color:var(--acc);border-radius:8px;background:var(--card)}
+.kkv:hover,.kkv:focus-visible{text-decoration:underline;outline:2px solid var(--acc)}
+.kkgrid.gross .kkn{padding-right:54px}
+body.kdsort .kk{cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 0 2px var(--acc) inset,var(--sh)}
+body.kdsort .kk *{pointer-events:none}
+body.kdsort .kk.zieh{cursor:grabbing;opacity:.65;z-index:3}
+body.kdsort .kkv{display:none}
+#dlgbody .kdstand input{font-size:24px;font-weight:700;height:54px}
+#dlgbody .kdzeit{gap:0 12px;grid-template-columns:1fr 1fr!important}
+#kdmehr{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.kdcol{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.kdcol button{width:30px;height:30px;border-radius:9px;border:0;cursor:pointer;padding:0}
+.kdcol button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.kdav{display:flex!important;align-items:center;gap:12px;font-size:15.5px;margin:0 0 12px}
+.kdlinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:0 0 6px}
