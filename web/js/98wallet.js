@@ -87,7 +87,7 @@ render = (prev => function(){ const r = prev.apply(this, arguments);
     if(bp && !$('#wlselbtn')) bp.insertAdjacentHTML('afterend', `<button type="button" class="btn sm ghost" id="wlselbtn" data-act="wlsel" style="margin:6px 0">${S.wlSel ? 'Auswahl beenden' : 'Auswählen (mehrere bearbeiten)'}</button>`);
     // Häkchen, Beleg und Auswahl in den Zeilen
     for(const row of document.querySelectorAll('#main [data-act="edittx"][data-id], #main [data-act="mapcats"][data-id]')){
-      const t = D.tx.find(x => x.id === row.dataset.id); if(!t) continue; const mid = row.querySelector('.wmid b, .txt');
+      const t = txById(row.dataset.id); if(!t) continue; const mid = row.querySelector('.wmid b, .txt');
       if(mid && !row.querySelector('.wlmark')) mid.insertAdjacentHTML('beforeend', `<span class="wlmark small" style="margin-left:6px;color:var(--ok)">${t.ok ? '✓' : ''}${belOf(t) ? ' 📎' : ''}</span>`);
       row.classList.toggle('wlsel-on', !!S.wlSel?.has(t.id)); if(S.wlSel && !row.querySelector('.wlchk')) row.insertAdjacentHTML('afterbegin', `<input type="checkbox" class="wlchk" tabindex="-1" ${S.wlSel.has(t.id) ? 'checked' : ''} aria-label="Auswählen" style="margin-right:8px;width:20px;height:20px">`); }
     wlSelBar(); } else $('#wlselbar')?.remove(); }catch(e){ console.warn(e); }

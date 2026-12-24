@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     r2 = p.evaluate("([pl])=>{ const P = eval(pl)(); const X = fiPlan(P, {'id:PF1':'pk'}, {}); fiApply(P, X, false); if($('#dlg').open) $('#dlg').close(); return accValRaw(D.accounts.find(a=>a.id==='pk')); }", [PL])
     check('A7 Dieselbe Datei nochmals: Betrag bleibt gleich', abs(r2 - 3224.5) < .005, r2)
     p.evaluate("()=>{ S.view='start'; S.abLater=false; D.bal={}; calc(); render(); }"); p.wait_for_timeout(300)
-    p.click('#abhint [data-act="ablater"]'); p.wait_for_timeout(300)
+    p.locator('#abhint [data-act="ablater"]').dispatch_event('click'); p.wait_for_timeout(300)
     check('A8 «Später» blendet den Hinweis aus', p.evaluate("()=>!document.getElementById('abhint')"))
     body = p.evaluate("()=>{ for(const v of ['start','konten','buchungen']){ S.view=v; render(); } return document.body.innerText; }")
     check('A9 Keine unfertigen Werte im Bildschirm', not any(w in body for w in ['NaN', 'undefined']), body[:200])

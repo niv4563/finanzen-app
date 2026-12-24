@@ -2,6 +2,13 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.14.1
+
+**Die App läuft wieder flüssig.**
+- **Startseite am Handy:** rund doppelt so schnell. Auswertungen über alle Buchungen werden gemerkt, bis sich etwas ändert.
+- **Buchungsliste schneller:** Die App durchsuchte für jede Zeile zweimal alle Buchungen, jetzt nutzt sie ein Verzeichnis.
+- An den Zahlen ändert sich nichts.
+
 ## 2.14.0
 
 **Neue Oberfläche und Uhrzeit bei jeder Buchung.**

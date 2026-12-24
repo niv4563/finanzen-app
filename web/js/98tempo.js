@@ -24,7 +24,7 @@ var TEMPO = { fp: null, fpAt: 0, inRender: false, memo: new Map(), wrapped: fals
 })();
 // 2) Fingerabdruck der Daten: ändert sich bei jeder echten Änderung
 function tempoFp(){
-  if(TEMPO.inRender && TEMPO.fp) return TEMPO.fp;
+  if((TEMPO.inRender || TEMPO.nach) && TEMPO.fp) return TEMPO.fp;
   let h = 7; const L = D?.tx || [];
   for(let i = 0; i < L.length; i++){ const t = L[i];
     h = (h * 31 + ((+t.sa || 0) * 100 | 0)) | 0; h = (h * 31 + ((+t.a || 0) * 100 | 0)) | 0;
@@ -32,8 +32,14 @@ function tempoFp(){
     h = (h * 31 + (t.c ? t.c.length * 3 + t.c.charCodeAt(0) : 0) + (t.acc ? t.acc.length : 0) + (t.bacc ? t.bacc.length * 5 : 0) + (t.toAcc ? t.toAcc.length * 11 : 0) + (t.planned ? 17 : 0) + (t.tm ? t.tm.charCodeAt(4) : 0)) | 0; }
   const small = JSON.stringify([D?.bal, (D?.accounts || []).map(a => [a.id, a.start, a.startYm, a.cur, a.kind, a.grp, a.archived, a.nostats, a.main, a.liquid]), D?.plans, D?.bills, D?.plan, D?.income, D?.settings, D?.statsPref, D?.ist, D?.goals, D?.abos, D?.accMap ? Object.keys(D.accMap).length : 0]);
   let k = 0; for(let i = 0; i < small.length; i++) k = (k * 31 + small.charCodeAt(i)) | 0;
-  const fp = L.length + ':' + h + ':' + k + ':' + todayIso();
-  if(TEMPO.inRender) TEMPO.fp = fp; return fp; }
+  const fp = (TEMPO.v || 0) + ':' + L.length + ':' + h + ':' + k + ':' + todayIso();
+  if(TEMPO.inRender || TEMPO.nach) TEMPO.fp = fp; return fp; }
+// 2.14.1: Viele Karten hängen sich direkt nach dem Aufbau ein und fragten jedes Mal alle Buchungen ab. In dieser kurzen Phase gilt ein Fingerabdruck,
+// bis der nächste Ablauf beginnt oder Daten gerechnet/gespeichert werden.
+function tempoNach(){ queueMicrotask(() => { if(TEMPO.inRender) return; TEMPO.nach = true; TEMPO.fp = null; const c = new MessageChannel(); c.port1.onmessage = () => { TEMPO.nach = false; if(!TEMPO.inRender) TEMPO.fp = null; c.port1.close(); }; c.port2.postMessage(0); }); }
+const tempoEnde = () => { TEMPO.nach = false; if(!TEMPO.inRender) TEMPO.fp = null; };
+calc = (prev => function(){ tempoEnde(); return prev.apply(this, arguments); })(calc);
+save = (prev => function(){ TEMPO.v = (TEMPO.v || 0) + 1; tempoEnde(); return prev.apply(this, arguments); })(save);
 function tempoMemo(name, keyOf){
   const fn = globalThis[name]; if(typeof fn !== 'function' || fn.__tempo) return;
   const w = function(){ if(!D) return fn.apply(this, arguments); const ak = keyOf ? keyOf(arguments) : JSON.stringify([...arguments]); if(ak === null) return fn.apply(this, arguments);
@@ -48,6 +54,9 @@ function tempoWrap(){
   tempoMemo('vaDue', noList);
   tempoMemo('upcoming'); tempoMemo('payCycle'); tempoMemo('vaCard');
   for(const n of ['igTempo', 'igMinus', 'igSaved', 'igDaily', 'igFix', 'igAbos', 'kForecastMonth', 'abMissing']) tempoMemo(n);
+  // 2.14.1: Auswertungen über alle Buchungen. Jedes Speichern macht sie ungültig (TEMPO.v im Fingerabdruck).
+  for(const n of ['stChecks', 'taxInfo', 'ltItems', 'coachState', 'kTips']) tempoMemo(n);
+  tempoMemo('autoFind'); const af = autoFind; autoFind = function(){ const R = af.apply(this, arguments); return R && typeof R === 'object' ? Object.fromEntries(Object.entries(R).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])) : R; };
   // Kontostände: pro Konto merken (werden pro Aufbau sehr oft abgefragt)
   tempoMemo('bankBalance', a => typeof a[0] === 'string' ? a[0] : null);
   tempoMemo('balAt', a => typeof a[0] === 'string' && typeof a[1] === 'string' ? a[0] + '@' + a[1] : null);
@@ -56,7 +65,7 @@ function tempoWrap(){
 // (Kontostand am Stichtag, schnelle Tagesrechnung), schon da und werden mitgemerkt. Danach äusserste Schicht um render.
 render = (prev => function(){ const first = !TEMPO.wrapped; const r = prev.apply(this, arguments);
   if(first && D){ try{ tempoWrap();
-      render = (p2 => function(){ const outer = !TEMPO.inRender; if(outer){ TEMPO.inRender = true; TEMPO.fp = null; }
+      render = (p2 => function(){ const outer = !TEMPO.inRender; if(outer){ TEMPO.inRender = true; TEMPO.nach = false; TEMPO.fp = null; tempoNach(); }
         try{ return p2.apply(this, arguments); } finally { if(outer){ TEMPO.inRender = false; TEMPO.fp = null; } } })(render);
     }catch(e){ console.warn('tempo', e); } }
   return r; })(render);
