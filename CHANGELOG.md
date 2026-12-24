@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.16.0
+
+**Ein Konto, ein Fenster.**
+- **Alles an einem Ort:** Konto antippen und Stand, Name, Art, Farbe und «Zählt zu Verfügbar» ändern. Die früheren Fenster und die doppelten Listen auf der Kontenseite sind weg.
+- **Stand jederzeit ändern, ohne Passwort.** Auch bei verdeckten Konten auf der Startseite: Der Betrag bleibt verdeckt, der neue Stand lässt sich trotzdem eintragen.
+- **Konto löschen:** mit oder ohne Buchungen, oder nur ausblenden. Die Stände der übrigen Konten bleiben gleich, sonst bricht die App ab. Rückgängig ist möglich.
+- **Kacheln selbst anordnen:** «Anordnen» antippen und ziehen. Die Reihenfolge gilt überall.
+- **Neues Konto:** nur noch Name, Art und heutiger Stand.
+- Neue Testreihe `konto` (erfundene Daten).
+
 ## 2.15.0
 
 **Kontostand überall gleich, kleine Kacheln, echte Grafik.**
