@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.15.0
+
+**Kontostand überall gleich, kleine Kacheln, echte Grafik.**
+- **Derselbe Stand an beiden Orten:** Startseite und Einstellungen › Konten zeigen den heutigen Kontostand mit Rappen. Der Planwert «Anfang Monat» ist aus den Kacheln verschwunden.
+- **Kacheln etwa halb so hoch**, auf der Kontenseite ganz oben.
+- **Echter Verlauf:** ein Punkt pro Tag aus deinen Buchungen, in der Kachel die letzten 30 Tage. Der Kontoverlauf hat jetzt ebenfalls Tagespunkte und einen passenden Massstab.
+- **«Diesen Monat ausgegeben»:** Buchungen ohne Kategorie stehen getrennt, damit eine einzelne ungeklärte Zahlung die Summe nicht verfälscht.
+
 ## 2.14.1
 
 **Die App läuft wieder flüssig.**

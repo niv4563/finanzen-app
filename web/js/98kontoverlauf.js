@@ -47,7 +47,7 @@ function kvFlows(accs, from, to){ const ids = new Set(accs.map(a => a.id)), m = 
 function kvTicks(lo, hi){ const span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / 3))), m = [1, 2, 2.5, 5, 10].find(x => span / (x * step) <= 5) * step;
   const out = []; for(let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(Math.round(v * 100) / 100); return out; }
 /* Liniendiagramm: labels[], lines[{name, cls, v:[zahl|null]}], keys[] (zum Antippen), tips[] */
-function kvChart({ labels, lines, keys, tips, step, aria, free }){
+function kvChart({ labels, lines, keys, tips, step, aria, free, dots }){
   const W = Math.round(Math.min(760, Math.max(300, (document.querySelector('main')?.clientWidth || innerWidth) - 60))), H = W < 500 ? 210 : 250, pad = { l: 54, r: 10, t: 14, b: 26 };
   const vals = lines.flatMap(l => l.v.filter(v => v != null)); if(vals.length < 2) return '<p class="muted small">Zu wenig Daten für einen Verlauf.</p>';
   let lo = free ? Math.min(...vals) : Math.min(0, ...vals), hi = Math.max(...vals); if(hi - lo < 1){ hi += 50; lo -= 50; } const pv = (hi - lo) * (free ? .15 : .06); hi += pv; if(lo < 0 || free) lo -= pv;
@@ -60,7 +60,7 @@ function kvChart({ labels, lines, keys, tips, step, aria, free }){
   return `<div class="kvchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria || 'Verlauf')}" data-n="${n}" data-l="${pad.l}" data-w="${W - pad.l - pad.r}" data-tips='${esc(JSON.stringify(tips))}' data-keys='${esc(JSON.stringify(keys || []))}'>
     ${kvTicks(lo, hi).map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" class="${v === 0 ? 'z' : 'g'}"/><text x="${pad.l - 7}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end">${chf0(v)}</text>`).join('')}
     ${xl.map((i, k) => `<text x="${sx(i).toFixed(1)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : 'middle'}">${esc(labels[i])}</text>`).join('')}
-    ${area ? `<path d="${area}" class="a"/>` : ''}${lines.slice(1).map(l => `<path d="${path(l.v)}" class="l ${l.cls}"/>`).join('')}<path d="${path(main.v)}" class="l"/>
+    ${area ? `<path d="${area}" class="a"/>` : ''}${lines.slice(1).map(l => `<path d="${path(l.v)}" class="l ${l.cls}"/>`).join('')}<path d="${path(main.v)}" class="l"/>${dots && n <= 100 ? lines.filter(l => !l.cls || l.cls === 'est').map(l => l.v.map((v, i) => v == null ? '' : `<circle class="dp" cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="${n > 45 ? 1.8 : 2.6}"/>`).join('')).join('') : ''}
     ${lastI >= 0 ? `<circle cx="${sx(lastI).toFixed(1)}" cy="${sy(main.v[lastI]).toFixed(1)}" r="4" class="end"/>` : ''}
     <line class="hx" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" visibility="hidden"/>
     <rect class="hit" x="${pad.l}" y="0" width="${W - pad.l - pad.r}" height="${H - pad.b}"/></svg><div class="kvtip" hidden></div></div>
@@ -127,14 +127,14 @@ function vKverlauf(){
     const lines = [{ name: ymLabel(ym), v: gs ? lC.map((v, k) => k < gs ? null : v) : lC }]; if(gs) lines.push({ name: 'geschätzt', cls: 'est', v: lC.map((v, k) => k <= gs ? v : null) }); if(lP.some(v => v != null)) lines.push({ name: 'Vormonat' + (est(pm) ? ' (geschätzt)' : ''), cls: 'pm', v: lP }); if(lY.some(v => v != null)) lines.push({ name: 'Vorjahr' + (est(py) ? ' (geschätzt)' : ''), cls: 'py', v: lY });
     const tips = days.map((i, k) => new Date(ym + '-' + dd(i) + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }) + (lC[k] != null ? ' · ' + (k < gs ? 'geschätzt ' : '') + 'CHF ' + chf(lC[k]) : '') + (lP[k] != null ? ' · Vormonat ' + chf0(lP[k]) : '') + (lY[k] != null ? ' · Vorjahr ' + chf0(lY[k]) : ''));
     chart = `<div class="kvnav"><button class="ibtn" data-act="kvym" data-n="-1" aria-label="Vorheriger Monat">‹</button><b>${esc(ymLabel(ym))}</b><button class="ibtn" data-act="kvym" data-n="1" aria-label="Nächster Monat" ${ym >= today.slice(0, 7) ? 'disabled' : ''}>›</button></div>`
-      + kvChart({ labels: days.map(i => i + '.'), lines, keys: days.map(i => ym + '-' + dd(i)), tips, aria: 'Stand Tag für Tag im Monat, mit Vormonat und Vorjahr' });
+      + kvChart({ labels: days.map(i => i + '.'), lines, keys: days.map(i => ym + '-' + dd(i)), tips, free: true, dots: true, aria: 'Stand Tag für Tag im Monat, mit Vormonat und Vorjahr' });
     statSer = days.map((i, k) => ({ d: ym + '-' + dd(i), v: lC[k] })).filter(p => p.v != null);
   } else {
     let first = today; const ids = new Set(accs.map(a => a.id)); for(const t of D.tx) if(t.d && t.d < first && (ids.has(t.bacc) || ids.has(t.acc) || ids.has(t.toAcc))) first = t.d;
     from = per === 'all' ? (first < dAdd(today, -3650) ? dAdd(today, -3650) : first) : dAdd(today, -(+per - 1));
     statSer = [...kvDaily(accs, from, today)].map(([d, v]) => ({ d, v }));
     const ab = kvFrom(accs), gi = statSer.findIndex(p => p.d >= ab), gs = gi < 0 ? statSer.length : gi;
-    chart = kvChart({ labels: statSer.map(p => dShort(p.d)), lines: [{ name: gs ? 'laut Bank' : 'Stand', v: statSer.map((p, k) => k < gs ? null : p.v) }, ...(gs ? [{ name: 'geschätzt', cls: 'est', v: statSer.map((p, k) => k <= gs ? p.v : null) }] : [])], keys: statSer.map(p => p.d), tips: statSer.map(p => new Date(p.d + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + (p.d < ab ? 'geschätzt ' : '') + 'CHF ' + chf(p.v)), aria: 'Stand Tag für Tag' });
+    chart = kvChart({ labels: statSer.map(p => dShort(p.d)), lines: [{ name: gs ? 'laut Bank' : 'Stand', v: statSer.map((p, k) => k < gs ? null : p.v) }, ...(gs ? [{ name: 'geschätzt', cls: 'est', v: statSer.map((p, k) => k <= gs ? p.v : null) }] : [])], keys: statSer.map(p => p.d), tips: statSer.map(p => new Date(p.d + 'T12:00').toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + (p.d < ab ? 'geschätzt ' : '') + 'CHF ' + chf(p.v)), free: true, dots: true, aria: 'Stand Tag für Tag' });
   }
   const s0 = statSer[0] || { v: 0, d: today }, lowP = statSer.reduce((m, p) => p.v < m.v ? p : m, s0), hiP = statSer.reduce((m, p) => p.v > m.v ? p : m, s0), diff = (statSer[statSer.length - 1] || s0).v - s0.v;
   const mFrom = per === 'mon' ? kvYmAdd(ym, -11) + '-01' : from.slice(0, 7) + '-01', fl = kvFlows(accs, mFrom, today), endOf = kvDaily(accs, mFrom, today), rows = [];
