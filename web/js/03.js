@@ -335,7 +335,7 @@ function vKonten(){
     <div class="card"><h3>Nettovermögen</h3>${lineChart()}</div>
   </div>
   ${oldNote()}
-  <details class="card mt"><summary><h3>Monatsverlauf ${y} (Tabelle)</h3></summary><div class="tw mt" style="max-height:none;border:1px solid var(--line)"><table>${thead}${rows}</table></div></details>`;
+  <details class="card mt"><summary><h3>Plan ${y}: Stand am Monatsanfang (Tabelle)</h3></summary><div class="tw mt" style="max-height:none;border:1px solid var(--line)"><table>${thead}${rows}</table></div></details>`;
 }
 
 
