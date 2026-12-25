@@ -13,9 +13,12 @@ var KL_STOP = new Set(('giro karte karten kartennr kartennummer nummer zahlung z
   + 'von fur fuer auf bei mit kartenbezahlung einzahlung auszahlung transfer ebanking banking dauerauftrag rechnung ref referenz betrag datum '
   + 'ladung kontoubertrag konto uebertrag ubertrag postfinance ubs revolut bank zahlungsgrund mitteilung order auftrag nr').split(' '));
 function klTokens(t){
-  const s = bkNorm(((t.n || '') + ' ' + (t.note || '') + ' ' + (t.text || '')).replace(/[0-9*#/\\.:,;()\[\]_+-]+/g, ' '));
-  return [...new Set(s.split(/\s+/).filter(w => w.length >= 3 && !KL_STOP.has(w) && !/^x+$/.test(w)))];
+  return klWorte((t.n || '') + ' ' + (t.note || '') + ' ' + (t.text || ''));
 }
+const klWorte = einmal(x => {
+  const s = bkNorm(x.replace(/[0-9*#/\\.:,;()\[\]_+-]+/g, ' '));
+  return [...new Set(s.split(/\s+/).filter(w => w.length >= 3 && !KL_STOP.has(w) && !/^x+$/.test(w)))];
+});
 var klDir = t => acIn(t) ? 'i' : 'o';
 var klCache = {k:null, m:null};
 function klModel(list){

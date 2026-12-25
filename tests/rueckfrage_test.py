@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Rückfrage für gleiche Buchungen, Kontonummern gekürzt (2.22.0). Nur erfundene Testdaten. Aufruf: python3 tests/rueckfrage_test.py www [Bild]"""
+import sys, threading, functools, http.server, socketserver, pathlib, datetime
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'www').resolve(); shot = sys.argv[2] if len(sys.argv) > 2 else ''
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+class TS(socketserver.ThreadingTCPServer): daemon_threads = True
+srv = TS(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root))); port = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
+fails = []; passed = 0
+def check(name, cond, detail=''):
+    global passed
+    if cond: passed += 1; print('  ok  ', name)
+    else: fails.append(name); print('FEHLER', name, str(detail)[:700])
+T = datetime.date(2026, 12, 23); D8 = lambda n: (T - datetime.timedelta(days=n)).strftime('%d.%m.%Y')
+def pf(z, iban='CH5604835012345678009'): return ('\ufeffDatum von:;="01.01.2023"\r\nDatum bis:;="23.12.2026"\r\nKategorie:;="Alle"\r\nKonto:;="' + iban + '"\r\nWährung:;="CHF"\r\n\r\nDatum;Bewegungstyp;Avisierungstext;Gutschrift in CHF;Lastschrift in CHF;Label;Kategorie\r\n\r\n' + '\r\n'.join(f'{D8(n)};Buchung;"{t}";{v if v > 0 else ""};{v if v < 0 else ""};;{k}' for n, t, v, k in z) + '\r\n\r\nDisclaimer:\r\nTest\r\n').encode()
+K = 'KAUF/DIENSTLEISTUNG VOM 01.12.2026 KARTEN NR. XXXX1234 '
+ZEILEN = [(1, K + 'COOP MUSTERORT', -21.35, 'Einkaufen // Supermärkte'), (2, K + 'MIGROS MUSTERORT', -13.25, 'Einkaufen // Supermärkte'), (2, 'TWINT KAUF PARKINGPAY-TWINT', -1.2, 'Mobilität // Privater Verkehr'), (3, 'GUTSCHRIFT AUFTRAGGEBER: MUSTERFIRMA AG MITTEILUNGEN: SALARZAHLUNG', 5000, 'Sonstige Einnahmen'), (3, 'LASTSCHRIFT CSS KRANKEN-VERSICHERUNG', -300.4, 'Finanzen // Versicherungen'), (4, K + 'PRAXIS DR MUSTER', -80, 'Leben // Gesundheit'), (5, K + 'SBB MOBILE', -4.3, 'Mobilität // Öffentlicher Verkehr'), (6, K + 'COOP MUSTERORT', -9.9, 'Einkaufen // Supermärkte'), (7, K + 'RESTAURANT LINDE', -32, 'Freizeit // Gastronomie'), (8, 'LASTSCHRIFT UNBEKANNT', -66.6, 'Sonstige Ausgaben')]
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); c = b.new_context(viewport={'width': 1300, 'height': 900}, service_workers='block'); c.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort()); p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e.stack or e)[:400])); p.clock.install(time=datetime.datetime(2026, 12, 23, 10, 0)); p.goto(f'http://127.0.0.1:{port}/index.html'); p.wait_for_timeout(900)
+    SEED = """()=>{ D=blank(); (D.flags??={}).cls1=true; S.abLater=true; D.settings.acAuto=false; S.auZk=''; const A=(id,name,grp,o={})=>D.accounts.push({id,name,kind:grp==='karte'?'debt':'asset',grp,cur:'CHF',rate:0,startYm:'2025-01',start:0,out:0,outM:{},abos:false,liquid:true,...o}); A('all','Alltag Topf','alltag'); A('spa','Sparschwein','sparen'); A('rev','Reisekarte','alltag');
+      const cat=n=>{ let c=D.cats.find(c=>c.name===n); if(!c){ c={id:'k'+bkNorm(n).replace(/ /g,''),name:n,group:'freizeit',freq:'m',topf:false,accum:false}; D.cats.push(c); } return c.id; }; const lm=cat('Lebensmittel'), pk=cat('Parken'), rs=cat('Restaurant'); cat('Einkaufen'); cat('Krankenversicherung'); cat('Gesundheitsversorgung, Arzt'); cat('Öffentliche Verkehrsmittel');
+      const W=(id,bacc,d,sa,n,c)=>D.tx.push({id,d,c,a:c==='_inc'?sa:-sa,sa,n,imp:true,src:'wallet',wid:id,bacc,acc:'pf'}); let i=0; for(let n=40;n<400;n+=6){ W('w'+i++,'all',dAdd(todayIso(),-n),-(10+i%30),n%4?'Coop Musterort':'Migros Musterort',lm); if(n%5===0) W('w'+i++,'all',dAdd(todayIso(),-n),-2,'Parkingpay',pk); if(n%3===0) W('w'+i++,'rev',dAdd(todayIso(),-n),-20,'Tapas Lissabon',rs); } for(let m=1;m<12;m++) W('l'+m,'all',dAdd(todayIso(),-m*30-10),5000,'Musterfirma AG Lohn','_inc'); calc(); save(); S.view='start'; render(); }"""
+    H = lambda: p.evaluate("()=>{ const g=document.querySelector('#dlg'); return g.open&&!g.classList.contains('auhid')?document.querySelector('#dlgbody h3')?.textContent||'':''; }"); zu = lambda: p.evaluate("()=>{ const g=document.querySelector('#dlg'); if(g.open) g.close(); }")
+    def laden(*F, bis=('Import fertig', 'Zu welchem Konto')):
+        zu(); p.wait_for_timeout(450); p.evaluate("()=>{ S.view='start'; render(); }"); p.wait_for_timeout(100)
+        with p.expect_file_chooser() as fc: p.locator('[data-act=bkimport]:visible').first.click()
+        fc.value.set_files(files=[{'name': f'export{i}.csv', 'mimeType': 'text/csv', 'buffer': x} for i, x in enumerate(F)]); weg = []
+        for _ in range(120):
+            h = H()
+            if h and (not weg or weg[-1] != h): weg.append(h)
+            if any(z in h for z in bis): break
+            p.wait_for_timeout(50)
+        p.wait_for_timeout(300); return [w for w in weg if 'gelesen' not in w]
+    IB = 'CH9300762011623852957'; TITEL = 'Auch die gleichen Buchungen anpassen?'
+    BASIS = """()=>{ const h=todayIso(); D.tx=[]; D.plans=[]; D.bills=[]; D.settings.ggMap={}; D.acLearn={}; let i=0; const T=(id,d,sa,n,acc,c='_offen',o={})=>D.tx.push({id,d:dAdd(h,-d),sa,a:c==='_inc'?sa:-sa,c,n,imp:true,src:'bank',fi:1,bacc:acc,acc:'pf',...o}); const c=D.cats.find(c=>c.group!=='spar').id, c2=D.cats.filter(c=>c.group!=='spar')[3].id; window.C1=c; window.C2=c2;
+      for(let k=0;k<8;k++){ T('u'+k,20+k*31,-300,'Vorsorge Muster Sparplan '+(100+k),'pf',k===3?c:'_offen'); T('g'+k,19+k*31,300,'Gutschrift Muster','spa','_inc'); }
+      T('r1',40,300,'Vorsorge Muster Sparplan 9','pf','_inc'); T('o1',41,-300,'Vorsorge Muster Sparplan 9','all'); for(let k=0;k<5;k++) T('m'+k,15+k*30,-40-k,'Fitness Beispiel AG','pf',k===4?c2:c,k===4?{acOk:1}:{}); T('x1',12,-55,'Baumarkt Beispiel','pf',c);
+      ksApply('pf',1000,h,'09:00'); ksApply('spa',5000,h,'09:00'); calc(); save(); S.undo=null; S.view='buchungen'; render(); }"""
+    ST = lambda: p.evaluate("()=>JSON.stringify(D.accounts.map(a=>[a.id,accValRaw(a)]))"); TX = lambda i: p.evaluate("i=>{ const t=D.tx.find(t=>t.id===i); return {c:t.c,ggo:t.ggo||'',a:t.a,sa:t.sa}; }", i); FR = lambda: (p.wait_for_timeout(450), H())[1]
+    def aendern(i, js): p.evaluate("i=>txDialog(D.tx.find(t=>t.id===i))", i); p.wait_for_timeout(200); p.evaluate(js); p.click('#dlg [data-dlg=ok]'); return FR()
+    UEB = "()=>{ document.querySelector('#dlg .ttype [data-tt=tr]').click(); document.querySelector('#fk').value='pf'; document.querySelector('#fto').value='spa'; }"
+    p.evaluate(SEED); zu(); p.evaluate(BASIS); s0 = ST(); f = aendern('u0', UEB); t = p.inner_text('#dlgbody')
+    check('F1 Buchung wird Übertrag: App fragt nach den gleichen', f == TITEL and 'Sparschwein' in t and '7' in t, (f, t[:400]))
+    if shot: p.screenshot(path=shot + '1.png')
+    check('F2 Vor dem Ja ist nichts anderes geändert', TX('u1')['c'] == '_offen'); p.click('#rfok'); p.wait_for_timeout(500)
+    check('F3 Alle gleichen rückwirkend angepasst, auch anders zugeordnete', all(TX(f'u{k}')['c'] == p.evaluate('BK_TRANSFER') and TX(f'u{k}')['ggo'] == 'spa' for k in range(8)), [TX(f'u{k}') for k in range(8)])
+    check('F4 Gegenbuchungen auf dem anderen Konto sind keine Einnahmen mehr', all(TX(f'g{k}')['c'] == p.evaluate('BK_TRANSFER') for k in range(8)), [TX(f'g{k}')['c'] for k in range(8)]); check('F5 Andere Richtung und anderes Konto bleiben unberührt', TX('r1')['c'] == '_inc' and TX('o1')['c'] == '_offen')
+    check('F6 Kontostände unverändert, nichts doppelt', ST() == s0 and p.evaluate("()=>D.tx.filter(t=>t.gg).length") == 0, (s0, ST())); check('F7 Rückgängig wird angeboten', 'Rückgängig' in p.inner_text('#main')); p.click('#main [data-act=undo]'); p.wait_for_timeout(300); check('F8 … und stellt die anderen wieder her', TX('u1')['c'] == '_offen' and TX('g1')['c'] == '_inc' and TX('u0')['c'] == p.evaluate('BK_TRANSFER'), (TX('u1'), TX('u0')))
+    p.evaluate(BASIS); aendern('u0', UEB); p.click('#dlg [data-dlg=cancel]'); p.wait_for_timeout(300); p.evaluate("()=>{ GG.sig=null; ggSync(); calc(); save(); }"); check('F9 «Nur diese Buchung», auch später nicht still geändert', TX('u0')['c'] == p.evaluate('BK_TRANSFER') and TX('u1')['c'] == '_offen')
+    p.evaluate(BASIS); aendern('u0', UEB); p.locator('#rfliste').evaluate('e=>e.open=true'); p.locator('#rfliste [data-rf]').nth(0).click(); check('F10 Zahl auf dem Knopf geht mit', '6 Buchungen' in p.inner_text('#rfok'), p.inner_text('#rfok')); p.click('#rfok'); p.wait_for_timeout(400); check('F11 Abgewählte bleibt', TX('u1')['c'] == '_offen' and TX('u2')['c'] != '_offen')
+    p.evaluate(BASIS); aendern('u0', UEB); p.click('#rfok'); p.wait_for_timeout(300); p.evaluate("()=>{ D.tx.push({id:'neu',d:todayIso(),sa:-300,a:300,c:'_offen',n:'Vorsorge Muster Sparplan 555',imp:true,src:'bank',fi:1,bacc:'pf',acc:'pf'}); calc(); save(); render(); }"); p.wait_for_timeout(200); check('F12 Künftige gleiche Buchung wird von selbst zum Übertrag', TX('neu')['c'] == p.evaluate('BK_TRANSFER'), TX('neu'))
+    p.evaluate(BASIS); f = aendern('m0', "()=>{ document.querySelector('#fc').value=[...document.querySelector('#fc').options].map(o=>o.value).find(v=>v&&v!==C1&&v!==C2&&v[0]!=='_'); window.NEU=document.querySelector('#fc').value; }"); check('F13 Auch bei einer anderen Kategorie wird gefragt', f == TITEL, f); check('F14 Selbst bestätigte sind nicht vorausgewählt', p.evaluate("()=>[...document.querySelectorAll('#rfliste [data-rf]')].filter(i=>i.checked).length") == 3)
+    p.click('#rfok'); p.wait_for_timeout(300); check('F15 Kategorie übernommen, Bestätigte und Fremde bleiben', p.evaluate("()=>[1,2,3].every(k=>D.tx.find(t=>t.id==='m'+k).c===NEU) && D.tx.find(t=>t.id==='m4').c===C2 && D.tx.find(t=>t.id==='x1').c===C1"))
+    f = aendern('x1', "()=>{ document.querySelector('#fc').value=C2; }"); check('F16 Keine gleichen: keine Frage', f == '', f); f = aendern('m0', "()=>{}"); check('F17 Nichts geändert: keine Frage', f == '', f)
+    # Kontonummern
+    KN = """([ib])=>{ const g=ib.replace(/(.{4})/g,'$1 ').trim(); D.tx.push({id:'k1',d:todayIso(),sa:-20,a:20,c:C1,n:'GIRO '+g+' Muster AG',kn:ib,wi:'Karte 5123 4567 8901 2345 Konto 12-345678-9',bt:'E-Banking '+ib,imp:true,src:'bank',fi:1,bacc:'pf',acc:'pf'}); D.bills.push({id:'kb',creditor:'Zahnarzt '+ib,iban:ib,ref:'210000000003139471430009017',amount:50,due:dAdd(todayIso(),4),status:'offen',cat:C1}); calc(); save(); S.view='buchungen'; render(); }"""
+    zu(); p.evaluate(BASIS); p.evaluate(KN, [IB]); p.wait_for_timeout(200)
+    SEHEN = """()=>{ const T=[document.body.innerText,...[...document.querySelectorAll('input,textarea')].map(e=>(Object.getOwnPropertyDescriptor(e.constructor.prototype,'value').get.call(e))+' '+(e.getAttribute('value')||'')),...[...document.querySelectorAll('[title],[aria-label],option')].map(e=>(e.title||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.textContent||''))].join(' \\n '); const z=T.replace(/[ \u00a0]/g,''); return ['CH9300762011623852957','5123456789012345','12-345678-9','210000000003139471430009017'].filter(n=>z.includes(n)); }"""
+    r = {}
+    for v in ('buchungen', 'kommend', 'rechnungen', 'start', 'zuordnung', 'suche'): p.evaluate("v=>{ S.view=v; render(); }", v); p.wait_for_timeout(250); r[v] = p.evaluate(SEHEN)
+    check('N1 Auf keiner Seite steht eine ganze Kontonummer', not any(r.values()), r); p.evaluate("()=>{ S.view='buchungen'; render(); txDialog(D.tx.find(t=>t.id==='k1')); }"); p.wait_for_timeout(300); check('N2 Auch nicht in der geöffneten Buchung', p.evaluate(SEHEN) == [], p.evaluate(SEHEN)); t = p.evaluate("()=>Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').get.call(document.querySelector('#bdkn'))"); check('N3 Höchstens die letzten 8 Zeichen', sum(c.isalnum() for c in t) == 8 and t.endswith('52957'), t)
+    if shot: p.screenshot(path=shot + '2.png')
+    p.click('#dlg [data-dlg=ok]'); p.wait_for_timeout(400); zu(); check('N4 Speichern verliert die echte Nummer nicht (eigene Konten bleiben erkennbar)', p.evaluate("i=>{ const t=D.tx.find(t=>t.id==='k1'); return t.kn===i && t.bt.includes(i) && t.wi.includes('12-345678-9'); }", IB), p.evaluate("()=>{ const t=D.tx.find(t=>t.id==='k1'); return [t.kn,t.bt,t.wi,t.n]; }"))
+    p.evaluate("i=>toastMsg('Konto '+i)", IB); p.wait_for_timeout(100); check('N5 Auch nicht in Meldungen', IB not in p.inner_text('#toast'), p.inner_text('#toast')); q = p.evaluate("()=>[\"CHF 1'234'567.80\",'25.12.2026 14:30','2026-12-25','Coop 1234 Musterort','Rechnung 123456','Tel 079 123','DE89370400440532013000','AN12 KAUF ABCD EFGH IJKL'].map(knText)"); check('N6 Beträge, Daten und kurze Nummern bleiben lesbar', q[:6] == ["CHF 1'234'567.80", '25.12.2026 14:30', '2026-12-25', 'Coop 1234 Musterort', 'Rechnung 123456', 'Tel 079 123'] and q[6] == '…32013000' and q[7] == 'AN12 KAUF ABCD EFGH IJKL', q)
+    # Flüssig
+    p.evaluate("()=>{ const c=D.cats.map(c=>c.id); for(let i=0;i<7000;i++) D.tx.push({id:'v'+i,d:dAdd(todayIso(),-(i%1500)),sa:-(5+i%90),a:5+i%90,c:c[i%c.length],n:'Laden '+String.fromCharCode(65+i%26)+String.fromCharCode(65+(i>>3)%26)+' Muster '+i,imp:true,src:'bank',fi:1,bacc:'pf',acc:'pf'}); calc(); save(); S.view='buchungen'; render(); render(); }"); p.wait_for_timeout(600)
+    ms = p.evaluate("()=>{ const M=f=>{ const L=[]; for(let i=0;i<3;i++){ save(); const a=performance.now(); f(); L.push(performance.now()-a); } return Math.min(...L); }; return {liste:M(()=>render()),start:M(()=>{ S.view='start'; render(); }),budget:M(()=>{ S.view='budget'; render(); })}; }"); check('S1 7000 Buchungen: jede Seite steht in unter 250 ms', max(ms.values()) < 250, ms); print('       ', {k: round(v) for k, v in ms.items()})
+    check('S2 Umbenannte oder umgehängte Kategorie wirkt sofort', p.evaluate("()=>{ const a=D.cats[0], b=D.cats.find(c=>c!==a&&!c.wid), v=bhKey(a.id); a.bud=b.id; const n=bhKey(a.id); delete a.bud; return v===a.id; }")); p.wait_for_timeout(50); check('S3 … auch die Zuordnung zum Budget', p.evaluate("async()=>{ const a=D.cats[0], b=D.cats.find(c=>c!==a&&!c.wid); a.bud=b.id; await 0; await 0; const n=bhKey(a.id); delete a.bud; return n===b.id; }"))
+    p.wait_for_timeout(4200); check('S4 Glocke zählt nach dem Zeichnen', p.locator('#bell').count() == 1)
+    check('Keine Skriptfehler', not errs, errs[:3]); b.close()
+print(f'\n{passed} bestanden, {len(fails)} Fehler'); sys.exit(1 if fails else 0)

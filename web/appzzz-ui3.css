@@ -166,3 +166,6 @@ body.kdsort .kkv{display:none}
 .vsz.minus .vsb .muted{color:var(--bad)}
 .vsz.sum{grid-template-columns:1fr auto;font-weight:700;border-top:2px solid var(--ink)}
 .vsz .btn{padding-left:8px;padding-right:8px}
+.rfz{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line2);font-size:15px;cursor:pointer}
+.rfz>span{overflow-wrap:anywhere}
+.rfz input{width:20px;height:20px;margin:0}

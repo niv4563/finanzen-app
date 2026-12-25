@@ -13,8 +13,10 @@
    ===================================================================== */
 var BH_FIX = ['fix','schulden','spar'];
 // Wallet-Kategorien zählen ins Budget einer eigenen Kategorie («Zählt ins Budget von») – gerechnet wird pro Budget-Kategorie
-var bhKey = c => { const x = D.cats.find(y=>y.id===c); return x?.bud && D.cats.some(y=>y.id===x.bud && !y.wid) ? x.bud : c; };
-var bhGroup = c => D.cats.find(x=>x.id===bhKey(c))?.group || D.cats.find(x=>x.id===c)?.group || '';
+// 2.22.0: Tabelle statt Suche pro Buchung; gilt nur für den laufenden Ablauf und wird danach verworfen
+var bhT = null; function bhTab(){ if(bhT && bhT.cats === D.cats && bhT.n === D.cats.length) return bhT; const by = new Map(D.cats.map(c => [c.id, c])), key = new Map(); for(const c of D.cats) key.set(c.id, c.bud && by.get(c.bud) && !by.get(c.bud).wid ? c.bud : c.id); const T = bhT = { cats: D.cats, n: D.cats.length, by, key }; queueMicrotask(() => { if(bhT === T) bhT = null; }); return T; }
+var bhKey = c => bhTab().key.get(c) ?? c;
+var bhGroup = c => { const T = bhTab(); return T.by.get(bhKey(c))?.group || T.by.get(c)?.group || ''; };
 var bhVar = c => c && c!=='_inc' && c!=='_tr' && !BH_FIX.includes(bhGroup(c));
 var bhCache = {k:null, v:null}, bhExcl = {rec:0, big:0}, bhSets = {recSet:new Set(), bigCap:{}, recInfo:{}};
 // gehört eine Buchung zum täglichen Konsum (nicht geplant/wiederkehrend, kein grosser Einzelkauf)?
