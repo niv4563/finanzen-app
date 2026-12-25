@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.23.0
+
+**Die App erkennt Schweizer Muster und deine wiederkehrenden Zahlungen.**
+- **Neue Seite Analyse › Fixkosten & Muster:** Was jeden Monat, mehrmals oder einmal im Jahr kommt, mit Monaten und Betrag. Eine Grafik zeigt, wann es teuer wird. Stimmt etwas nicht, antippen und ändern.
+- **Schweizer Rhythmen:** Steuern in Raten, Krankenkasse, Miete, Hypothek, Strom, Versicherungen, Serafe und Wehrpflichtabgabe werden auch bei wechselnden Beträgen und Texten erkannt.
+- **Säule 3a einmal im Jahr:** Sie zählt als Sparen, nicht als Fixkosten, und steht nur noch gegen Jahresende im Lohnplan. Der Höchstbetrag 2027 (CHF 7373) ist eingetragen.
+- **Fixkosten richtig gerechnet:** heutiger Betrag statt alter Durchschnitt, Beendetes zählt nicht. Analyse, «Im Griff» und Notgroschen zeigen dieselbe Zahl.
+- **Kommende Zahlungen** enthalten auch, was nur aus früheren Jahren bekannt ist. Einkaufen und Essen gelten nicht mehr als Rechnung.
+- Neue Testreihe `muster` (erfundene Daten).
+
 ## 2.22.0
 
 **Einmal ändern, alle gleichen mit anpassen. Deutlich flüssiger. Kontonummern gekürzt.**
