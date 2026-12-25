@@ -2,6 +2,16 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.19.0
+
+**Ein Übertrag passt immer beide Kontostände an.**
+- **Behoben:** Fiel ein Übertrag in die Tage rund um den eingetragenen Stand, blieb das zweite Konto still stehen und der Verlauf der Vergangenheit verschob sich. Jetzt geht der heutige Stand mit, frühere Tage bleiben unverändert.
+- **Wenn die App es nicht wissen kann, fragt sie** mit zwei Beträgen. Eine Antwort genügt meist für beide Konten.
+- **Ausgeblendete Konten laufen immer weiter.** «Nur ausblenden» legt ein Konto nicht mehr still. Früher stillgelegte Konten holst du unter Einstellungen › Konten zurück.
+- **Überweisung auf das eigene Konto** zählt als Übertrag, nicht mehr als Ausgabe ohne Kategorie.
+- **Hinweis im Konto:** wenn die Kachel aus ist, der Betrag aber noch in «Verfügbar» steckt.
+- Neue Testreihe `beidekonten` (erfundene Daten).
+
 ## 2.18.0
 
 **Pro Konto wählen, ob die Kachel vorne steht.**

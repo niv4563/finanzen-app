@@ -34,7 +34,7 @@ const ggK = t => ggHome(t) + '|' + ggKey(ggText(t)) + (ggMulti(t) ? '|' + t.id :
 function ggCardOf(t){ const C = new Set(ggCards(ggHome(t)).map(a => a.id)), L = txOfAmt(t.sa).filter(x => x.imp && !x.gg && C.has(ggHome(x)) && Math.abs(+x.sa + +t.sa) < 0.011 && Math.abs(bkDayDiff(x.d, t.d)) <= 5 && (isTr(x) || GG_LOAD.test(ggText(x))));
   const S2 = new Set(L.map(ggHome)); return S2.size === 1 ? [...S2][0] : ''; }
 function ggTarget(t){                                        // Konto-ID, '' = unklar, null = kein Übertrag
-  const own = ggHome(t), good = id => id && id !== own && ggAcc(id) ? id : '', text = ggText(t), key = ggK(t), pick = D.settings.ggMap?.[key];
+  const own = ggHome(t), good = id => id && id !== own && D.accounts.some(a => a.id === id) ? id : '', text = ggText(t), key = ggK(t), pick = D.settings.ggMap?.[key];
   if(good(t.ggo)) return t.ggo; if(pick === '-') return null; if(good(pick)) return pick;
   if(ggMulti(t)) return ggCardOf(t);
   if(isTr(t) && good(t.toAcc)) return t.toAcc;
@@ -70,7 +70,7 @@ function ggSync(){
   for(const { o, b, has } of Q){ if(has || o.ggd) continue;
     if(!b){ if(isTr(o) && !/umtausch|umgetauscht|exchange/i.test(ggText(o)) && !O.some(x => x !== o && ggHome(x) !== ggHome(o) && Math.abs(+x.sa + +o.sa) < 0.011 && Math.abs(bkDayDiff(x.d, o.d)) <= 5) && !D.tx.some(t => !t.imp && isTr(t) && (t.acc === ggHome(o) || t.toAcc === ggHome(o)) && Math.abs(txEffect(t, ggHome(o)) - o.sa) < 0.011 && Math.abs(bkDayDiff(t.d, o.d)) <= 5)) R.offen.push(o); continue; }
     if(fxCurOf(b) !== 'CHF' || (last[b] && last[b] >= dAdd(o.d, 1))) continue;                    // Datei des anderen Kontos deckt den Tag schon ab → Bank gilt
-    const an = D.bal?.[b], a = ggAcc(b); if(an ? o.d <= an.d && an.src === 'datei' : o.d.slice(0, 7) < (a.startYm || '0000-00')) continue;
+    const an = D.bal?.[b], a = D.accounts.find(x => x.id === b); if(an ? o.d <= an.d && an.src === 'datei' : o.d.slice(0, 7) < (a.startYm || '0000-00')) continue;
     const early = an && (nfBefore({ d: o.d }, an) || keHas(an, o.d)); if(early && o.d < dAdd(an.d, -14)) continue;
     const g = { id: 'g_' + o.id, d: o.d, c: BK_TRANSFER, a: 0, sa: r2(-o.sa), n: (o.sa < 0 ? 'Übertrag von ' : 'Übertrag auf ') + accName(ggHome(o)), wc: 'Übertrag', src: 'bank', imp: true, bacc: b, acc: mainAcc().id, gg: o.id, created: new Date().toISOString() };
     if(byId.has(g.id)) continue; D.tx.push(g); o.ggd = 1; R.neu.push(g);
