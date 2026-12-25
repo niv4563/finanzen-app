@@ -1,6 +1,6 @@
 /* ---------- Stabilität (2.1.0) ----------
    Wunsch des Besitzers: «Meine Finanzen müssen immer stabiler werden.» Umgesetzt (Vorschlag 1, 2, 4, 6):
-   1. Notgroschen-Ziel aus den echten Ausgaben: Ziel = Monate (Regeln, Standard 3) × Ø Ausgaben der letzten 6 Monate.
+   1. Notgroschen-Ziel aus den echten Ausgaben: Ziel = Monate (Regeln, Standard 3) × Ø Ausgaben über alle Monate, mindestens alle Fixkosten (Grundlage: ntgBasis).
       Gilt jetzt überall gleich (Ziele & Reserve, Lohntag-Plan, Prognose); vorher rechnete «Ziele & Reserve» mit dem
       geplanten Bedarf, der Lohntag-Plan mit den echten Ausgaben.
    2. Rückstellungen: in den Buchungen erkannte Jahreskosten werden vorgeschlagen (vorhandene Erkennung autoFind().year);
@@ -25,7 +25,7 @@ ntgInfo = (prev => function(){ const r = prev.apply(this, arguments);
   return r; })(ntgInfo);
 vZiele = (prev => function(){ const h = prev.apply(this, arguments);
   try{ if(!C.bedarfIst) return h;
-    return h.replace(/<div class="hint">Reserve-Ziel = [\s\S]*?<\/div>/, `<div class="hint">Reserve-Ziel = ${stMonths()} × deine Ø Ausgaben der letzten 6 Monate (CHF ${chf0(C.bedarfIst)}) = <b>CHF ${chf0(C.reserveZiel)}</b>. Empfohlen sind 3–6 Monate; die Monate stellst du unter Regeln ein.</div>`); }
+    return h.replace(/<div class="hint">Reserve-Ziel = [\s\S]*?<\/div>/, `<div class="hint">Reserve-Ziel = ${stMonths()} × ${nbText(ntgBasis())} = <b>CHF ${chf0(C.reserveZiel)}</b>. Empfohlen sind 3–6 Monate; die Monate stellst du unter Regeln ein.</div>`); }
   catch(e){ return h; } })(vZiele);
 
 /* 2. Rückstellungen: Stand und Vorschläge aus den Buchungen */
@@ -65,7 +65,7 @@ render = (prev => function(){
 function stChecks(){
   const out = [], avg = stAvg(), res = typeof reserveSum === 'function' ? reserveSum() : 0, mo = avg > 0 ? res / avg : 0, tgt = stMonths();
   out.push({ k: 'res', t: 'Reserve für Notfälle', ok: avg > 0 && mo >= tgt, v: avg > 0 ? `${mo.toFixed(1).replace('.', ',')} von ${tgt} Monaten` : 'noch zu wenig Buchungen',
-    d: avg > 0 ? (mo >= tgt ? `Deine Reserve (Stufe 2, CHF ${chf0(res)}) deckt ${mo.toFixed(1).replace('.', ',')} Monate deiner echten Ausgaben (Ø CHF ${chf0(avg)} in den letzten 6 Monaten). Ziel: ${tgt} Monate.` : `Es fehlen CHF ${chf0(Math.max(0, tgt * avg - res))} bis ${tgt} Monate deiner echten Ausgaben (Ø CHF ${chf0(avg)} pro Monat).`) : 'Sobald ein paar Monate Buchungen da sind, rechnet die App das Ziel aus.',
+    d: avg > 0 ? (mo >= tgt ? `Deine Reserve (Stufe 2, CHF ${chf0(res)}) deckt ${mo.toFixed(1).replace('.', ',')} Monate deiner echten Ausgaben (Ø CHF ${chf0(avg)} über alle Monate gerechnet, mindestens alle Fixkosten). Ziel: ${tgt} Monate.` : `Es fehlen CHF ${chf0(Math.max(0, tgt * avg - res))} bis ${tgt} Monate deiner echten Ausgaben (Ø CHF ${chf0(avg)} pro Monat).`) : 'Sobald ein paar Monate Buchungen da sind, rechnet die App das Ziel aus.',
     btn: '<button class="btn sm" data-go="ziele">Ziele & Reserve</button>' });
   const R = stRueck();
   out.push({ k: 'rueck', t: 'Rückstellungen für Jahreskosten', ok: R.n > 0 && !R.short && !R.sug.length, v: R.n ? `${R.n} Posten · CHF ${chf0(R.perM)} pro Monat` : 'keine erfasst',

@@ -53,7 +53,7 @@ with sync_playwright() as pw:
             check('U2 Jede bisherige Seite ist über einen Bereich mit Reitern erreichbar', not reach, reach)
         else:
             tabs = p.evaluate("()=>[...document.querySelectorAll('#nav2 a')].map(a=>a.innerText.trim())")
-            check('U3 Handy-Unterleiste: Start, Buchungen, Budget, Planen, Analyse', tabs == ['Start', 'Buchungen', 'Budget', 'Planen', 'Analyse'], tabs)
+            check('U3 Handy-Unterleiste: Start, Buchungen, Budget, Zahlungen, Analyse', tabs == ['Start', 'Buchungen', 'Budget', 'Zahlungen', 'Analyse'], tabs)
             order = p.evaluate("()=>[...document.querySelector('#main').children].map(e=>e.className.split(' ')[0])")
             check('U4 Handy-Startseite kurz: weitere Karten in «Mehr Übersicht»', 'agrid' not in order and 'hsum' not in order and order.count('card') <= 2, order)
         bad = []; lt = []; ab = []; dup = []

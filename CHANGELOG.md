@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.17.0
+
+**Eigener Reiter für Rechnungen und Zahlungen, Notgroschen neu gerechnet.**
+- **«Rechnungen & Zahlungen»:** alles Offene in einer Liste nach Fälligkeit: überfällig, nächste 7 Tage, nächste 30 Tage, später. Rechnung, Foto oder regelmässige Zahlung erfasst du direkt dort.
+- **«Bezahlt» antippen:** Die Rechnung wartet dann auf die Bankdatei. Es entsteht keine zusätzliche Buchung.
+- **Handy:** «Zahlungen» steht in der unteren Leiste, «Planen» findest du im Menü.
+- **Notgroschen über alle Monate:** Bisher zählten nur die letzten 6 Monate. Einmalige grosse Beträge verfälschen den Durchschnitt nicht mehr.
+- **Alle Fixkosten sind gedeckt:** Steuern, Miete, Versicherungen und Jahreskosten zählen anteilig pro Monat. Sind deine Fixkosten höher als der Durchschnitt, gelten sie.
+- **Rechnung sichtbar:** Unter «Ziele & Reserve» siehst du jeden Posten, kannst ihn ausschalten oder auf «Nur Fixkosten» stellen.
+- Neue Testreihen `zahlung` und `notgroschen` (erfundene Daten).
+
 ## 2.16.0
 
 **Ein Konto, ein Fenster.**

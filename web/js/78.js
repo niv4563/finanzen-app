@@ -77,7 +77,7 @@ function ltPlansDialog(){
     for(const x of it.filter(x=>sel.has(x.k))){ const name = 'Lohntag: '+x.l, ex = D.plans.find(p=>p.name===name);
       const np = {id:ex?.id||'p'+uid(), type:'tr', name, amount:x.v, freq:'M', start, day, acc:from, to:x.to, cat:BK_TRANSFER, match:''};
       if(ex) Object.assign(ex, np); else D.plans.push(np); n++; }
-    setTimeout(()=>toastMsg(`${n} Daueraufträge angelegt (Kommende Zahlungen)`), 50); });
+    setTimeout(()=>toastMsg(`${n} Daueraufträge angelegt (Rechnungen & Zahlungen)`), 50); });
 }
 
 /* ---------- Kreditkarte ---------- */
@@ -107,7 +107,7 @@ function kkDialog(){
 
 /* ---------- Notgroschen, Steuern ---------- */
 function ntgCard(){ const n = ntgInfo(), p = Math.min(1, n.cur/(n.tgt||1));
-  return stepCard(3, 'Notgroschen', `<p class="small" style="margin:0 0 6px">Ziel: 3 Monatsausgaben = <b>CHF ${chf0(n.tgt)}</b> (aus deinen letzten 6 Monaten). ${n.a?`Auf «${esc(n.a.name)}»: CHF ${chf0(n.cur)}.`:'Noch kein Konto gewählt.'}</p>
+  return stepCard(3, 'Notgroschen', `<p class="small" style="margin:0 0 6px">Ziel: ${D.settings.notMonate||3} Monatsausgaben = <b>CHF ${chf0(n.tgt)}</b> (über alle Monate gerechnet, Fixkosten gedeckt). ${n.a?`Auf «${esc(n.a.name)}»: CHF ${chf0(n.cur)}.`:'Noch kein Konto gewählt.'}</p>
     <div class="bar"><i style="width:${p*100}%;background:var(--ok)"></i></div>
     <p class="small muted" style="margin:6px 0 8px">${n.ok?'Erreicht – Unerwartetes bringt dich nicht mehr aus dem Tritt.':`Noch CHF ${chf0(n.gap)} – mit CHF ${chf0(n.mon)} pro Monat in etwa ${Math.ceil(n.gap/n.mon)} Monaten. Erst wenn die Kreditkarte weg ist, lohnt sich mehr.`}</p>
     <label class="f" style="margin:0">Konto für den Notgroschen<select data-act="ntgsel">${D.accounts.filter(a=>!a.archived && accGrp(a)!=='karte').map(a=>`<option value="${a.id}" ${n.a?.id===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`, n.ok); }

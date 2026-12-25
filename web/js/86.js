@@ -7,7 +7,7 @@
    • Plan vs. Ist: echte Überträge, Einnahmen und Ausgaben werden den Drähten zugeordnet.
      Fehlt Geld, schlägt die App einen Ausgleich vor (vormerken oder auf den nächsten Monat verschieben).
    • Grundlage: Überträge zwischen Konten werden zu geplanten Überträgen (D.plans, flow:…),
-     damit Prognose, Kontotrend, Kalender und «Kommende Zahlungen» damit rechnen.
+     damit Prognose, Kontotrend, Kalender und «Rechnungen & Zahlungen» damit rechnen.
    • Bearbeiten nur in der PC-Version (Web). Alles wird auf dem Gerät gerechnet.
    ===================================================================== */
 var FL_H = 24;                                    // Monate, die als geplante Überträge eingetragen werden
@@ -229,7 +229,7 @@ function flIssues(){
   return out;
 }
 function vGeldfluss(){
-  if(NATIVE && !FL().nodes.length) return `<div class="card"><h3>Geldfluss</h3><p class="small muted">Den Geldfluss-Plan bearbeitest du in der PC-Version. Die geplanten Überträge daraus siehst du hier unter «Kommende Zahlungen».</p></div>`;
+  if(NATIVE && !FL().nodes.length) return `<div class="card"><h3>Geldfluss</h3><p class="small muted">Den Geldfluss-Plan bearbeitest du in der PC-Version. Die geplanten Überträge daraus siehst du hier unter «Rechnungen & Zahlungen».</p></div>`;
   const F = FL(), ym = flYm();
   if(!F.nodes.length) return `<div class="card flintro"><h3>Geldfluss-Plan</h3>
     <p>Zeichne, wie dein Geld fliesst: vom Lohn aufs Privatkonto, von dort aufs Sparkonto, in Töpfe wie Eigenheim oder Auto und in die Ausgaben. Auf jedem Draht steht, wie viel pro Monat fliesst – jeden Monat auch anders.</p>
@@ -265,7 +265,7 @@ function flEdgeDialog(eid, ymx){
     <div class="flstat st-${st}"><span>${ymLabel(ym)}</span><b>Plan CHF ${chf0(p)}</b>${ym<=TODAY&&ef!=null?`<b>Effektiv CHF ${chf0(ef)}</b>`:''}<span class="flst st-${st}">${FL_SL[st]}</span></div>
     ${st==='short'?`<div class="card2 flfix2"><b>Es fehlen CHF ${chf0(miss)}.</b> Wie ausgleichen?
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-dlg="adj-now">CHF ${chf0(miss)} als Übertrag vormerken</button><button class="btn sm" data-dlg="adj-next">Auf ${ymLabel(nx)} verschieben</button><button class="btn sm ghost" data-dlg="adj-ok">So lassen</button></div>
-      <p class="small muted" style="margin:6px 0 0">Die App bucht nichts selbst – vorgemerkte Überträge erscheinen unter «Kommende Zahlungen», bis die Überweisung in deinen Buchungen auftaucht.</p></div>`:''}
+      <p class="small muted" style="margin:6px 0 0">Die App bucht nichts selbst – vorgemerkte Überträge erscheinen unter «Rechnungen & Zahlungen», bis die Überweisung in deinen Buchungen auftaucht.</p></div>`:''}
     ${st==='over'?`<p class="small neg">Mehr ausgegeben als budgetiert (CHF ${chf0((ef||0)-p)}). Ausgleich: weniger ausgeben bis Monatsende oder das Budget unter «Budget › Planen» anpassen.</p>`:''}
     ${e.wallet?'<p class="small muted">Dieser Übertrag ist auch in Wallet als geplante Zahlung erfasst – die App rechnet mit dem Wallet-Eintrag.</p>':''}
     ${ed?`<label class="f">Art<select id="flmode">${modes.map(([v,l])=>`<option value="${v}" ${e.mode===v?'selected':''}>${l}</option>`).join('')}</select></label>
