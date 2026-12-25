@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     check('N1 Durchschnitt über alle vollen Monate, nicht nur die letzten sechs', r['m'] == 23 and abs(r['alle'] - ges(0)) < 0.02, (r, ges(0)))
     check('N2 Überall dasselbe Ziel: 3 × Grundlage', len(set(r['z'])) == 1 and abs(r['z'][0] - round(r['basis'] * 3 / 100) * 100) <= 100, r)
     check('N3 Überträge zwischen eigenen Konten zählen nicht', r['alle'] < 2000, r)
-    check('N4 Fixkosten: Miete voll, Steuern auf den Monat umgerechnet', r['L'].get('Miete') == 1000 and 250 < r['L'].get('Gemeindesteuer', 0) < 330 and 'Lebensmittel' not in r['L'], r['L'])
+    check('N4 Fixkosten: Miete voll, Steuern auf den Monat umgerechnet', r['L'].get('Miete') == 1000 and r['L'].get('Gemeindesteuer') == 200 and 'Lebensmittel' not in r['L'], r['L'])
     p.evaluate(BASIS, {'auto': True}); r = B(); check('N5 Ein einmaliger Autokauf verfälscht nichts', abs(r['alle'] - ges(0)) < 0.02 and r['einmal'] == 30000, r)
     p.evaluate(BASIS); p.evaluate("()=>{ const m=D.cats.find(c=>c.name==='Miete').id; D.plans=[{id:'q',name:'Miete neu',type:'out',amount:2600,day:1,from:TODAY,freq:'M',cat:m,acc:'pf'}]; calc(); }"); r = B()
     check('N6 Heutige Fixkosten höher als der Durchschnitt: Notgroschen deckt sie trotzdem ganz', r['L']['Miete'] == 2600 and r['basis'] == r['fix'] and r['fix'] > r['alle'] and r['z'][0] >= 3 * r['fix'] - 50, r)

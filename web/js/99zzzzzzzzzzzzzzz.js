@@ -377,7 +377,7 @@ function fl15Sug(){
     out.push({k:'first', t:`Zuerst sparen: am Lohntag fest aufs ${sp.name}`, s:`Was am Anfang des Monats weggeht, wird nicht ausgegeben. Vorschlag: CHF ${chf0(Math.round(inc*0.1/10)*10)} (10 % vom Einkommen) – danach frei änderbar.`, run:()=>({f:main, acc:sp.id, mode:'fix', a:Math.round(inc*0.1/10)*10})});
   for(const kk of accOf('karte').filter(a=>!isLoanAcc(a))){ const n = flpAccNode(kk.id); if(!n || off['kk'+kk.id] || flIn(n.id).length || !flOut(n.id).length) continue;
     out.push({k:'kk'+kk.id, t:`${kk.name} jeden Monat ganz begleichen`, s:'Die Karte zahlt Ausgaben, aber kein Draht füllt sie wieder auf. Mit «deckt» überweist das Hauptkonto genau, was über die Karte ging – so entsteht kein Zins.', run:()=>({f:main, acc:kk.id, mode:'deckt'})}); }
-  try{ const p3 = p3aInfo(); const a3 = p3.accs[0]; if(a3 && !off.p3a && !F.edges.some(e=>flN(e.t)?.ref===a3.id)){ const m = Math.floor(P3A_MAX/12/10)*10;
+  try{ const p3 = p3aInfo(); const a3 = p3.accs[0]; if(a3 && !off.p3a && !mu3aJahr() && !F.edges.some(e=>flN(e.t)?.ref===a3.id)){ const m = Math.floor(P3A_MAX/12/10)*10;
     out.push({k:'p3a', t:`${a3.name}: jeden Monat statt einmal im Dezember`, s:`Monatlich CHF ${chf0(m)} ergibt fast das Jahresmaximum von CHF ${chf0(P3A_MAX)}, ohne dass im Dezember ein grosser Betrag fehlt.`, run:()=>({f:main, acc:a3.id, mode:'fix', a:m})}); } }catch(e){}
   return out;
 }
