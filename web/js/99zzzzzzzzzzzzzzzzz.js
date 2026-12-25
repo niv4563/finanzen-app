@@ -79,7 +79,7 @@ function ntgCore(){
   const rkAcc = accs.find(x=>x.a.id===D.settings.rueckAcc && x.z==='notgroschen'), rkOn = rkAcc ? Math.min(rk, rkAcc.bal) : 0;
   const sum = z => r2(accs.filter(x=>x.z===z).reduce((s,x)=>s+x.bal,0));
   const gross = sum('notgroschen'), held = r2(Math.max(0, gross - rkOn));
-  let basis = 0, basisSrc = 'Ø echte Ausgaben der letzten 6 Lohnmonate';
+  let basis = 0, basisSrc = 'Ø echte Ausgaben über alle Monate, mindestens alle Fixkosten';
   try{ basis = typeof avgOut==='function' ? avgOut(6) : 0; }catch(e){}
   if(!(basis > 0)){ basis = C?.bedarf || 0; basisSrc = 'Ø Bedarf laut Budget (noch zu wenig Buchungen)'; }
   const months = D.settings.notMonate || 3, target = basis > 0 ? Math.round(basis*months/100)*100 : 0;

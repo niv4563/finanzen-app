@@ -21,9 +21,9 @@ function ui2Setup(){
   const T = (id, l) => has(id) ? [[id, l]] : [];
   HUBS.length = 0;
   HUBS.push(
-    { k: 'buch',   n: 'Buchungen',           i: all.buchungen?.[1] || ICON.list, tabs: [['buchungen', 'Liste'], ...T('kalender', 'Kalender'), ...T('rechnungen', 'Rechnungen'), ['belege', 'Belege'], ...T('import', 'Bankdateien')] },
+    { k: 'buch',   n: 'Buchungen',           i: all.buchungen?.[1] || ICON.list, tabs: [['buchungen', 'Liste'], ...T('kalender', 'Kalender'), ['belege', 'Belege'], ...T('import', 'Bankdateien')] },
     { k: 'budget', n: 'Budget',              i: icon('budget'), tabs: [['budget', 'Übersicht'], ...T('imgriff', 'Im Griff'), ['budgetedit', 'Planen'], ...T('einkommen', 'Einkommen'), ...T('geldfluss', 'Geldfluss'), ...T('regeln', 'Ampel')] },
-    { k: 'zahl',   n: 'Kommende Zahlungen',  i: icon('zahl'), tabs: [['kommend', 'Alle'], ...T('plaene', 'Geplant & Lohn'), ['abos', 'Abos'], ['jahr', 'Jahreskosten'], ...T('vorschau', 'Vorausschau')] },
+    { k: 'zahl',   n: 'Rechnungen & Zahlungen',  i: icon('zahl'), tabs: [['kommend', 'Alle'], ...T('rechnungen', 'Rechnungen'), ...T('plaene', 'Regelmässig & Lohn'), ['abos', 'Abos'], ['jahr', 'Jahreskosten'], ...T('vorschau', 'Vorausschau')] },
     { k: 'plan',   n: 'Planen',              i: all.plan?.[1] || icon('rat'), tabs: [...T('plan', 'Übersicht'), ...T('stabil', 'Stabilität'), ['ziele', 'Ziele & Reserve'], ...T('steuern', 'Steuern'), ...T('coach', 'Tipps'), ...T('empfehlungen', 'Empfehlungen'), ...T('assistent', 'Frag die App')] },
     { k: 'goenn',  n: 'Gönnen',              i: icon('goenn'), tabs: [['goennen', 'Gönn-Topf'], ['kaufen', 'Kaufliste'], ['wuensche', 'Wünsche']] },
     { k: 'ana',    n: 'Analyse',             i: icon('ana'), tabs: [...T('bericht', 'Bericht'), ['statistik', 'Rückblick'], ['analyse', 'Ausgaben'], ['prognose', 'Ausblick'], ...T('invest', 'Investitionen'), ...T('gesamt', 'Gesamtvermögen')] },
@@ -39,8 +39,8 @@ function ui2Setup(){
   TABS.length = 0;
   TABS.push(['start', ICON.start, 'Start', ['start', 'kverlauf']],
     ['buchungen', ICON.list, 'Buchungen', vs('buch')],
-    ['budget', ICON.budget, 'Budget', [...vs('budget'), ...vs('zahl')]],
-    ['plan', all.plan?.[1] || icon('rat'), 'Planen', [...vs('plan'), ...vs('goenn')]],
+    ['budget', ICON.budget, 'Budget', [...vs('budget'), ...vs('plan'), ...vs('goenn')]],
+    ['kommend', icon('zahl'), 'Zahlungen', vs('zahl')],
     ['bericht', icon('ana'), 'Analyse', vs('ana')]);
   for(const t of TABS) if(!has(t[0])) t[0] = t[3][0];
 }
@@ -68,7 +68,7 @@ function ui2Tidy(){
   else if(ab && !ab.dataset.short){ ab.dataset.short = '1'; const sp = ab.querySelector('.sp'); if(sp){ sp.querySelector('.small')?.remove(); } ab.classList.add('abshort'); }
   // Bereich: Reiter und Titel immer da (manche Seiten zeichnen sich später neu)
   const h = typeof hubOf === 'function' ? hubOf(v) : null, tab = h ? (h.tabs.find(t => t[0] === v) || [])[1] : '';
-  if(h){ if(!main.querySelector(':scope > .hubtabs')) try{ hubDecorate(); }catch(e){} const hh = $('header h1'); if(hh && hh.textContent !== h.n) hh.textContent = h.n; }
+  if(h){ if(!main.querySelector(':scope > .hubtabs')) try{ hubDecorate(); }catch(e){} const hh = $('header h1'); const hn = h.k === 'zahl' && innerWidth <= 820 ? 'Zahlungen' : h.n; if(hh && hh.textContent !== hn) hh.textContent = hn; }
   // doppelte Überschrift
   const title = ($('header h1')?.textContent || '').trim();
   const firstH = [...main.children].slice(0, 4).map(el => el.matches('h2') ? el : el.querySelector(':scope > h2.sp, :scope > h2')).find(Boolean);

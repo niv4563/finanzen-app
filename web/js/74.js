@@ -21,7 +21,7 @@ var HUBS = [
 var hubOf = v => HUBS.find(h=>h.tabs.some(t=>t[0]===v));
 var hubLast = (() => { try{ return JSON.parse(localStorage.getItem(KEY+'.hub')||'{}'); }catch(e){ return {}; } })();
 var hubGo = h => { const v = hubLast[h.k]; return h.tabs.some(t=>t[0]===v) ? v : h.tabs[0][0]; };
-TITLES.goennen = 'Gönnen'; TITLES.kommend = 'Kommende Zahlungen';
+TITLES.goennen = 'Gönnen'; TITLES.kommend = 'Rechnungen & Zahlungen';
 
 // Menü neu
 (() => {

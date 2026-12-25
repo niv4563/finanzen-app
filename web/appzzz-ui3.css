@@ -129,3 +129,32 @@ body.kdsort .kkv{display:none}
 .kdcol button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .kdav{display:flex!important;align-items:center;gap:12px;font-size:15.5px;margin:0 0 12px}
 .kdlinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:0 0 6px}
+/* 2.17.0: Rechnungen & Zahlungen */
+.zhk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.zhk > div{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:12px 16px;min-width:0}
+.zhk span{display:block;font-size:14.5px;color:var(--muted)}
+.zhk b{font-size:20px;letter-spacing:-.01em}
+.zhb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.zhg{padding:14px 18px 6px;margin:0 0 14px!important}
+.zhg h3{margin:0 0 6px}
+.zh{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line2)}
+.zhh{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0}
+.zhh:hover .zhm b{text-decoration:underline}
+.zhh:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.zhd{text-align:center;line-height:1.15}
+.zhd b{display:block;font-size:18px}
+.zhd span{font-size:13.5px;color:var(--muted)}
+.zhm b{display:block;font-size:16px;overflow-wrap:anywhere}
+.zhm span{font-size:14px;color:var(--muted)}
+.zhv{font-size:17px;white-space:nowrap;text-align:right}
+.zhv span{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+.zh.spaet .zhd b,.zh.spaet .zhm span{color:var(--bad)}
+@media(max-width:820px){.zhk{gap:6px}.zhk > div{padding:9px 10px}.zhk span{font-size:13.5px}.zhk b{font-size:14.5px}.zhb .btn{flex:1 1 auto}.zhg{padding:12px 14px 4px}.zh{flex-wrap:wrap;gap:0 8px}.zhh{flex:1 1 100%;grid-template-columns:36px minmax(0,1fr) auto;gap:10px}.zh > .btn{margin:0 0 10px 46px;min-height:44px}}
+.nbz{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line2);font-size:15.5px}
+.nbz b{white-space:nowrap}
+.nbz.sum{font-weight:700;border-top:2px solid var(--ink);font-size:17px}
+#nbkarte .seg{display:flex;flex-wrap:wrap;gap:8px}
+.nbf{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line2);font-size:15.5px;cursor:pointer}
+.nbf i{font-style:normal;font-size:14px}
+@media(max-width:820px){body header h1{font-size:18.5px}}
+#nbkarte{margin-bottom:16px}
