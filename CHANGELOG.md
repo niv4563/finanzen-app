@@ -2,6 +2,14 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.20.0
+
+**Geplantes als erledigt markieren, Voraussage zum Nachrechnen.**
+- **Neuer Knopf «Erledigt»** bei jeder geplanten Zahlung. Sie verschwindet aus Liste, Kalender und Voraussage. Die nächste Fälligkeit kommt wieder, ausser du wählst «Nie mehr zeigen». Rückgängig unter «Erledigt».
+- **«Konto fällt unter 0» stimmte oft nicht:** Alle geplanten Zahlungen gingen vom Hauptkonto weg, auch solche anderer Konten. Überträge zählten als Ausgabe, der Lohn gar nicht. Jetzt zählt alles auf dem richtigen Konto.
+- **«So gerechnet»** zeigt jeden Posten mit Zwischenstand. Ungewöhnlich hohe Beträge werden genannt, ein Antippen öffnet die Zahlung zum Ändern.
+- Neue Testreihe `erledigt` (erfundene Daten).
+
 ## 2.19.0
 
 **Ein Übertrag passt immer beide Kontostände an.**

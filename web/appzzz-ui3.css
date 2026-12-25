@@ -158,3 +158,11 @@ body.kdsort .kkv{display:none}
 .nbf i{font-style:normal;font-size:14px}
 @media(max-width:820px){body header h1{font-size:18.5px}}
 #nbkarte{margin-bottom:16px}
+.vsz{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line2);font-size:15.5px}
+.vsz>span{display:grid;min-width:0;overflow-wrap:anywhere;text-align:left;justify-items:start}
+.vsz .vsn{all:unset;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vsz .vsn:focus-visible{outline:2px solid var(--acc)}
+.vsz .vsb{text-align:right;justify-items:end;white-space:nowrap}
+.vsz.minus .vsb .muted{color:var(--bad)}
+.vsz.sum{grid-template-columns:1fr auto;font-weight:700;border-top:2px solid var(--ink)}
+.vsz .btn{padding-left:8px;padding-right:8px}
