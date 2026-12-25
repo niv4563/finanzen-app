@@ -93,7 +93,10 @@ var acText = t => bkNorm((t.n||'')+' '+(t.text||''));
 var acMer = t => bkNorm(typeof merchant==='function' ? merchant(t.n||t.text||'') : (t.n||'')).replace(/\bohne text\b/,'');
 var acIn = t => t.c==='_inc' || (t.imp ? t.sa>0 : t.a<0);
 var acOk = id => id && id!=='_offen' && id!==BK_TRANSFER && (id==='_inc' || D.cats.some(c=>c.id===id && !c.archived));
-var _acc = {}; function acCache(n, fn){ const key = D.tx.length+'|'+(D.savedAt||'')+'|'+D.cats.length; if(_acc[n]?.key!==key) _acc[n] = {key, v:fn()}; return _acc[n].v; }
+// 2.22.0: Fingerabdruck der Buchungen und Kategorien statt der Uhrzeit des letzten Speicherns: Einstellungen ändern löst keine Neuberechnung mehr aus
+var _acS = { k: null, v: '' }; function acStand(){ const k = D.tx.length + '|' + (D.savedAt || '') + '|' + D.cats.length + '|' + todayIso(); if(_acS.k === k && _acS.D === D) return _acS.v; let h = 7; const T = (s, m) => { s = String(s || ''); const n = Math.min(s.length, m); h = (h * 31 + s.length) | 0; for(let i = 0; i < n; i++) h = (h * 31 + s.charCodeAt(i)) | 0; };
+  for(const t of D.tx){ h = (h * 31 + ((+t.sa || +t.a || 0) * 100 | 0)) | 0; T(t.c, 40); T(t.n, 14); T(t.d, 10); h = (h * 31 + (t.kpOk ? 1 : 0) + (t.acOk ? 2 : 0) + (t.ai || 0) * 4 + (t.planned ? 32 : 0) + (t.toAcc ? 64 : 0)) | 0; } T(JSON.stringify([D.cats.map(c => [c.id, c.name, c.group, c.bud, c.archived, c.wid]), D.acLearn, D.acBad, D.rules]), 1e7); _acS = { k, D, v: D.tx.length + ':' + D.cats.length + ':' + todayIso() + ':' + h }; return _acS.v; }
+var _acc = {}; function acCache(n, fn){ const key = acStand(); if(_acc[n]?.key!==key) _acc[n] = {key, v:fn()}; return _acc[n].v; }
 function acModel(){ return acCache('m', ()=>{
   const by = {}, now = Date.now(), use = {};
   for(const t of D.tx){ if(!acOk(t.c) || isTr(t)) continue; const k = acMer(t); const age = Math.max(0, (now - Date.parse(t.d))/864e5);

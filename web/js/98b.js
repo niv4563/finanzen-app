@@ -82,4 +82,11 @@ window.addEventListener('click', e=>{ const a = e.target.closest?.('[data-act^="
   else { const x = L[+a.dataset.i]; if(!x) return; if(k==='kpfix' && x.to){ kpSet(x.t, x.to); toastMsg(`Geändert: ${bkName(x.to)}`); } else { x.t.kpOk = 1; } }
   calc(); save(); if(typeof wbPushSoon==='function') wbPushSoon(); render(); }, true);
 // Hinweis bei den Buchungen
-vBuchungen2 = (prev => function(){ const h = prev(); try{ const n = kpCheck().length; if(n) return `<div class="card kphint row" style="gap:10px;align-items:center;padding:10px 14px"><span class="sp small"><b>${n} Buchung${n===1?'':'en'}</b> mit fraglicher Kategorie (z. B. Franchise unter Krankenkasse)</span><button class="btn sm" data-go="zuordnung">Prüfen</button></div>` + h; }catch(e){} return h; })(vBuchungen2);
+// 2.22.0: Zahl der fraglichen Kategorien erst nach dem Zeichnen neu zählen; bis dahin gilt die letzte
+var KPZ = { n: null, t: 0 }, RUHE = { at: 0 };
+for(const e of ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(e, () => { RUHE.at = Date.now(); }, { capture: true, passive: true });
+// erst rechnen, wenn seit «ms» niemand tippt oder scrollt
+function inRuhe(fn, ms){ const los = () => { const w = ms - (Date.now() - RUHE.at); if(w > 0) return setTimeout(los, w + 50); typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : fn(); }; return setTimeout(los, 400); }
+function kpZahl(){ if(_acc.kpc && _acc.kpc.key === acStand()) return KPZ.n = _acc.kpc.v.length; if(KPZ.n === null && D.tx.length < 1500) return KPZ.n = kpCheck().length;
+  clearTimeout(KPZ.t); KPZ.t = inRuhe(() => { if(!D || S.locked) return; const alt = KPZ.n || 0, n = kpCheck().length; KPZ.n = n; if(n !== alt && S.view === 'buchungen' && scrollY < 40 && !$('#dlg')?.open) render(); }, 3000); return KPZ.n || 0; }
+vBuchungen2 = (prev => function(){ const h = prev(); try{ const n = kpZahl(); if(n) return `<div class="card kphint row" style="gap:10px;align-items:center;padding:10px 14px"><span class="sp small"><b>${n} Buchung${n===1?'':'en'}</b> mit fraglicher Kategorie (z. B. Franchise unter Krankenkasse)</span><button class="btn sm" data-go="zuordnung">Prüfen</button></div>` + h; }catch(e){} return h; })(vBuchungen2);

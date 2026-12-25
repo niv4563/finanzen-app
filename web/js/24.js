@@ -185,8 +185,10 @@ function bellDialog(){
 function bellUpdate(){
   const h = document.querySelector('header'); if(!h || !D || S.locked){ $('#bell')?.remove(); return; }
   if(!$('#bell')) h.insertAdjacentHTML('beforeend', `<button class="ibtn bell" id="bell" data-act="bell" aria-label="Hinweise">${ci('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}<i></i></button>`);
-  const n = notices().filter(x=>!x.seen && x.lvl!=='info').length; const b = $('#bell i'); b.textContent = n||''; b.style.display = n?'':'none';
+  // 2.22.0: Die Hinweise prüfen alle Buchungen. Gezählt wird erst, wenn die Seite steht und niemand tippt.
+  clearTimeout(bellT); bellT = setTimeout(()=>{ const los = ()=>{ const b = $('#bell i'); if(!b || !D || S.locked) return; const n = notices().filter(x=>!x.seen && x.lvl!=='info').length; b.textContent = n||''; b.style.display = n?'':'none'; }; typeof requestIdleCallback === 'function' ? requestIdleCallback(los, {timeout:1500}) : los(); }, 250);
 }
+var bellT = 0;
 document.addEventListener('click', e=>{
   const nr = e.target.closest('.nrow2[data-k]'); if(nr){ D.flags ??= {}; D.flags.seen ??= {}; D.flags.seen[nr.dataset.k] = 1; save(); $('#dlg').close(); }
   const a = e.target.closest('[data-act="bell"]'); if(a && D){ e.stopPropagation(); bellDialog(); }

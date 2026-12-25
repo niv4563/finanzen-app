@@ -2,6 +2,15 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.22.0
+
+**Einmal ändern, alle gleichen mit anpassen. Deutlich flüssiger. Kontonummern gekürzt.**
+- **Rückwirkend anpassen:** Machst du aus einer Buchung einen Übertrag oder gibst ihr eine andere Kategorie, sucht die App alle gleichen von früher und fragt einmal. Du kannst die Liste ansehen, einzelne abwählen und alles rückgängig machen.
+- **Übertrag sauber auf beiden Seiten:** Die passende Buchung auf dem anderen Konto wird mitgenommen und zählt dort nicht mehr als Einnahme. Künftige gleiche Buchungen erkennt die App selbst.
+- **Flüssiger:** Buchung speichern rund 3,5-mal schneller, Buchungen, Budget und «Im Griff» rund 4-mal, Startseite doppelt so schnell. Aufwendige Prüfungen laufen erst, wenn du nichts antippst.
+- **Kontonummern:** Auf Seiten, in Fenstern, Feldern, Meldungen und exportierten Listen stehen höchstens die letzten 8 Zeichen. Das gilt auch für Kartennummern und Referenzen.
+- Neue Testreihe `rueckfrage` (erfundene Daten), mit Zeitgrenze für 7000 Buchungen.
+
 ## 2.21.0
 
 **Der 13. Monatslohn ist berücksichtigt.**

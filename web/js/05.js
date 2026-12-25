@@ -69,7 +69,9 @@ function checkAlerts(){
 /* =====================================================================
    12. AUSGABEN-ANALYSE + BUDGET-VORSCHLAG
    ===================================================================== */
-const merchant = s => String(s||'').toUpperCase().replace(/KAUF\/DIENSTLEISTUNG VOM [\d.]+/,'').replace(/\d{2,}[.\d]*/g,'').replace(/[^A-ZÄÖÜ ]/g,' ').trim().split(/\s+/).slice(0,2).join(' ') || 'Ohne Text';
+// 2.22.0: gleiche Texte nur einmal umformen (wurde pro Aufbau zehntausendfach neu gerechnet)
+const einmal = (f, max = 30000) => { const M = new Map(); return s => { let v = M.get(s); if(v === undefined){ v = f(s); if(M.size >= max) M.clear(); M.set(s, v); } return v; }; };
+const merchant = einmal(s => String(s||'').toUpperCase().replace(/KAUF\/DIENSTLEISTUNG VOM [\d.]+/,'').replace(/\d{2,}[.\d]*/g,'').replace(/[^A-ZÄÖÜ ]/g,' ').trim().split(/\s+/).slice(0,2).join(' ') || 'Ohne Text');
 function vAnalyse(){
   const ym=S.ym, last3=[1,2,3].map(i=>ymAdd(ym,-i)), dataM=last3.filter(m=>D.tx.some(t=>t.d.startsWith(m)));
   const istOf=(c,m)=>C.ist[c]?.[m]||0, from=ymAdd(TODAY,1);

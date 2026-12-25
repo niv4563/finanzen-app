@@ -75,7 +75,7 @@ var BK_RULES = [
   [/serafe|billag/i,'rueck'],
 ];
 var BK_TRANSFER_RX = /übertrag|uebertrag|kontoübertrag|eigenes konto|eigene konten|zwischen eigenen|saldo.*kreditkarte|kreditkarte.*(saldo|zahlung|einzahlung|rechnung)|einzahlung kreditkarte|zahlung kreditkarte|lsv.*(visa|mastercard)|ihre zahlung.*danke|zahlungseingang.*danke/i;
-var bkNorm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+var bkNorm = einmal(s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim());
 function bkHash(s){ let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36); }
 function bkMerchant(text){
   let s=String(text||'');

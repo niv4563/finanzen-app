@@ -35,6 +35,9 @@ var HOME_CARDS = [
 ];
 var HOME_DEF = {upcoming:1, recent:1, struct:1, coach:1};
 var homeOn = k => (D.homeCards ? !!D.homeCards[k] : !!HOME_DEF[k]);
+// 2.22.0: Ausgeschaltete Karten gar nicht erst rechnen (der Trend fragte 30 Tage × alle Konten ab und wurde danach entfernt)
+homeTrend = (prev => function(){ return homeOn('trend') ? prev.apply(this, arguments) : ''; })(homeTrend);
+if(typeof cardKiTeaser === 'function') cardKiTeaser = (prev => function(){ return homeOn('ki') ? prev.apply(this, arguments) : ''; })(cardKiTeaser);
 function homeTidy(){
   const main = $('#main'); if(!main) return;
   main.querySelector('.hacc')?.remove();

@@ -25,7 +25,7 @@ function gfRun(){ if(!D?.tx || GF.busy || GG.busy) return 0; const L = D.tx.filt
     if(B.ok && g.d >= dAdd(B.d, -KB_TAGE)){ (B.offen ??= { ids: [] }).ids.push(g.id); g.gv = 2; } else delete g.gv; n++; }
   if(n) try{ _atC.clear(); }catch(e){} return n; }
 ggSync = (prev => function(){ const today = todayIso(), from = dAdd(today, -GG_DAYS);
-  for(const t of D?.tx || []) if(t.c === '_offen' && t.d >= from && t.d <= today && ggOrigin(t) && ggTarget(t)){ t.c = BK_TRANSFER; t.a = 0; }      // eigenes Konto erkannt: Übertrag, keine Ausgabe
+  for(const t of D?.tx || []) if(t.c === '_offen' && !t.ggNein && t.d >= from && t.d <= today && ggOrigin(t) && ggTarget(t)){ t.c = BK_TRANSFER; t.a = 0; }      // eigenes Konto erkannt: Übertrag, keine Ausgabe
   const R = prev.apply(this, arguments); for(const g of R.vor) g.gv = 1; return R; })(ggSync);
 fiApply = (prev => function(){ GF.busy = true; let r; try{ r = prev.apply(this, arguments); } finally { GF.busy = false; }
   try{ if(gfRun()){ calc(); save(); } if(GG.last) GG.last.vor = GG.last.vor.filter(g => { const an = D.bal?.[g.bacc]; return an && !gfZaehlt(g, an) && !g.gv; }); }catch(e){ console.warn('gf', e); } return r; })(fiApply);
