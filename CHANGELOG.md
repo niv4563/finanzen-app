@@ -2,6 +2,12 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.18.0
+
+**Pro Konto wählen, ob die Kachel vorne steht.**
+- **Neuer Schalter «Kachel auf der Startseite zeigen»** im Konto, direkt unter «Zählt zu Verfügbar». Beide sind unabhängig voneinander und gelten am PC und am Handy.
+- **Nur die Anzeige ändert sich:** Kontostand, Verfügbar, Reserve und Buchungen bleiben gleich. Unter Einstellungen › Konten siehst du weiterhin alle Konten.
+
 ## 2.17.0
 
 **Eigener Reiter für Rechnungen und Zahlungen, Notgroschen neu gerechnet.**
