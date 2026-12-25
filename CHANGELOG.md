@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.21.0
+
+**Der 13. Monatslohn ist berücksichtigt.**
+- **Von selbst erkannt:** Die App sieht, ob er im November oder Dezember kommt, auch wenn er getrennt ausbezahlt wird. Ändern kannst du es unter Budget › Einkommen.
+- **Behoben:** Nach dem doppelten Dezemberlohn erwartete die Voraussage im Januar wieder einen doppelten. Jetzt rechnet sie mit dem üblichen Lohn am üblichen Tag.
+- **Behoben:** Ein geplanter Lohn galt im Dezember als nicht eingegangen, wenn er zusammen mit dem 13. kam.
+- **Voraussage und 12-Monats-Prognose** zählen den 13. genau im richtigen Monat. Die Sparquote gilt neu über 12 Monate und enthält so immer genau einen.
+- **Lohntag-Plan:** Der 13. steht als «zurücklegen» und nicht mehr unter «Frei zum Leben».
+- **Budget:** Mit einem Tipp planst du ihn im richtigen Monat ein.
+- Neue Testreihe `lohn13` (erfundene Daten).
+
 ## 2.20.0
 
 **Geplantes als erledigt markieren, Voraussage zum Nachrechnen.**

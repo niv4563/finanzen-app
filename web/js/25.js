@@ -86,7 +86,7 @@ function cardKiYear(){
   const y = kForecastYear(); if(y.hist<3) return `<div class="xcard"><div class="ah"><h3>Prognose 12 Monate</h3></div><p class="small muted">Ab drei Monaten mit Buchungen rechnet der Assistent eine Prognose für das nächste Jahr.</p></div>`;
   return `<div class="xcard xw"><div class="ah"><div><h3>Prognose 12 Monate</h3><span class="small muted">Typischer Monat ${y.base>=0?'+':'−'}${chf0(Math.abs(y.base))}${y.seas?' · mit Saison (z. B. Steuern, Ferien)':''}</span></div></div>
     <div class="kgrid"><div><span>Heute</span><b class="num">CHF ${chf0(y.start)}</b></div><div><span>In 12 Monaten</span><b class="num ${y.V.at(-1)<0?'out':''}">≈ ${chf0(y.V.at(-1))}</b><em>${chf0(y.LO.at(-1))} bis ${chf0(y.HI.at(-1))}</em></div>
-      <div><span>Sparquote (6 Monate)</span><b class="num">${y.rate==null?'–':Math.round(y.rate)+' %'}</b></div><div><span>Schwankung pro Monat</span><b class="num">± ${chf0(y.sd)}</b></div></div>
+      <div><span>Sparquote (${y.rate12?12:6} Monate)</span><b class="num">${y.rate==null?'–':Math.round(y.rate)+' %'}</b></div><div><span>Schwankung pro Monat</span><b class="num">± ${chf0(y.sd)}</b></div></div>
     ${chart({label:'Erwarteter Stand der nächsten 12 Monate', h:210, labels:y.L, series:[{name:'Erwartet', color:C_BAL, kind:'area', values:y.V},{name:'Gut', color:C_IN, dash:true, values:y.HI},{name:'Vorsichtig', color:C_OUT, dash:true, values:y.LO}]})}
     <p class="small muted" style="margin:6px 0 0">Gerechnet aus deinem Monatsergebnis der letzten ${Math.min(6,y.hist)} Monate${y.seas?' und dem Verlauf im Vorjahr':''}. In 8 von 10 Fällen liegt der Stand zwischen «Vorsichtig» und «Gut».</p></div>`;
 }

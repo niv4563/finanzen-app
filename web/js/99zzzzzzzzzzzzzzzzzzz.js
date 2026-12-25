@@ -17,7 +17,8 @@ function expIncome(P){
   // 25. Nov. für den Dezember und ein Lohn vom 4. Dez. ebenfalls. Eingegangen = jede Einnahme (auch mit
   // Wallet-Kategorie «Einkommen»), keine Überträge.
   const day = +until.slice(8), pm = ymAdd(until.slice(0,7), -1);
-  const from = pm+'-'+String(Math.min(day, +mEnd(pm).slice(8))).padStart(2,'0');
+  let from = pm+'-'+String(Math.min(day, +mEnd(pm).slice(8))).padStart(2,'0');
+  if(P.ls?.d && P.ls.d < from && dDiff(P.ls.d, from) <= 10) from = P.ls.d;   // Lohn kam früher (Dezember): er gehört zu diesem Zyklus, sonst würde er nochmals erwartet
   const bm = dAdd(from, Math.round(dDiff(from, until)/2)).slice(0,7), planned = +(C.m[bm]?.inc ?? D.income?.[bm] ?? 0);
   const got = r2(D.tx.filter(t=>t.d>=from && t.d<=today && !isTr(t) && brIsInc(t) && sv(t)>0).reduce((s,t)=>s+(+sv(t)||0),0));
   const listed = out.reduce((s,x)=>s+x.v,0), rest = r2(planned - got - listed);
