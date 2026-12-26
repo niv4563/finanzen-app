@@ -18,7 +18,7 @@ SEED = r"""() => { D = blank(); const T = TODAY;
   calc(); const F = FL();
   F.nodes = [{id:'n1',t:'inc',ref:'lohn',x:20,y:40},{id:'n2',t:'acc',ref:'pf',x:320,y:40},{id:'n3',t:'exp',ref:'c:miete',x:620,y:40},{id:'n4',t:'exp',ref:'c:t_hyp',x:920,y:0},{id:'n5',t:'exp',ref:'c:t_nk',x:920,y:200}];
   F.edges = [{id:'e1',f:'n1',t:'n2',mode:'rest'},{id:'e2',f:'n2',t:'n3',mode:'deckt'}];
-  S.view = 'geldfluss'; render(); return true; }"""
+  S.view = 'geldfluss'; render(); S.gfEdit = true; render(); return true; }"""
 
 fails = []; passed = 0
 def check(name, cond, detail=''):

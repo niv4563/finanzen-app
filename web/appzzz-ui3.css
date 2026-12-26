@@ -177,3 +177,22 @@ body.kdsort .kkv{display:none}
 .muj>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
 .muj i{display:block;width:100%;max-width:44px;background:var(--acc);opacity:.45;border-radius:4px 4px 0 0}
 .muj i.max{opacity:1}
+.gfsvg{display:block;max-width:100%;height:auto;margin:14px 0 6px}
+.gft{fill:var(--ink);font-size:14.5px;font-family:inherit}
+.gft.b{font-weight:700;font-size:15.5px}
+.gft.z{font-variant-numeric:tabular-nums}
+.gfk{cursor:pointer}
+.gfk:hover .gft{text-decoration:underline}
+.gfk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gfkopf .flm{min-width:150px;text-align:center}
+.gfl{display:grid;gap:8px;margin-top:12px}
+.gfz{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 0;font-size:15.5px;overflow-wrap:anywhere}
+button.gfz{cursor:pointer}
+button.gfz:focus-visible{outline:2px solid var(--acc)}
+.gfz.ein,.gfz.kto{padding:12px 14px;border-radius:10px;background:var(--line2);border-left:6px solid var(--gc);font-weight:700}
+.gfz.pst{padding-left:14px;border-left:3px solid var(--gc);border-top:1px solid var(--line2)}
+.gfp{text-align:center;line-height:1}
+.gfl section{margin-top:8px}
+.gfh{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:16px}
+.gfb{display:block;height:10px;border-radius:5px;background:var(--line2);margin:6px 0;overflow:hidden}
+.gfb em{display:block;height:100%;background:var(--gc);border-radius:5px}

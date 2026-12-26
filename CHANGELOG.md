@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.24.0
+
+**Der Geldfluss ist jetzt ein geordnetes Bild.**
+- **Budget › Geldfluss von links nach rechts:** Einkommen, Konto, Bereiche, einzelne Posten. Je breiter das Band, desto höher der Betrag; der grösste Posten steht oben. Nichts kreuzt oder überdeckt sich, die Schrift ist gut lesbar. Auf dem Handy als Liste von oben nach unten.
+- **Nichts doppelt gezählt:** Kreditkarten-Zahlungen und gleich hohe Sparziele erscheinen nur einmal.
+- **Dein bisheriges Brett mit den Kästchen** bleibt unverändert unter «Bearbeiten».
+
+**Vom Monats- zum Jahresabo gewechselt?**
+- Die App erkennt es und schlägt vor, den bisherigen Monatsbetrag weiter aufs Sparkonto zu legen. Ein Tipp richtet den geplanten Übertrag ein, senkt das Budget und merkt das nächste Jahresabo vor. Rückgängig ist möglich. Den Dauerauftrag erfasst du selbst bei der Bank.
+- Neue Testreihe `flussbild` (erfundene Daten).
+
 ## 2.23.0
 
 **Die App erkennt Schweizer Muster und deine wiederkehrenden Zahlungen.**
