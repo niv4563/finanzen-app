@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         p.evaluate("()=>{ if($('#dlg').open) $('#dlg').close(); S.view='start'; render(); }"); p.wait_for_timeout(300)
         if nm == 'PC':
             n = p.evaluate("()=>document.querySelectorAll('#nav1 a[data-go]').length")
-            check('U1 PC-Menü hat 9 Einträge (vorher 18)', n == 9, n)
+            check('U1 PC-Menü hat 10 Einträge (vorher 18; «Konten» seit 2.25.0)', n == 10, n)
             reach = p.evaluate("([vs])=>{ const inHub = new Set(HUBS.flatMap(h=>h.tabs.map(t=>t[0]))); return vs.filter(v=>v!=='start' && !inHub.has(v)); }", [VIEWS])
             check('U2 Jede bisherige Seite ist über einen Bereich mit Reitern erreichbar', not reach, reach)
         else:

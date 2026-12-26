@@ -55,7 +55,7 @@ function nsRun(W, map, bal, o = {}){
   const old = D.tx.filter(t => !t.planned), rest = D.tx.filter(t => t.planned);
   if(o.wipe){ const N = blank(), K = new Set(['settings', 'cats', 'accounts', 'walletMap', 'accMap', 'rules', 'archKey', 'snapYm', 'snapAt', 'snapWhere', 'backupAt', 'att', 'attArchiv', 'pcs', 'pcRevoke', 'sync', '_sb', '_xr', '_xrPc', 'v', 'tx']); for(const k of Object.keys(D)) if(!K.has(k)) delete D[k]; for(const k in N) if(!K.has(k)) D[k] = N[k]; }
   D.tx = o.wipe ? [] : rest; TXI = null; D.bal = {}; D.buch = {}; D.zu = {}; D.balLog = []; D.txArchiv = []; D.syncConf = []; for(const a of D.accounts) a.start = 0;
-  for(const n of o.cats || []) D.cats.push({ id: 'c' + uid(), name: n.slice(0, 60), group: 'leben', acc: null });
+  for(const n of o.cats || []) { const r = catSuggest({ name: n }); D.cats.push({ id: 'c' + uid(), name: n.slice(0, 60), group: r?.g || 'leben', ...(r ? { need: r.n } : {}), ...(r?.g === 'freizeit' && r.pw ? { pw: true } : {}), acc: null }); }
   const nA = new Set(D.accounts.map(a => a.id)), have = new Set(D.tx.map(t => t.id)), st = nwRun(W, map); for(const b of bal) if(b.id === '_new') b.id = map[b.n];
   const neu = D.tx.filter(t => !have.has(t.id)), ids = new Set(neu.map(t => t.id)); D.del = (D.del || []).filter(i => !ids.has(i));     // dieselbe Kennung war früher gelöscht: gilt wieder
   // Auf Wunsch eigene Angaben mitnehmen: gleiche Kontogruppe, gleicher Betrag, höchstens ein Tag Unterschied, jede Buchung einmal
