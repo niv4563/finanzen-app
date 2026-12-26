@@ -2,6 +2,19 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.24.0
+
+**Das Geldfluss-Brett ist sauber geordnet.**
+- **Aufbau bleibt:** Kästchen und Drähte wie bisher, alle Verbindungen unverändert.
+- **Klare Spalten:** Einkommen, Konto, weitere Konten, Ausgaben. Kein Draht läuft hinter einem Kästchen, die Beträge überdecken sich nicht, die Schrift ist grösser, alles ist ohne Schieben sichtbar.
+- **Dein Brett wird einmal geordnet**, mit Rückgängig. Was du danach von Hand verschiebst, bleibt liegen; «Anordnen» räumt wieder auf.
+- **Das Brett steht zuoberst**, Hinweise und Auswertungen darunter, die Hilfe ist eingeklappt.
+- **Auf dem Handy** steht derselbe Fluss als Liste von oben nach unten.
+
+**Vom Monats- zum Jahresabo gewechselt?**
+- Die App erkennt es und schlägt vor, den bisherigen Monatsbetrag weiter aufs Sparkonto zu legen. Ein Tipp richtet den geplanten Übertrag ein, senkt das Budget und merkt das nächste Jahresabo vor. Rückgängig ist möglich. Den Dauerauftrag erfasst du selbst bei der Bank.
+- Neue Testreihe `flussbild` (erfundene Daten).
+
 ## 2.23.0
 
 **Die App erkennt Schweizer Muster und deine wiederkehrenden Zahlungen.**
