@@ -31,7 +31,7 @@ vBuchungen2 = function(){
   const r = S.bper || perRange('m', S.ym+'-15'); S.bper = r;
   const keepYm = S.ym, txs = D.tx;
   // vorhandene Monats-Ansicht wiederverwenden: Buchungen im Zeitraum auf einen «Monat» abbilden
-  D.tx = txs.filter(t=>t.d>=r.from && t.d<=r.to).map(t=>Object.assign(Object.create(Object.getPrototypeOf(t)), t, {d:'X'+t.d}));
+  D.tx = txs.filter(t=>t.d>=r.from && t.d<=r.to && lfOk(t)).map(t=>Object.assign(Object.create(Object.getPrototypeOf(t)), t, {d:'X'+t.d}));
   let h; try{ S.ym = 'X'; h = _vBuch1110(); } finally { D.tx = txs; S.ym = keepYm; }
   h = h.replace(/data-id="([^"]+)"/g, (m,id)=>m).replace(/>X(\d{4}-\d{2}-\d{2})</g, '>$1<');
   const nav = `<div class="bper"><div class="pspre">${[['wk','Woche'],['m','Monat'],['y','Jahr']].map(([p,l])=>`<button class="${r.p===p?'on':''}" data-act="bper" data-p="${p}">${l}</button>`).join('')}</div>
