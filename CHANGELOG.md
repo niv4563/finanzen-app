@@ -2,6 +2,20 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.26.0
+
+**Buchungen richtig filtern.**
+- Mehrere Konten gleichzeitig wählen, dazu Kategorien, Etiketten, Eintragsart, Betragsbereich, Überträge, Status, Zahlungsart und Sortierung. Am PC steht der Filter links neben der Liste, am Handy öffnet er als Blatt.
+- Aktive Filter stehen immer über der Liste und lassen sich einzeln entfernen. Filter kannst du unter einem Namen speichern.
+
+**Konten nach Zeitraum.**
+- Auf der Seite «Konten» Buchungen, Verlauf und Summen nach Monat, Jahr oder eigenem Zeitraum ansehen.
+- Zwei Schalter direkt bei jedem Konto: Kachel auf der Startseite, in der Statistik einbeziehen (Verfügbar).
+
+**Früher bezahlt.**
+- Auch geplante und geschätzte Zahlungen lassen sich als bezahlt markieren, mit Betrag, Datum und Konto. Bis die Bank abbucht, bleibt der Betrag in der Voraussage genau einmal abgezogen; die echte Buchung schliesst ihn ab. «Doch offen» macht es rückgängig.
+- Neue Testreihe `filter` (erfundene Daten).
+
 ## 2.25.0
 
 **Kategorien & Regeln ist neu gestaltet.**

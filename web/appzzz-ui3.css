@@ -262,3 +262,16 @@ i.muss{background:#C2453D}i.brauch{background:#D39A1E}i.will{background:#6F7BD0}
 .kab{padding:10px 4px}.kabe{text-align:right;flex:none}.kabe b{display:block;font-size:16px}.kabe span{font-size:14px;color:var(--muted)}.kabe .in{color:var(--ok)}
 .kazur{margin:0 0 12px}
 @media(min-width:1000px){.kaseite{grid-template-columns:minmax(330px,2fr) 3fr}.kadet{position:sticky;top:12px}}
+/* Filter bei den Buchungen, Zeitraum bei den Konten (2.26.0) */
+.lflay .bfilt,.lflay #facc{display:none!important}
+body[data-view="buchungen"] .lflay .wfilter{display:flex!important;gap:10px;align-items:center}.lflay .wfilter #fq{flex:1;min-width:0;margin:0}
+.lfaktiv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lflay .bfopts{max-height:280px;overflow:auto}.lflay .bfopts label{padding:7px 4px}
+.lfsaved{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px}.lfsaved span{display:inline-flex;align-items:center}
+.lfz{border-top:1px solid var(--line2);padding-top:8px}.lfz:first-child{border-top:0}.lfd{font-size:14px;color:var(--muted)}.lfz .wrow{border-top:0!important;padding-top:2px!important}
+@media(min-width:1000px){.lflay .lfauf{display:none}#main .lflay .bper{flex-wrap:wrap}}
+.kaschalter{display:grid;gap:4px;margin:0 0 14px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kaschalter .chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;cursor:pointer}
+.kazeit{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}.kazeit>.pspre{flex:1 1 280px;margin:0}.kazeit>.psrow{flex:1 1 220px;margin:0}.kazeit .pscust{flex:1 1 100%;margin:0}
+.kasum{margin:0 0 18px}
+.zh .bzk + .btn{margin-left:0}
