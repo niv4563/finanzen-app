@@ -344,7 +344,7 @@ with sync_playwright() as pw:
     on = p.evaluate("ym => { D.settings.flAutoTr = true; return flTrMatrix(ym)['pf>spar'] || 0; }", ym)
     check('N6 Automatik ein: Übertrag zählt bei «effektiv» im Geldfluss (aus: 0, ein: 900)', off == 0 and abs(on - 900) < .01, (off, on))
     e0 = len(errs)
-    g = p.evaluate("() => { flAuto(); S.view = 'geldfluss'; render(); $('[data-act=gfedit]').click(); return {btn:!!$('#main [data-act=flautom]'), cmp:$('#main .cmpcard')?.innerText || '', box:document.querySelectorAll('#main .fnode').length}; }")
+    g = p.evaluate("() => { flAuto(); S.view = 'geldfluss'; render(); return {btn:!!$('#main [data-act=flautom]'), cmp:$('#main .cmpcard')?.innerText || '', box:document.querySelectorAll('#main .fnode').length}; }")
     check('N7 Geldfluss: Kästchen wie bisher, dazu Knopf «Automatik» und Vergleich Bisher · Jetzt · Zukunft', g['btn'] and g['box'] > 2 and 'Bisher' in g['cmp'] and 'Zukunft' in g['cmp'] and len(errs) == e0, g)
     gs = p.evaluate(r"""() => { const R = cmpIst(); return {spar:Math.round(R.spar), inc:Math.round(R.inc)}; }""")
     check('N8 Bisher: Steuern vom Sparkonto zählen nicht als gespart (900 − 500 = 400)', gs['spar'] == 400 and gs['inc'] == 6000, gs)

@@ -4,10 +4,12 @@ Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der A
 
 ## 2.24.0
 
-**Der Geldfluss ist jetzt ein geordnetes Bild.**
-- **Budget › Geldfluss von links nach rechts:** Einkommen, Konto, Bereiche, einzelne Posten. Je breiter das Band, desto höher der Betrag; der grösste Posten steht oben. Nichts kreuzt oder überdeckt sich, die Schrift ist gut lesbar. Auf dem Handy als Liste von oben nach unten.
-- **Nichts doppelt gezählt:** Kreditkarten-Zahlungen und gleich hohe Sparziele erscheinen nur einmal.
-- **Dein bisheriges Brett mit den Kästchen** bleibt unverändert unter «Bearbeiten».
+**Das Geldfluss-Brett ist sauber geordnet.**
+- **Aufbau bleibt:** Kästchen und Drähte wie bisher, alle Verbindungen unverändert.
+- **Klare Spalten:** Einkommen, Konto, weitere Konten, Ausgaben. Kein Draht läuft hinter einem Kästchen, die Beträge überdecken sich nicht, die Schrift ist grösser, alles ist ohne Schieben sichtbar.
+- **Dein Brett wird einmal geordnet**, mit Rückgängig. Was du danach von Hand verschiebst, bleibt liegen; «Anordnen» räumt wieder auf.
+- **Das Brett steht zuoberst**, Hinweise und Auswertungen darunter, die Hilfe ist eingeklappt.
+- **Auf dem Handy** steht derselbe Fluss als Liste von oben nach unten.
 
 **Vom Monats- zum Jahresabo gewechselt?**
 - Die App erkennt es und schlägt vor, den bisherigen Monatsbetrag weiter aufs Sparkonto zu legen. Ein Tipp richtet den geplanten Übertrag ein, senkt das Budget und merkt das nächste Jahresabo vor. Rückgängig ist möglich. Den Dauerauftrag erfasst du selbst bei der Bank.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Geldfluss als geordnetes Bild und Wechsel vom Monats- zum Jahresabo (2.24.0). Nur erfundene Testdaten. Aufruf: python3 tests/flussbild_test.py www [Bild]"""
+"""Geldfluss-Brett geordnet und Wechsel vom Monats- zum Jahresabo (2.24.0). Nur erfundene Testdaten. Aufruf: python3 tests/flussbild_test.py www [Bild]"""
 import sys, threading, functools, http.server, socketserver, pathlib, datetime
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'www').resolve(); shot = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -41,12 +41,22 @@ with sync_playwright() as pw:
     check('F1 Einkommen und Bereiche stimmen mit dem Budget', M['v'] == 5000 and N['Fixkosten'][1] == 1900 and N['Grundbedürfnisse'][1] == 600, M)
     check('F2 Grösster Posten zuoberst, der Rest zuletzt', [k[1] for k in M['k'][:-1]] == sorted([k[1] for k in M['k'][:-1]], reverse=True) and M['k'][-1][0] == 'Noch nicht verteilt' and N['Fixkosten'][2] == ['Mietzins', 'Prämie'], M)
     check('F3 Kreditkarte und gleiches Sparziel nicht doppelt', M['karte'] == 450 and M['dop'] == 300 and M['over'] == 0 and sum(k[1] for k in M['k']) == 5000, M)
-    G = p.evaluate("""()=>{ const s=document.querySelector('.gfsvg'); if(!s) return null; const B=s.getBoundingClientRect(), T=[...s.querySelectorAll('text')].map(t=>({t:t.textContent,r:t.getBoundingClientRect(),f:parseFloat(getComputedStyle(t).fontSize)})), o=[]; for(let i=0;i<T.length;i++) for(let j=i+1;j<T.length;j++){ const a=T[i].r,b=T[j].r; if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-4&&b.top<a.bottom-4) o.push(T[i].t+'|'+T[j].t); } return {o, raus:T.filter(t=>t.r.right>B.right+1||t.r.left<B.left-1||t.r.bottom>B.bottom+1).map(t=>t.t), f:Math.min(...T.map(t=>t.f)), n:T.length, breit:document.documentElement.scrollWidth-innerWidth, vorn:document.querySelector('#main > .hubtabs')?.nextElementSibling?.classList.contains('gfkopf')}; }""")
-    check('F4 Keine Beschriftung überdeckt eine andere oder ragt hinaus', G and not G['o'] and not G['raus'] and G['n'] > 10, G)
-    check('F5 Schrift lesbar, Bild zuoberst, nichts breiter als der Bildschirm', G and G['f'] >= 14 and G['vorn'] and G['breit'] <= 0, G)
+    p.click('#main [data-act=flauto]'); p.wait_for_timeout(1200)
+    if H(): p.click('#dlg [data-dlg=ok]'); p.wait_for_timeout(1200)
+    p.wait_for_timeout(2500); zu(); p.evaluate("()=>render()"); p.wait_for_timeout(200)
+    MESS = """()=>{ const R=[...document.querySelectorAll('#flw .fnode, #flw .fbox')].map(e=>({n:e.dataset.n||e.dataset.b,r:e.getBoundingClientRect()})), in2=(a,b,m)=>a.left<b.right-m&&b.left<a.right-m&&a.top<b.bottom-m&&b.top<a.bottom-m, o=[], d=[], l=[]; for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++) if(in2(R[i].r,R[j].r,1)) o.push(R[i].n+'|'+R[j].n);
+      for(const e of document.querySelectorAll('#flw svg.fls path.fwl')){ const M=e.getScreenCTM(), L=e.getTotalLength(); for(let k=6;k<L-6;k+=6){ const q=e.getPointAtLength(k).matrixTransform(M); const x=R.find(z=>q.x>z.r.left+3&&q.x<z.r.right-3&&q.y>z.r.top+3&&q.y<z.r.bottom-3); if(x){ d.push(x.n); break; } } }
+      const T=[...document.querySelectorAll('#flw .fwt b')].map(e=>e.getBoundingClientRect()); for(let i=0;i<T.length;i++) for(let j=i+1;j<T.length;j++) if(in2(T[i],T[j],1)) l.push(i+'|'+j);
+      const c=document.querySelector('#flc').getBoundingClientRect(), raus=R.filter(z=>z.r.left<c.left-1||z.r.right>c.right+1||z.r.top<c.top-1||z.r.bottom>c.bottom+1).map(z=>z.n), M=document.querySelector('#main > .hubtabs'); return {n:R.length, dr:document.querySelectorAll('#flw .fw').length, o, d, l, raus, vorn:!!M?.nextElementSibling?.querySelector?.('[data-act=undo]')||!!M?.nextElementSibling?.classList.contains('flbar')}; }"""
+    G = p.evaluate(MESS); check('F4 Brett mit Kästchen und Drähten: nichts überdeckt sich, kein Draht läuft hinter einem Kästchen', G['n'] >= 5 and G['dr'] >= 4 and not G['o'] and not G['d'], G)
+    check('F5 Beträge überdecken sich nicht, alles ist ohne Schieben sichtbar, Brett zuoberst', not G['l'] and not G['raus'] and G['vorn'], G)
     if shot: p.screenshot(path=shot, full_page=True)
-    vor = p.evaluate("()=>JSON.stringify([D.flow,D.plans,D.plan])"); p.click('[data-act=gfedit]'); p.wait_for_timeout(300); a = p.evaluate("()=>[!!document.querySelector('.gfsvg'), !!document.querySelector('#main [data-act=flauto]')]"); p.click('[data-act=gfzu]'); p.wait_for_timeout(200)
-    check('F6 Zeichnen und zurück, Daten bleiben gleich', a == [False, True] and p.locator('.gfsvg').count() == 1 and p.evaluate("()=>JSON.stringify([D.flow,D.plans,D.plan])") == vor, a)
+    kanten = p.evaluate("()=>JSON.stringify(FL().edges)"); p.evaluate("()=>{ const F=FL(); F.nodes.forEach((n,i)=>{ n.x=37*i%400; n.y=91*i%500; }); fbList().forEach(b=>{b.x=60;b.y=80;}); delete F.koV; delete F.koP; S.undo=null; save(); window.alt0=JSON.stringify(F.nodes.map(n=>[n.id,n.x,n.y])); render(); }"); p.wait_for_timeout(300); G = p.evaluate(MESS)
+    check('F6 Bestehendes, unordentliches Brett wird einmal geordnet, Verbindungen bleiben gleich', not G['o'] and not G['d'] and p.evaluate("()=>JSON.stringify(FL().edges)") == kanten, G)
+    p.click('#main [data-act=undo]'); p.wait_for_timeout(300); check('F6b Rückgängig bringt die alte Anordnung und sie bleibt', p.evaluate("()=>{ render(); return !FL().koP; }"))
+    p.click('#main [data-act=fllay]'); p.wait_for_timeout(300); G = p.evaluate(MESS); check('F6c «Anordnen» ordnet wieder', not G['o'] and not G['d'], G)
+    p.click('#main [data-act=flzoom][data-d="1.15"]'); Z = p.evaluate("()=>{ const a=S.flView.z; render(); return [a,S.flView.z]; }"); check('F6e Eigener Zoom bleibt beim Neuzeichnen', Z[0] == Z[1], Z)
+    V = p.evaluate("()=>{ const n=FL().nodes.find(n=>n.t==='acc'); n.x+=37; n.y-=19; const a=[n.x,n.y]; save(); render(); render(); return [a,[n.x,n.y]]; }"); check('F6d Von Hand Verschobenes bleibt liegen', V[0] == V[1], V)
     p.set_viewport_size({'width': 390, 'height': 844}); p.evaluate("()=>render()"); p.wait_for_timeout(300); X = p.evaluate("()=>[!!document.querySelector('.gfl'), document.querySelectorAll('.gfl section').length, document.documentElement.scrollWidth-innerWidth]"); check('F7 Handy: Liste von oben nach unten ohne Querrollen', X[0] and X[1] == len(M['k']) and X[2] <= 0, X); p.set_viewport_size({'width': 1300, 'height': 900})
     V = p.evaluate("()=>{ const F=FL(), o=JSON.stringify(D.flow), m=flYm(), c=D.cats.find(c=>c.name==='Notgroschen').id; F.nodes=[{id:'i',t:'inc',ref:'lohn',x:0,y:0},{id:'a',t:'acc',ref:mainAcc().id,x:0,y:0},{id:'s',t:'acc',ref:'spa',x:0,y:0}]; F.edges=[{id:'e1',f:'i',t:'a',mode:'rest'},{id:'e2',f:'a',t:'s',mode:'kat',cats:[c]}]; const r=gfModell(m).roots, k=r[0]?.kids.find(k=>k.acc==='spa'); D.flow=JSON.parse(o||'null'); return [r.length, k&&k.v]; }"); check('F8 Verbindung und geplanter Übertrag aufs gleiche Konto zählen einmal', V == [1, 300], V)
     # Wechsel vom Monats- zum Jahresabo
