@@ -1,6 +1,6 @@
 /* ---------- Drei Stufen: Verfügbar · Reserve · Gesamtvermögen (2.0.2) ----------
    Wunsch des Besitzers:
-   Stufe 1 «Verfügbar»     = die Konten mit eingeschaltetem Schalter (Einstellungen › Konten), z. B. normales Konto,
+   Stufe 1 «Verfügbar»     = die Konten mit eingeschaltetem Schalter (Konten › Stände & Reserven), z. B. normales Konto,
                               Kreditkarte, Bargeld. Geld für normale Ausgaben – das sieht er immer (Menü oben, erste Kachel,
                               Kontostandtrend, Tachometer «Ausblick»).
    Stufe 2 «Reserve»       = alles ausser den Konten, die er nicht anrühren kann oder will (Art «Langfristige Konten»:
@@ -173,7 +173,7 @@ function smTrend(from, to, title){
       <div><span class="small muted">Reserve im Zeitraum</span><b class="num ${lastR - firstR >= 0 ? 'pos' : 'neg'}">${lastR - firstR >= 0 ? '+' : '−'}${chf0(Math.abs(lastR - firstR))}</b></div></div>
     ${kvChart({ labels: days.map(lab), lines: [{ name: 'Reserve (ohne Säule 3a, Invest)', v: vR }, { name: 'Verfügbar', cls: 'pm', v: vA }], keys: [],
       tips: days.map((d, i) => dShort(d) + (vR[i] != null ? ' · Reserve ' + chf0(vR[i]) : '') + (vA[i] != null ? ' · Verfügbar ' + chf0(vA[i]) : '')), aria: 'Verlauf Verfügbar und Reserve' })}
-    <p class="small muted">Verfügbar: ${availAccs().map(a => esc(a.name)).join(', ') || 'keine Konten eingeschaltet'}. Reserve: alle Konten ausser Säule 3a und Invest. Ändern unter Einstellungen › Konten.</p></div>`;
+    <p class="small muted">Verfügbar: ${availAccs().map(a => esc(a.name)).join(', ') || 'keine Konten eingeschaltet'}. Reserve: alle Konten ausser Säule 3a und Invest. Ändern unter Konten › Stände & Reserven.</p></div>`;
 }
 // Kontostandtrend leer (kein Stand eingetragen)? Dann denselben Verlauf aus den Buchungen zeigen
 cardBalance = (prev => function(a, xw){ const h = prev.apply(this, arguments);
@@ -183,7 +183,7 @@ cardBalance = (prev => function(a, xw){ const h = prev.apply(this, arguments);
 vStatistik = (prev => function(){ let h = prev.apply(this, arguments);
   try{ if(S.atab2 === 'verm'){ const to = todayIso(); h = h.replace(/(<div class="xcard xw" id="wealth">)/, smTrend(dAdd(to, -364), to, 'Reserve und Verfügbar – 12 Monate') + '$1'); } }catch(e){ console.warn(e); }
   return h; })(vStatistik);
-// Einstellungen › Konten: Schalter erklären, gebundene Konten ohne Betrag
+// Konten › Stände & Reserven: Schalter erklären, gebundene Konten ohne Betrag
 cardAccCount = (prev => function(){ let h = prev.apply(this, arguments);
   try{ if(!l3Vis()) for(const a of allAccs3().filter(isL3))
       h = h.replace(new RegExp('(<span class="small muted">)[^<]*(</span></span>\\s*<input type="checkbox" class="sw" data-acc="' + reEsc(a.id) + '")'), '$1Betrag nur unter Analyse › Gesamtvermögen$2'); }catch(e){}

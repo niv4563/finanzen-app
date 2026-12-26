@@ -90,7 +90,7 @@ function homeStructure(){
 }
 function homeRecent(){
   const l = [...D.tx].filter(t=>t.d<=todayIso()).sort((a,b)=>b.d.localeCompare(a.d)||(b.imp?1:0)-(a.imp?1:0)).slice(0,5);
-  return `<div class="xcard"><div class="ah"><div><h3>Letzte Einträge</h3><span class="small muted">Letzte 30 Tage</span></div></div>
+  return `<div class="xcard kaletzte"><div class="ah"><div><h3>Letzte Einträge</h3><span class="small muted">Letzte 30 Tage</span></div></div>
     ${l.map(t=>bkTxRow(t).replace(/<span>([^<]*)<\/span><\/div><\/div>$/, (m,acc)=>`<span>${dShort(t.d)}</span></div></div>`).replace('<div class="wmid"><b>', '<div class="wmid"><b>').replace(/(<div class="wmid">.*?<\/b>)/, `$1<span>${esc(accName(bkAcc(t)))}</span>`)).join('')||'<p class="small muted">Noch keine Buchungen. Tippe auf +.</p>'}
     <a class="wmore" data-go="buchungen">Mehr anzeigen</a></div>`;
 }

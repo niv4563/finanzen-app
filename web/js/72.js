@@ -62,7 +62,7 @@ function catProposals(){
   for(const c of D.cats){ if(c.archived || c.id==='rueck') continue; const s = catSuggest(c); if(!s) continue;
     const ng = c.groupUser ? c.group : s.g, nn = c.needUser ? needOfCat(c) : s.n, npw = c.groupUser ? !!c.pw : (ng==='freizeit' && s.pw);
     if(ng===c.group && nn===needOfCat(c) && npw===!!c.pw) continue;
-    out.push({c, g:ng, n:nn, pw:npw, from:s.from, pre: !!c.wid || (nn==='muss' && needOfCat(c)!=='muss')}); }
+    out.push({c, g:ng, n:nn, pw:npw, from:s.from, pre: !!c.wid || (nn==='muss' && needOfCat(c)!=='muss') || (c.group==='leben' && !c.need && !c.groupUser && !c.needUser)}); }
   return out;
 }
 function catAutoDialog(first){
@@ -70,7 +70,7 @@ function catAutoDialog(first){
   if(!P.length){ if(!first) dialog(`<h3>Kategorien einordnen</h3><p>Alles ist schon passend eingeordnet.</p><div class="acts"><button class="btn pri" data-dlg="cancel">OK</button></div>`, ()=>{}); return; }
   const mb = v => `<span class="mbwtag ${v}">${MBW[v]?.n||v}</span>`;
   dialog(`<h3>Kategorien neu einordnen</h3>
-    <p class="small muted" style="margin-top:0">${first ? 'Einige Kategorien waren falsch eingeordnet (z. B. Steuern oder Krankenkasse als Will). ' : ''}Vorschlag nach Bedeutung des Namens – Unterkategorien erben von ihrer Kategorie. Was du von Hand gesetzt hast, bleibt. Deine eigenen Budget-Kategorien sind nur angehakt, wenn sie Muss sein sollten.</p>
+    <p class="small muted" style="margin-top:0">${first ? '' : ''}Vorschlag nach Bedeutung des Namens – Unterkategorien erben von ihrer Kategorie. Was du von Hand gesetzt hast, bleibt. Angehakt ist, was du noch nie selbst eingeordnet hast.</p>
     <div class="autos">${P.map((p,i)=>`<label class="autor"><input type="checkbox" data-cp="${i}" ${p.pre?'checked':''}><span class="sp"><b>${esc(p.c.name)}</b>
       <span class="small muted">${esc(gLabel(p.c.group, p.c.pw))} ${mb(needOfCat(p.c))} → <b style="color:var(--ink)">${esc(gLabel(p.g, p.pw))}</b> ${mb(p.n)}${p.from!==p.c.name?` · wie «${esc(trCat(p.from))}»`:''}</span></span></label>`).join('')}</div>
     <div class="acts"><button class="btn" data-dlg="cancel">Später</button><button class="btn pri" data-dlg="ok">Angehakte übernehmen</button></div>`,

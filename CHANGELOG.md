@@ -2,6 +2,20 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.25.0
+
+**Kategorien & Regeln ist neu gestaltet.**
+- **Kategorien:** Karten pro Gruppe mit Betrag pro Monat statt einer endlosen Liste, dazu Suche, Filter und eine Übersicht, wie viel Muss, Brauch und Will ist. Unbenutzte Kategorien sind eingeklappt.
+- **Zuordnen, Angaben ergänzen, Regeln und Etiketten** haben denselben klaren Aufbau: das Wichtigste oben, eine Handlung pro Zeile, Suche bei langen Listen.
+- **Vorschläge zur Einordnung** stehen ruhig auf der Seite. Es geht kein Fenster mehr ungefragt auf.
+- **Fehler behoben:** Nach einem Neustart mit dem Wallet-Export landeten alle neuen Kategorien unter «Grundbedürfnisse». Neue werden jetzt passend eingeordnet; für bestehende sind die Vorschläge schon angehakt.
+
+**Neuer Menüpunkt «Konten» am PC und am Handy.**
+- Alle Konten auf einer Seite, auch jene ohne Kachel auf der Startseite. Daneben das gewählte Konto mit Verlauf, Buchungen und Kontostand nach jeder Buchung. Säule 3a und Anlagen bleiben bis zur Freigabe verdeckt.
+- «Konten» unter Einstellungen heisst jetzt Konten › Stände & Reserven.
+- PC-Startseite: Die doppelte Liste «Letzte Einträge» mit abgeschnittenen Beträgen ist weg.
+- Neue Testreihe `seiten` (erfundene Daten).
+
 ## 2.24.0
 
 **Das Geldfluss-Brett ist sauber geordnet.**

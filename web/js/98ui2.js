@@ -22,16 +22,17 @@ function ui2Setup(){
   HUBS.length = 0;
   HUBS.push(
     { k: 'buch',   n: 'Buchungen',           i: all.buchungen?.[1] || ICON.list, tabs: [['buchungen', 'Liste'], ...T('kalender', 'Kalender'), ['belege', 'Belege'], ...T('import', 'Bankdateien')] },
+    { k: 'konto',  n: 'Konten',              i: svgI('<path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5V6.5A2 2 0 0 1 6 4.5h11v3"/><path d="M20 12h-4a2 2 0 0 0 0 4h4"/>'), tabs: [['kontenalle', 'Alle Konten'], ['konten', 'Stände & Reserven']] },
     { k: 'budget', n: 'Budget',              i: icon('budget'), tabs: [['budget', 'Übersicht'], ...T('imgriff', 'Im Griff'), ['budgetedit', 'Planen'], ...T('einkommen', 'Einkommen'), ...T('geldfluss', 'Geldfluss'), ...T('regeln', 'Ampel')] },
     { k: 'zahl',   n: 'Rechnungen & Zahlungen',  i: icon('zahl'), tabs: [['kommend', 'Alle'], ...T('rechnungen', 'Rechnungen'), ...T('plaene', 'Regelmässig & Lohn'), ['abos', 'Abos'], ['jahr', 'Jahreskosten'], ...T('vorschau', 'Vorausschau')] },
     { k: 'plan',   n: 'Planen',              i: all.plan?.[1] || icon('rat'), tabs: [...T('plan', 'Übersicht'), ...T('stabil', 'Stabilität'), ['ziele', 'Ziele & Reserve'], ...T('steuern', 'Steuern'), ...T('coach', 'Tipps'), ...T('empfehlungen', 'Empfehlungen'), ...T('assistent', 'Frag die App')] },
     { k: 'goenn',  n: 'Gönnen',              i: icon('goenn'), tabs: [['goennen', 'Gönn-Topf'], ['kaufen', 'Kaufliste'], ['wuensche', 'Wünsche']] },
     { k: 'ana',    n: 'Analyse',             i: icon('ana'), tabs: [...T('bericht', 'Bericht'), ['statistik', 'Rückblick'], ['analyse', 'Ausgaben'], ...T('muster', 'Fixkosten & Muster'), ['prognose', 'Ausblick'], ...T('invest', 'Investitionen'), ...T('gesamt', 'Gesamtvermögen')] },
-    { k: 'kat',    n: 'Kategorien & Regeln', i: icon('kat'), tabs: [['mbw', 'Ordnen'], ['zuordnung', 'Zuordnen'], ...T('angaben', 'Angaben ergänzen'), ['autoregeln', 'Regeln'], ...T('labels', 'Etiketten')] },
-    { k: 'einst',  n: 'Einstellungen',       i: all.daten?.[1] || ICON.list, tabs: [['konten', 'Konten'], ['daten', 'Daten & Sicherheit'], ...T('wallet', 'Wallet'), ['pcverbinden', 'Server']] });
+    { k: 'kat',    n: 'Kategorien & Regeln', i: icon('kat'), tabs: [['mbw', 'Kategorien'], ['zuordnung', 'Zuordnen'], ...T('angaben', 'Angaben ergänzen'), ['autoregeln', 'Regeln'], ...T('labels', 'Etiketten')] },
+    { k: 'einst',  n: 'Einstellungen',       i: all.daten?.[1] || ICON.list, tabs: [['daten', 'Daten & Sicherheit'], ...T('wallet', 'Wallet'), ['pcverbinden', 'Server']] });
   const hub = k => { const h = HUBS.find(x => x.k === k); return ['@' + k, h.i, h.n]; };
   NAV4.length = 0;
-  NAV4.push([null, [[ 'start', all.start?.[1] || ICON.start, 'Startseite' ], hub('buch'), hub('budget'), hub('zahl')]],
+  NAV4.push([null, [[ 'start', all.start?.[1] || ICON.start, 'Startseite' ], hub('konto'), hub('buch'), hub('budget'), hub('zahl')]],
     ['Planen & Auswerten', [hub('plan'), hub('goenn'), hub('ana')]],
     ['Einstellungen', [hub('kat'), hub('einst')]]);
   try{ if(typeof navCol === 'object'){ navCol['Planen & Auswerten'] = false; navCol['Einstellungen'] = false; } }catch(e){}
