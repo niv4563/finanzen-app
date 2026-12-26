@@ -1,0 +1,641 @@
+Build: android
+Status: success
+Commit: 3dbde1c068f13a4bdbda121b4a3c638c5b38628a
+Lauf: https://github.com/niv4563/finanzen-app/actions/runs/51972319040
+Zeit: 2026-12-26T16:24:39Z
+
+===== dist/gradle-aab.log (letzte 150 Zeilen) =====
+> Task :capacitor-share:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-android:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-android:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseGlobalSynthetics UP-TO-DATE
+> Task :capacitor-app:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-filesystem:processReleaseJavaRes UP-TO-DATE
+> Task :capacitor-share:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-app:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-app:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-filesystem:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-filesystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-filesystem:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-share:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :capacitor-share:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:buildReleasePreBundle
+> Task :capacitor-android:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-app:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-filesystem:prepareReleaseArtProfile UP-TO-DATE
+> Task :capacitor-share:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:compileReleaseArtProfile UP-TO-DATE
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :capacitor-android:createFullJarRelease UP-TO-DATE
+> Task :capacitor-android:extractProguardFiles UP-TO-DATE
+> Task :capacitor-android:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-android:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-app:createFullJarRelease UP-TO-DATE
+> Task :capacitor-app:extractProguardFiles UP-TO-DATE
+> Task :capacitor-app:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-app:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:createFullJarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:extractProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-filesystem:createFullJarRelease UP-TO-DATE
+> Task :capacitor-filesystem:extractProguardFiles UP-TO-DATE
+> Task :capacitor-filesystem:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-filesystem:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-share:createFullJarRelease UP-TO-DATE
+> Task :capacitor-share:extractProguardFiles UP-TO-DATE
+> Task :capacitor-share:generateReleaseLintModel UP-TO-DATE
+> Task :capacitor-share:prepareLintJarForPublish UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :capacitor-app:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-app:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-app:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-app:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-app:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-app:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-app:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-app:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-app:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-filesystem:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-filesystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-filesystem:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-filesystem:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-filesystem:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-filesystem:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-filesystem:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-filesystem:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-filesystem:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-filesystem:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-share:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-share:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-share:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-share:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-share:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-share:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-share:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-share:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-share:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-android:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-android:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-android:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-android:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-android:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :capacitor-android:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-android:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-app:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-app:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-filesystem:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-filesystem:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-share:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :capacitor-share:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :capacitor-android:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-app:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-filesystem:generateReleaseLintVitalModel UP-TO-DATE
+> Task :capacitor-share:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:validateSigningRelease UP-TO-DATE
+> Task :app:parseReleaseIntegrityConfig
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease UP-TO-DATE
+> Task :app:lintVitalRelease
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_10-1798302122758.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/finanzen-app/finanzen-app/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 22s
+230 actionable tasks: 14 executed, 216 up-to-date
+
+===== dist/gradle-apk.log (letzte 150 Zeilen) =====
+> Task :capacitor-android:prepareLintJarForPublish
+> Task :capacitor-app:createFullJarRelease
+> Task :capacitor-app:extractProguardFiles
+> Task :capacitor-app:generateReleaseLintModel
+> Task :capacitor-app:prepareLintJarForPublish
+> Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:createFullJarRelease
+> Task :capacitor-cordova-android-plugins:extractProguardFiles
+> Task :capacitor-cordova-android-plugins:generateReleaseLintModel
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
+> Task :capacitor-filesystem:extractProguardFiles
+> Task :capacitor-filesystem:prepareLintJarForPublish
+> Task :capacitor-share:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-share:createFullJarRelease
+> Task :capacitor-share:extractProguardFiles
+> Task :capacitor-share:generateReleaseLintModel
+> Task :capacitor-share:prepareLintJarForPublish
+> Task :capacitor-app:checkReleaseAarMetadata
+> Task :capacitor-app:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-app:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-app:extractDeepLinksForAarRelease
+> Task :capacitor-app:extractReleaseAnnotations
+> Task :capacitor-app:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-app:mergeReleaseConsumerProguardFiles
+> Task :capacitor-app:mergeReleaseJavaResource
+> Task :capacitor-filesystem:checkReleaseAarMetadata
+> Task :capacitor-app:syncReleaseLibJars
+> Task :capacitor-app:bundleReleaseLocalLintAar
+> Task :capacitor-filesystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-filesystem:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-filesystem:extractDeepLinksForAarRelease
+> Task :capacitor-share:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-share:checkReleaseAarMetadata
+> Task :capacitor-share:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-share:extractDeepLinksForAarRelease
+> Task :capacitor-share:extractReleaseAnnotations
+> Task :capacitor-share:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-share:mergeReleaseConsumerProguardFiles
+> Task :capacitor-share:mergeReleaseJavaResource
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :capacitor-share:syncReleaseLibJars
+> Task :capacitor-share:bundleReleaseLocalLintAar
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :app:mergeExtDexRelease
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseLocalLintAar
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations
+> Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars
+> Task :capacitor-cordova-android-plugins:bundleReleaseLocalLintAar
+> Task :capacitor-android:writeReleaseLintModelMetadata
+> Task :capacitor-app:writeReleaseLintModelMetadata
+> Task :capacitor-cordova-android-plugins:writeReleaseLintModelMetadata
+> Task :capacitor-filesystem:writeReleaseLintModelMetadata
+> Task :capacitor-share:writeReleaseLintModelMetadata
+> Task :capacitor-android:generateReleaseLintVitalModel
+> Task :capacitor-app:generateReleaseLintVitalModel
+> Task :capacitor-cordova-android-plugins:generateReleaseLintVitalModel
+> Task :capacitor-share:generateReleaseLintVitalModel
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:optimizeReleaseResources
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :capacitor-android:bundleReleaseAar
+> Task :capacitor-android:mapReleaseSourceSetPaths
+> Task :capacitor-android:mergeReleaseResources
+> Task :capacitor-filesystem:compileReleaseKotlin
+> Task :capacitor-filesystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :capacitor-filesystem:bundleLibRuntimeToDirRelease
+> Task :capacitor-android:verifyReleaseResources
+> Task :capacitor-filesystem:bundleLibCompileToJarRelease
+
+> Task :app:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRelease
+> Task :capacitor-filesystem:bundleLibRuntimeToJarRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :capacitor-filesystem:processReleaseJavaRes
+> Task :app:mergeDexRelease
+> Task :capacitor-filesystem:createFullJarRelease
+> Task :capacitor-filesystem:generateReleaseLintModel
+> Task :app:generateReleaseLintVitalReportModel
+> Task :capacitor-filesystem:extractReleaseAnnotations
+> Task :capacitor-filesystem:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-filesystem:mergeReleaseConsumerProguardFiles
+> Task :capacitor-filesystem:mergeReleaseJavaResource
+> Task :capacitor-filesystem:syncReleaseLibJars
+> Task :capacitor-filesystem:bundleReleaseLocalLintAar
+> Task :capacitor-filesystem:generateReleaseLintVitalModel
+> Task :app:compileReleaseArtProfile
+> Task :capacitor-android:assembleRelease
+> Task :capacitor-app:bundleReleaseAar
+> Task :capacitor-app:mapReleaseSourceSetPaths
+> Task :capacitor-app:lintVitalAnalyzeRelease
+> Task :app:mergeReleaseJavaResource
+> Task :capacitor-app:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:bundleReleaseAar
+> Task :capacitor-cordova-android-plugins:mapReleaseSourceSetPaths
+> Task :capacitor-app:verifyReleaseResources
+> Task :capacitor-cordova-android-plugins:mergeReleaseResources
+> Task :capacitor-app:assembleRelease
+> Task :capacitor-filesystem:bundleReleaseAar
+> Task :capacitor-filesystem:mapReleaseSourceSetPaths
+> Task :capacitor-filesystem:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
+> Task :capacitor-cordova-android-plugins:verifyReleaseResources
+> Task :capacitor-cordova-android-plugins:assembleRelease
+> Task :capacitor-share:bundleReleaseAar
+> Task :capacitor-share:mapReleaseSourceSetPaths
+> Task :capacitor-filesystem:verifyReleaseResources
+> Task :capacitor-share:mergeReleaseResources
+> Task :capacitor-filesystem:assembleRelease
+> Task :capacitor-share:verifyReleaseResources
+> Task :capacitor-share:assembleRelease
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :capacitor-share:lintVitalAnalyzeRelease
+> Task :capacitor-filesystem:lintVitalAnalyzeRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_9-1798302065183.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/finanzen-app/finanzen-app/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 57s
+245 actionable tasks: 245 executed
+
+===== dist/mobsfscan.log (letzte 150 Zeilen) =====
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Line Number(s) │ 171                                                                                                                                                                                                                                                                                                          │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Match String   │ el.innerHTML = need ? `Zusammen <b>${Math.round(s)} %</b>${Math.round(s)!==100?' – bei weniger als 100 % bleibt der Rest offen':''}` : `Zusammen <b>CHF ${chf0(s)}</b> pro Monat`                                                                                                                            │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ File           │ web/js/99zzzzzzzzzzzzzzz.js                                                                                                                                                                                                                                                                                  │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Match Position │ 25272 - 25565                                                                                                                                                                                                                                                                                                │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Line Number(s) │ 235                                                                                                                                                                                                                                                                                                          │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Match String   │ m.innerHTML = (title ? `<div class="flctxh">${esc(title)}</div>` : '') + items.filter(Boolean).map((it, i)=> it==='-' ? '<hr>' : `<button role="menuitem" data-i="${i}" class="${it.danger?'danger':''}" ${it.off?'disabled':''}>${esc(it.t)}${it.k?`<kbd>${esc(it.k)}</kbd>`:''}</button>`).join('')        │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ File           │ web/js/99zzzzzzzzzzzzzzzzz.js                                                                                                                                                                                                                                                                                │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Match Position │ 20051 - 20183                                                                                                                                                                                                                                                                                                │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Line Number(s) │ 230                                                                                                                                                                                                                                                                                                          │ │
+│              │ ├────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │
+│              │ │ Match String   │ ab.innerHTML = ab.innerHTML.replace(' Abos mit Preis 0 werden pausiert übernommen.', ' Abos mit Preis 0 werden nicht übernommen.')                                                                                                                                                                           │ │
+│              │ ╘════════════════╧══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛ │
+╘══════════════╧═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[33m╒══════════════╤════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ js_cleartext_http_traffic                                                                                                                  │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CVSS         │ 5.3                                                                                                                                        │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ CWE-319: Cleartext Transmission of Sensitive Information                                                                                   │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ M3: Insecure Communication                                                                                                                 │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ MSTG-NETWORK-1                                                                                                                             │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ Cleartext HTTP URL detected in JavaScript code. Network traffic over HTTP is vulnerable to eavesdropping and tampering; use HTTPS instead. │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ WARNING                                                                                                                                    │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ FILES        │ ╒════════════════╤═══════════════════════════════════════════════════════════════════════╕                                                 │
+│              │ │ File           │ android/app/src/main/assets/public/app.js                             │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Match Position │ 236586 - 236655                                                       │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Line Number(s) │ 2492                                                                  │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Match String   │ 'http://schemas.openxmlformats.org/officeDocument/2006/relationships' │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ File           │ web/js/07.js                                                          │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Match Position │ 44140 - 44209                                                         │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Line Number(s) │ 444                                                                   │                                                 │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────┤                                                 │
+│              │ │ Match String   │ 'http://schemas.openxmlformats.org/officeDocument/2006/relationships' │                                                 │
+│              │ ╘════════════════╧═══════════════════════════════════════════════════════════════════════╛                                                 │
+╘══════════════╧════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[31m╒══════════════╤════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ android_task_hijacking1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ cwe-1021                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ m1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ platform-1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ REFERENCE    │ https://github.com/OWASP/owasp-mastg/blob/master/Document/0x05a-Platform-Overview.md                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ The Activity should not be having the launch mode attribute set to "singleTask". It is then possible for other applications to place a malicious activity on top of the activity stack resulting in Task Hijacking/StrandHogg 1.0 vulnerability. This makes the application an easy target for phishing attacks. The vulnerability can be remediated by setting the launch mode attribute to "singleInstance" or by setting an empty taskAffinity (taskAffinity="") attribute. You can also update the target SDK version (26) of the app to 28 or higher to fix this issue at platform level. │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ ERROR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ FILES        │ ╒════════════════╤══════════════════════════════════════════╕                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ │ File           │ android/app/src/main/AndroidManifest.xml │                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ ├────────────────┼──────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ │ Match Position │ 1 - 1                                    │                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ ├────────────────┼──────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ │ Line Number(s) │ 1                                        │                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ ├────────────────┼──────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ │ Match String   │ launchMode=singleTask and targetSdk<28   │                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+│              │ ╘════════════════╧══════════════════════════════════════════╛                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+╘══════════════╧════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[31m╒══════════════╤══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ android_task_hijacking2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ cwe-1021                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ m1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ platform-1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ REFERENCE    │ https://github.com/OWASP/owasp-mastg/blob/master/Document/0x05a-Platform-Overview.md                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ Activity is found to be vulnerable to StrandHogg 2.0 task hijacking vulnerability. When vulnerable, it is possible for other applications to place a malicious activity on top of the activity stack of the vulnerable application. This makes the application an easy target for phishing attacks. The vulnerability can be remediated by setting the launch mode attribute to "singleInstance" and by setting an empty taskAffinity (taskAffinity=""). You can also update the target SDK version (26) of the app to 29 or higher to fix this issue at platform level. │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ ERROR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ FILES        │ ╒════════════════╤═══════════════════════════════════════════════════════════════════════════════════════════════╕                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ │ File           │ android/app/src/main/AndroidManifest.xml                                                      │                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ │ Match Position │ 1 - 1                                                                                         │                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ │ Line Number(s) │ 1                                                                                             │                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ ├────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────┤                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ │ Match String   │ Activity exported, targetSdk<29 and launchMode != singleInstance or taskAffinity is not empty │                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+│              │ ╘════════════════╧═══════════════════════════════════════════════════════════════════════════════════════════════╛                                                                                                                                                                                                                                                                                                                                                                                                                                                       │
+╘══════════════╧══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[36m╒══════════════╤══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ android_safetynet_api                                                                                                                                                                                                                                        │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ CWE-353: Missing Support for Integrity Check                                                                                                                                                                                                                 │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ M8: Code Tampering                                                                                                                                                                                                                                           │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ MSTG-RESILIENCE-1                                                                                                                                                                                                                                            │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ REFERENCE    │ https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1                                                                                                    │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. │
+├──────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ INFO                                                                                                                                                                                                                                                         │
+╘══════════════╧══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[36m╒══════════════╤═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ android_certificate_transparency                                                                                                                                                                                                        │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ CWE-295: Improper Certificate Validation                                                                                                                                                                                                │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ M3: Insecure Communication                                                                                                                                                                                                              │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ MSTG-NETWORK-4                                                                                                                                                                                                                          │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ REFERENCE    │ https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4                                                                │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority. │
+├──────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ INFO                                                                                                                                                                                                                                    │
+╘══════════════╧═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+[36m╒══════════════╤════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╕
+│ RULE ID      │ android_certificate_pinning                                                                                                                                                                                        │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CWE          │ CWE-295: Improper Certificate Validation                                                                                                                                                                           │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OWASP-MOBILE │ M3: Insecure Communication                                                                                                                                                                                         │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ MASVS        │ MSTG-NETWORK-4                                                                                                                                                                                                     │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ REFERENCE    │ https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4                                           │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DESCRIPTION  │ This app does not use a TLS/SSL certificate or public key pinning in code to detect or prevent MITM attacks in secure communication channel. Please verify if pinning is enabled in `network_security_config.xml`. │
+├──────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEVERITY     │ INFO                                                                                                                                                                                                               │
+╘══════════════╧════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╛[0m
+
+===== dist/pins.log (letzte 150 Zeilen) =====
+
+api.github.com
+      wIMvVckGJeqgTxh9p8ZFLNwaNpIHSRrPxux42e4lw/U=  CN=*.github.com
+      s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=  CN=YE2,O=Let's Encrypt,C=US
+      sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=  CN=Root YE,O=ISRG,C=US
+      diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=  CN=ISRG Root X2,O=Internet Security Research Group,C=US
+      C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=  CN=ISRG Root X1,O=Internet Security Research Group,C=US
+
+rest.budgetbakers.com
+      xaVOV4ZOjrZyQIPfaHQVywMN5rwUjDY4GMTc2TYGeEU=  CN=*.budgetbakers.com
+      a9khLOZJxlnJyrxstg/P+seiDCm+Yf3OsrXyFocBaI0=  CN=Sectigo Public Server Authentication CA DV R36,O=Sectigo Limited,C=GB
+      Douxi77vs4G+Ib/BogbTFymEYq0QSFXwSgVCaZcI09Q=  CN=Sectigo Public Server Authentication Root R46,O=Sectigo Limited,C=GB
+      x4QzPSC810K5/cMjb05Qm4k3Bw5zBn4lTdO/nEW/Td4=  CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jers
+
+api.frankfurter.dev
+      WUkHOdDMq77fgQD7FNxeTJf+wueSpUS6p5meWknIKxM=  CN=frankfurter.dev
+      kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=  CN=WE1,O=Google Trust Services,C=US
+      mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=  CN=GTS Root R4,O=Google Trust Services LLC,C=US
+
+ntfy.sh
+      4PY63smvvR0tyrBoczMdVVfoMhtNWLGIEoprY4QdBf8=  CN=ntfy.sh
+      brzvtCELCIZUo4sD/qPX0ccRtPsd3DY6RfmxpOU9oB4=  CN=YE1,O=Let's Encrypt,C=US
+      sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=  CN=Root YE,O=ISRG,C=US
+      diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=  CN=ISRG Root X2,O=Internet Security Research Group,C=US
+      C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=  CN=ISRG Root X1,O=Internet Security Research Group,C=US
+Noch kein Pinning eingetragen
+
+===== dist/tests.log (letzte 150 Zeilen) =====
+  ok   B5 Ausgeblendetes Konto (zählt nicht zu Verfügbar) passt sich trotzdem an
+  ok   B5 Ausgeblendetes Konto (stillgelegt) passt sich trotzdem an
+  ok   B6 Auch umgekehrt: Geld kommt vom ausgeblendeten Konto
+  ok   B7 Am selben Tag: beide Konten fragen, keines bleibt still stehen
+  ok   B8 Eine Antwort genügt: das zweite Konto geht mit
+  ok   B9 … und die Vergangenheit bleibt
+  ok   B10 Nach dem Laden gleich
+  ok   B11 Geld war schon angekommen: auf dem anderen Konto schon weg, keine zweite Frage
+  ok   B12 Zweiter Stand ist neuer: App rät nicht, sie fragt
+  ok   B13 … und übernimmt die Antwort
+  ok   B14 Künftiger Übertrag zählt heute noch nicht
+  ok   B15 … am Tag selbst auf beiden Konten
+  ok   B16 40 Tage hin und her: beide Konten jeden Tag auf den Rappen
+  ok   B17 … und jeder frühere Tag unverändert
+  ok   B18 Stillgelegtes Konto wieder führen, ohne Kachel vorne
+  ok   B19 Hinweis: Betrag steckt noch in «Verfügbar»
+  ok   B20 … weg, wenn auch das aus ist
+  ok   Keine Skriptfehler
+
+23 bestanden, 0 Fehler
+  ok   V1 Jede Zahlung nur auf ihrem Konto
+  ok   V2 Lohn zählt als Eingang
+  ok   V3 Übertrag: weg vom einen, dazu beim anderen
+  ok   V4 Zwischenstände gehen auf den Rappen auf
+  ok   V5 Tiefster Stand stimmt
+  ok   V6 Keine falsche Warnung fürs Hauptkonto
+  ok   V7 Warnung mit Knopf «So gerechnet»
+  ok   V8 Rechenweg: Stand, Posten, tiefster Stand
+  ok   V9 Ungewöhnlich hoher Betrag wird genannt
+  ok   E1 Erledigt: Posten verschwindet sofort aus der Rechnung
+  ok   E2 Kontostand und Buchungen unverändert
+  ok   E3 Jede geplante Zahlung hat «Erledigt»
+  ok   E4 Taucht nicht mehr auf, die nächste Fälligkeit bleibt
+  ok   E5 Auch in Kalender und Tagesrechnung weg
+  ok   E6 Bleibt nach dem Laden erledigt
+  ok   E7 «Doch offen» holt sie zurück
+  ok   E7b «Nie mehr zeigen»: auch spätere Monate weg
+  ok   E7c Posten antippen öffnet die Zahlung zum Ändern
+  ok   E8 Rechnung: bezahlt, dann erledigt und weg
+  ok   E9 Erkannte Zahlung steht genau einmal pro Monat drin
+  ok   E10 … und ist nach «Erledigt» auch unter anderem Namen weg
+  ok   E11 Handy und PC: beide Erledigt-Listen bleiben, «Doch offen» gewinnt
+  ok   H1 Handy: Liste ragt nicht hinaus
+  ok   H2 Handy: Rechenweg ragt nicht hinaus
+  ok   Keine Skriptfehler
+
+25 bestanden, 0 Fehler
+  ok   M1 Dezember erkannt, üblicher Lohn richtig
+  ok   M2 Nach dem doppelten Dezemberlohn erwartet die App im Januar einen einfachen
+  ok   M3 Früher Dezemberlohn verschiebt den Januar nicht
+  ok   M4 November erkannt
+  ok   M5 Auch getrennt ausbezahlt erkannt
+  ok   M6 Ende November: Dezember enthält Lohn und 13. Monatslohn
+  ok   M7 «Ich bekomme keinen» gilt
+  ok   M8 Noch nie einen gesehen: Annahme Dezember, als Annahme gekennzeichnet
+  ok   M9 Zu wenig Löhne: keine Zahl erfunden
+  ok   M10 Doppelter Dezemberlohn deckt den geplanten Lohn
+  ok   M11 Andere Monate bleiben streng
+  ok   M12 Sparquote über 12 Monate mit genau einem 13.
+  ok   M13 12-Monats-Prognose: der 13. kommt genau im Dezember 2027 dazu
+  ok   M14 Lohntag-Plan: 13. zurücklegen statt «frei»
+  ok   M14b Früher Dezemberlohn wird bis zum nächsten Lohntag nicht nochmals erwartet
+  ok   M15 Karte unter Budget › Einkommen
+  ok   M16 Ein Tipp plant ihn im Budget ein, nur in diesem Monat
+  ok   M17 Auswahl November gilt
+  ok   M18 … und bleibt nach dem Laden
+  ok   M19 Handy: nichts ragt hinaus
+  ok   Keine Skriptfehler
+
+21 bestanden, 0 Fehler
+  ok   F1 Buchung wird Übertrag: App fragt nach den gleichen
+  ok   F2 Vor dem Ja ist nichts anderes geändert
+  ok   F3 Alle gleichen rückwirkend angepasst, auch anders zugeordnete
+  ok   F4 Gegenbuchungen auf dem anderen Konto sind keine Einnahmen mehr
+  ok   F5 Andere Richtung und anderes Konto bleiben unberührt
+  ok   F6 Kontostände unverändert, nichts doppelt
+  ok   F7 Rückgängig wird angeboten
+  ok   F8 … und stellt die anderen wieder her
+  ok   F9 «Nur diese Buchung», auch später nicht still geändert
+  ok   F10 Zahl auf dem Knopf geht mit
+  ok   F11 Abgewählte bleibt
+  ok   F12 Künftige gleiche Buchung wird von selbst zum Übertrag
+  ok   F13 Auch bei einer anderen Kategorie wird gefragt
+  ok   F14 Selbst bestätigte sind nicht vorausgewählt
+  ok   F15 Kategorie übernommen, Bestätigte und Fremde bleiben
+  ok   F16 Keine gleichen: keine Frage
+  ok   F17 Nichts geändert: keine Frage
+  ok   N1 Auf keiner Seite steht eine ganze Kontonummer
+  ok   N2 Auch nicht in der geöffneten Buchung
+  ok   N3 Höchstens die letzten 8 Zeichen
+  ok   N4 Speichern verliert die echte Nummer nicht (eigene Konten bleiben erkennbar)
+  ok   N5 Auch nicht in Meldungen
+  ok   N6 Beträge, Daten und kurze Nummern bleiben lesbar
+  ok   S1 7000 Buchungen: jede Seite steht in unter 250 ms
+        {'liste': 55, 'start': 124, 'budget': 32}
+  ok   S2 Umbenannte oder umgehängte Kategorie wirkt sofort
+  ok   S3 … auch die Zuordnung zum Budget
+  ok   S4 Glocke zählt nach dem Zeichnen
+  ok   Keine Skriptfehler
+
+28 bestanden, 0 Fehler
+  ok   U1 Steuern in Raten: April, Juni, Oktober
+  ok   U2 Miete: heutiger Betrag, nicht der alte Schnitt
+  ok   U3 Krankenkasse mit neuer Prämie
+  ok   U4 Strom viermal im Jahr trotz wechselnder Beträge und Texte
+  ok   U5 Autoversicherung und Serafe einmal im Jahr
+  ok   U6 Neues Handy ist keine monatliche Rechnung
+  ok   U7 Abo erkannt
+  ok   U8 Beendeter Dauerauftrag zählt nicht mehr und wird nicht mit der Miete vermischt
+  ok   U9 Einkäufe und einmalige Käufe sind keine Fixkosten
+  ok   U10 Säule 3a: einmal im Jahr, Dezember, keine Fixkosten
+  ok   U11 … Zinsen zählen nicht als Einzahlung
+  ok   U12 Lohnplan im Dezember: ganzer Rest statt Monatsbetrag
+  ok   U13 Höchstbetrag je Jahr
+  ok   U14 Eine Zahl überall: Analyse, Notgroschen, «Im Griff»
+  ok   U15 Beeinflussbar ohne Überträge
+  ok   U16 Kommende Zahlungen: Miete und Serafe erwartet, jede nur einmal
+  ok   U17 3a steht in der Liste, belastet aber die Konto-Voraussage nicht
+  ok   U18 Seite Analyse › Fixkosten & Muster
+  ok   U19 Antippen zeigt die letzten Zahlungen
+  ok   U20 Eigene Angabe gilt überall
+  ok   U21 … auch nach dem Laden
+  ok   U22 «Kommt nicht regelmässig» schaltet aus
+  ok   U23 Handy: nichts ragt hinaus
+  ok   U24 Ohne Buchungen kein Fehler
+  ok   Keine Skriptfehler
+
+25 bestanden, 0 Fehler
+  ok   F1 Einkommen und Bereiche stimmen mit dem Budget
+  ok   F2 Grösster Posten zuoberst, der Rest zuletzt
+  ok   F3 Kreditkarte und gleiches Sparziel nicht doppelt
+  ok   F4 Brett mit Kästchen und Drähten: nichts überdeckt sich, kein Draht läuft hinter einem Kästchen
+  ok   F5 Beträge überdecken sich nicht, alles ist ohne Schieben sichtbar, Brett zuoberst
+  ok   F6 Bestehendes, unordentliches Brett wird einmal geordnet, Verbindungen bleiben gleich
+  ok   F6b Rückgängig bringt die alte Anordnung und sie bleibt
+  ok   F6c «Anordnen» ordnet wieder
+  ok   F6e Eigener Zoom bleibt beim Neuzeichnen
+  ok   F6d Von Hand Verschobenes bleibt liegen
+  ok   F7 Handy: Liste von oben nach unten ohne Querrollen
+  ok   F8 Verbindung und geplanter Übertrag aufs gleiche Konto zählen einmal
+  ok   J1 Wechsel erkannt, Karte auf der Startseite
+  ok   J2 Zu wenige Monate, zu grosser Kauf oder Monatsabo läuft weiter: keine Karte
+  ok   J3 Betrag, Sparkonto und Datum vorbelegt, Hinweis auf die Bank
+  ok   J4 Übertrag, nächstes Jahresabo und Budget eingerichtet
+  ok   J5 Keine Buchung erfunden, Karte weg
+  ok   J5b Rückgängig stellt alles wieder her
+  ok   J6 «Nein danke» bleibt
+  ok   Z Keine Fehler
+
+20 bestanden, 0 Fehler
