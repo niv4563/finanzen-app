@@ -30,18 +30,18 @@ function kvNow(a){ const bn = (typeof balNow === 'function' && balSrc(a.id)) ? b
 function kvDaily(accs, from, to){
   const today = todayIso(), end = to < today ? to : today, out = new Map(); if(end < from) return out;
   for(const a of accs){ const f = kvDeltaFn(a), k = kvRate(a), by = new Map(); let cur = kvNow(a);
-    for(const t of D.tx){ if(!t.d || t.d > today || t.d < from) continue; const x = f(t); if(x) by.set(t.d, (by.get(t.d) || 0) + x); }
+    for(const t of txKonto(a.id)){ if(!t.d || t.d > today || t.d < from) continue; const x = f(t); if(x) by.set(t.d, (by.get(t.d) || 0) + x); }
     for(let d = today; d >= from; d = dAdd(d, -1)){ if(d <= end) out.set(d, (out.get(d) || 0) + cur * k); const x = by.get(d); if(x) cur -= x; } }
   for(const [d, v] of out) out.set(d, Math.round(v * 100) / 100); return out; }
 // Ausgaben (ohne Umbuchungen) mit Kategorie
 function kvSpend(accs, from, to){ const ids = new Set(accs.map(a => a.id)), L = [];
   for(const a of accs){ const f = kvDeltaFn(a), k = kvRate(a);
-    for(const t of D.tx){ if(!t.d || t.d < from || t.d > to) continue; if(isTr(t) && (accs.length === 1 || (ids.has(t.acc) && ids.has(t.toAcc)))) continue;
+    for(const t of txKonto(a.id)){ if(!t.d || t.d < from || t.d > to) continue; if(isTr(t) && (accs.length === 1 || (ids.has(t.acc) && ids.has(t.toAcc)))) continue;
       const x = f(t) * k; if(x < 0) L.push({ t, v: -x }); } }
   return L; }
 function kvFlows(accs, from, to){ const ids = new Set(accs.map(a => a.id)), m = new Map();
   for(const a of accs){ const f = kvDeltaFn(a), k = kvRate(a);
-    for(const t of D.tx){ if(!t.d || t.d < from || t.d > to) continue; if(accs.length > 1 && isTr(t) && ids.has(t.acc) && ids.has(t.toAcc)) continue;
+    for(const t of txKonto(a.id)){ if(!t.d || t.d < from || t.d > to) continue; if(accs.length > 1 && isTr(t) && ids.has(t.acc) && ids.has(t.toAcc)) continue;
       const x = f(t) * k; if(!x) continue; const ym = t.d.slice(0, 7), e = m.get(ym) || { ein: 0, aus: 0 }; if(x > 0) e.ein += x; else e.aus -= x; m.set(ym, e); } }
   return m; }
 function kvTicks(lo, hi){ const span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / 3))), m = [1, 2, 2.5, 5, 10].find(x => span / (x * step) <= 5) * step;
@@ -80,7 +80,7 @@ function kvDayCard(accs, day){
   const yd = dAdd(day, -1), prev = kvDaily(accs, yd, yd).get(yd), endV = kvDaily(accs, day, day).get(day);
   if(prev == null || endV == null) return '';
   const ids = new Set(accs.map(a => a.id)), rows = [];
-  for(const a of accs){ const f = kvDeltaFn(a), k = kvRate(a); for(const t of D.tx){ if(t.d !== day) continue; if(accs.length > 1 && isTr(t) && ids.has(t.acc) && ids.has(t.toAcc)) continue; const x = f(t) * k; if(x) rows.push({ t, x, tm: t.tm || '' }); } }
+  for(const a of accs){ const f = kvDeltaFn(a), k = kvRate(a); for(const t of txKonto(a.id)){ if(t.d !== day) continue; if(accs.length > 1 && isTr(t) && ids.has(t.acc) && ids.has(t.toAcc)) continue; const x = f(t) * k; if(x) rows.push({ t, x, tm: t.tm || '' }); } }
   rows.sort((p, q) => (p.tm || '00') < (q.tm || '00') ? -1 : 1);
   const hours = Array.from({ length: 25 }, (_, h) => h), v = hours.map(h => { let s = prev; for(const r of rows){ const hh = r.tm ? +r.tm.slice(0, 2) + (+r.tm.slice(3, 5)) / 60 : 0; if(hh <= h) s += r.x; } return Math.round(s * 100) / 100; });
   const noTm = rows.filter(r => !r.tm).length, lbl = new Date(day + 'T12:00').toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });

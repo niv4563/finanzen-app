@@ -78,7 +78,7 @@ async function deriveKey(pin, salt){
   return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:310000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
 async function encryptObj(key, salt, obj){ const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, te.encode(JSON.stringify(obj))); return {v:1, salt:b64(salt), iv:b64(iv), ct:b64(ct)}; }
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, te.encode(objText(obj))); return {v:1, salt:b64(salt), iv:b64(iv), ct:b64(ct)}; }
 async function decryptObj(key, blob){ const pt=await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(blob.iv)}, key, unb64(blob.ct)); return JSON.parse(td.decode(pt)); }
 const isLockedStore = () => !!localStorage.getItem(ENC_KEY);
 // Der Wallet-Token liegt nur noch auf dem gesicherten Server (Cloudflare-Secret), nie im Browser.
@@ -177,14 +177,17 @@ function load(){
   try{ D = JSON.parse(localStorage.getItem(KEY)); if(D) migrate(D); }catch(e){ D=null; }
   SYNCCODE = localStorage.getItem(KEY+'.sync');
 }
+// 2.27.0: Datenbestand als Text. Der Zwischenwert «_p» kommt nur bei Wünschen vor und wird nur dort weggelassen (vorher bei jedem einzelnen Feld geprüft).
+function dText(){ return JSON.stringify(D.wishes?.some(w => w && w._p) ? {...D, wishes: D.wishes.map(w => { const {_p, ...r} = w; return r; })} : D); }
+const objText = o => o && typeof o.__txt === 'string' ? o.__txt : JSON.stringify(o);
 function save(){
   if(!D) return SAVEQ; D.savedAt = new Date().toISOString();
   if(!S.noDirty && SYNCCODE){ D.sync = {...(D.sync||{}), dirty:true}; syncSoon(); }
-  if(CK){ const key=CK, salt=SALT, payload={d:JSON.parse(JSON.stringify(D,(k,v)=>k==='_p'?undefined:v)), s:SYNCCODE};
+  if(CK){ const key=CK, salt=SALT, payload={__txt:`{"d":${dText()},"s":${JSON.stringify(SYNCCODE ?? null)}}`};
     SAVEQ = SAVEQ.then(()=>encryptObj(key, salt, payload)).then(blob=>{ let alt = null; if(!CK) try{ alt = JSON.parse(localStorage.getItem(ENC_KEY))?.salt; }catch(e){}   // gleich nach dem Speichern gesperrt: trotzdem fertig schreiben (2.12.0)
       if(CK===key || (alt && alt === blob.salt)) localStorage.setItem(ENC_KEY, JSON.stringify(blob)); });
     return SAVEQ; }
-  localStorage.setItem(KEY, JSON.stringify(D,(k,v)=>k==='_p'?undefined:v)); return SAVEQ;
+  localStorage.setItem(KEY, dText()); return SAVEQ;
 }
 async function unlock(pin){
   const blob = JSON.parse(localStorage.getItem(ENC_KEY)), salt = unb64(blob.salt), key = await deriveKey(pin, salt);

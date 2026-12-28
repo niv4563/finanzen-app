@@ -25,21 +25,21 @@ function kpPremiums(){ return acCache('kpp', ()=>{ const by = {};
   const out = {}; for(const [k, a] of Object.entries(by)){ if(a.length < 3) continue; a.sort((x,y)=>x-y); out[k] = {med:a[a.length>>1], n:a.length}; }
   return out; }); }
 
-function kpCheck(){ return acCache('kpc', ()=>{
-  const from = dAdd(todayIso(), -730), out = [], P = kpPremiums(), cKK = kpCatKK(), cMed = kpCatMed();
-  for(const t of D.tx){
-    if(!t.d || t.d < from || t.kpOk || isTr(t) || t.c==='_offen' || !acOk(t.c) || t.planned || t.vorm) continue;
+// 2.27.0: eine Buchung prüfen; kpCheck geht alle auf einmal durch, kpLeise in kleinen Stücken, damit die App dazwischen reagiert
+function kpEine(K, t){ const { from, out, P, cKK, cMed } = K;
+  for(;;){
+    if(!t.d || t.d < from || t.kpOk || isTr(t) || t.c==='_offen' || !acOk(t.c) || t.planned || t.vorm) return;
     const tx = acText(t), inc = acIn(t), amt = Math.abs(sv(t)), kk = KP_KK.test(tx), med = !kk && KP_MED.test(tx), inKK = kpIsKK(t.c);
     let to = null, why = '', w = 0;
     if(inKK){
-      if(KP_IPV.test(tx)) continue;                                  // Prämienverbilligung bleibt bei der Krankenkasse
+      if(KP_IPV.test(tx)) return;                                  // Prämienverbilligung bleibt bei der Krankenkasse
       if(med){ to = cMed; why = 'Arzt, Apotheke oder Spital – das sind Gesundheitskosten, keine Prämie.'; w = 0.9; }
       else if(kk && inc){ to = cMed; why = 'Geld von der Krankenkasse zurück (Rückerstattung) – das senkt deine Gesundheitskosten, es ist keine Prämie.'; w = 0.8; }
       else if(kk && KP_LEIST.test(tx)){ to = cMed; why = 'Kostenbeteiligung bzw. Franchise/Selbstbehalt – gehört zu den Gesundheitskosten, nicht zur Prämie.'; w = 0.9; }
       else if(kk){ const p = P[acMer(t)];
         if(p && !KP_PRAEM.test(tx) && amt > 0 && Math.abs(amt - p.med) / p.med > 0.25 && Math.abs(amt/p.med - Math.round(amt/p.med)) > 0.08){
           to = cMed; why = `Betrag weicht von deiner üblichen Prämie (CHF ${chf0(p.med)}) ab – wahrscheinlich Kostenbeteiligung oder Franchise.`; w = 0.6; } }
-      else if(P[acMer(t)] && Math.abs(amt - P[acMer(t)].med) / P[acMer(t)].med <= 0.25) continue;   // regelmässig gleicher Betrag beim gleichen Empfänger = deine Prämie
+      else if(P[acMer(t)] && Math.abs(amt - P[acMer(t)].med) / P[acMer(t)].med <= 0.25) return;   // regelmässig gleicher Betrag beim gleichen Empfänger = deine Prämie
       else if(!inc){ const r = acBest({...t, c:'_offen'}); if(r && r.c!==t.c && !kpIsKK(r.c)){ to = r.c; why = `Im Text steht keine Krankenkasse. Passender: ${bkName(r.c)} (${r.src}).`; w = Math.min(0.85, r.p); }
         else { to = null; why = 'Im Text steht keine Krankenkasse – bitte prüfen.'; w = 0.4; } }
     } else if(kk && !inc && !KP_LEIST.test(tx) && !kpIsMed(t.c) && cKK){
@@ -54,9 +54,15 @@ function kpCheck(){ return acCache('kpc', ()=>{
         to = c; why = `Bekannter Händler für «${bkName(c)}».`; w = 0.6; break; }
     }
     if(why && (to===null || (to && to!==t.c))) out.push({t, to, why, w});
+    return;
   }
-  return out.sort((a,b)=>b.w-a.w || b.t.d.localeCompare(a.t.d));
-}); }
+}
+const kpAnfang = () => ({ from: dAdd(todayIso(), -730), out: [], P: kpPremiums(), cKK: kpCatKK(), cMed: kpCatMed() }), kpEnde = K => K.out.sort((a,b)=>b.w-a.w || b.t.d.localeCompare(a.t.d));
+function kpCheck(){ return acCache('kpc', ()=>{ const K = kpAnfang(); for(const t of D.tx) kpEine(K, t); return kpEnde(K); }); }
+// Ruft fertig() auf, sobald alles geprüft ist. Ändern sich die Daten unterwegs, bricht der Lauf ab; der nächste Aufbau startet neu.
+function kpLeise(fertig){ const key = acStand(), L = D.tx; let K = null, i = 0; const vor = [() => acModel(), () => { if(typeof patAll === 'function') patAll(); }, () => { if(typeof kModel === 'function') kModel(); }, () => { K = kpAnfang(); }];
+  const los = () => { if(!D || S.locked || D.tx !== L) return; if(Date.now() - RUHE.at < 250) return void setTimeout(los, 300); if(acStand() !== key) return; if(_acc.kpc?.key === key) return fertig();
+    if(vor.length) vor.shift()(); else { const ende = performance.now() + 10; while(i < L.length && performance.now() < ende) kpEine(K, L[i++]); if(i >= L.length){ _acc.kpc = { key, v: kpEnde(K) }; return fertig(); } } setTimeout(los, 8); }; los(); }
 
 function kpCard(full){
   const L = kpCheck(); S.kpL = L;
@@ -87,6 +93,8 @@ var KPZ = { n: null, t: 0 }, RUHE = { at: 0 };
 for(const e of ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(e, () => { RUHE.at = Date.now(); }, { capture: true, passive: true });
 // erst rechnen, wenn seit «ms» niemand tippt oder scrollt
 function inRuhe(fn, ms){ const los = () => { const w = ms - (Date.now() - RUHE.at); if(w > 0) return setTimeout(los, w + 50); typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : fn(); }; return setTimeout(los, 400); }
+// wie inRuhe, aber von mehreren Aufträgen mit demselben Namen läuft nur der letzte
+function ruheEinmal(k, fn, ms){ const n = RUHE[k] = (RUHE[k] || 0) + 1; inRuhe(() => { if(RUHE[k] === n) fn(); }, ms); }
 function kpZahl(){ if(_acc.kpc && _acc.kpc.key === acStand()) return KPZ.n = _acc.kpc.v.length; if(KPZ.n === null && D.tx.length < 1500) return KPZ.n = kpCheck().length;
-  clearTimeout(KPZ.t); KPZ.t = inRuhe(() => { if(!D || S.locked) return; const alt = KPZ.n || 0, n = kpCheck().length; KPZ.n = n; if(n !== alt && S.view === 'buchungen' && scrollY < 40 && !$('#dlg')?.open) render(); }, 3000); return KPZ.n || 0; }
+  ruheEinmal('kp', () => { if(!D || S.locked) return; kpLeise(() => { const alt = KPZ.n || 0, n = _acc.kpc.v.length; KPZ.n = n; if(n !== alt && S.view === 'buchungen' && scrollY < 40 && !$('#dlg')?.open) render(); }); }, 3000); return KPZ.n || 0; }
 vBuchungen2 = (prev => function(){ const h = prev(); try{ const n = kpZahl(); if(n) return `<div class="card kphint row" style="gap:10px;align-items:center;padding:10px 14px"><span class="sp small"><b>${n} Buchung${n===1?'':'en'}</b> mit fraglicher Kategorie (z. B. Franchise unter Krankenkasse)</span><button class="btn sm" data-go="zuordnung">Prüfen</button></div>` + h; }catch(e){} return h; })(vBuchungen2);

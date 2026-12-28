@@ -10,7 +10,7 @@
    - Abgleich: Kontostand laut Bank-App (oder Saldo in der Datei) gegen den Stand
      in der App; bei einer Differenz zeigt die App mögliche doppelte Buchungen.
    ===================================================================== */
-var bkDayDiff = (a, b) => Math.round((new Date(a+'T12:00:00') - new Date(b+'T12:00:00'))/864e5);
+var bkDayDiff = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === 10 && b.length === 10 ? dDiff(b, a) : Math.round((new Date(a+'T12:00:00') - new Date(b+'T12:00:00'))/864e5);
 var BK_BANKS = /postfinance|ubs|raiffeisen|z(ü|ue)rcher kantonalbank|\bzkb\b|aargauische kantonalbank|\bakb\b|migros ?bank|\bneon\b|revolut|\byuh\b|valiant|bank cler|\bbekb\b|credit suisse|swissquote|wir bank|kantonalbank/i;
 
 /* ---------- Kopfzeile und Spalten auch bei anderen Banken erkennen ---------- */

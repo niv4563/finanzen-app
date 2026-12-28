@@ -106,6 +106,7 @@ try:
     A.evaluate("()=>{ const t=D.tx.find(t=>t.id==='a1'); t.nt='Notiz A'; markDel('t5'); D.tx=D.tx.filter(t=>t.id!=='t5'); calc(); save(); }"); bis(gleich); check('S5 Ändern und Löschen kommen an', B.evaluate("()=>[D.tx.find(t=>t.id==='a1')?.nt,D.tx.some(t=>t.id==='t5')]") == ['Notiz A', False])
     # --- Offline, gleichzeitig
     A.context.set_offline(True); A.evaluate("()=>ADD('a2',20)"); B.evaluate("()=>{ ADD('b2',30); ADD('b3',1.05); }"); A.wait_for_timeout(1500); check('O1 Ohne Verbindung weiterarbeiten, Anzeige ehrlich', A.evaluate("()=>D.sync.dirty&&nasState()[1].includes('warten')"), A.evaluate('()=>nasState()'))
+    v = A.evaluate("async()=>{ let n=0; const o=save; save=function(){ n++; return o.apply(this,arguments); }; for(let i=0;i<3;i++){ clearTimeout(NAS.t); await nasSync(); } save=o; return [n, D.sync.dirty]; }"); check('O1b Server nicht erreichbar: Versuche speichern nicht alles neu, Änderung bleibt vorgemerkt', v == [0, True], v)
     A.context.set_offline(False); s = bis(gleich, 40); check(f'O2 Wieder online: beide Änderungen da ({s} s)', s is not None and st(A)['n'] == 64 and st(A)['pk'] == st(B)['pk'] == a0['pk'] - 1975 - 5105, (st(A), st(B), a0))
     for i in range(6): A.evaluate(f"()=>ADD('pa{i}',{i+1})"); B.evaluate(f"()=>ADD('pb{i}',{i+1})")
     s = bis(gleich, 30); check('O3 Zwölf Buchungen gleichzeitig auf beiden Geräten: keine verloren, keine doppelt', s is not None and st(A)['n'] == st(B)['n'] == 76, (st(A), st(B)))

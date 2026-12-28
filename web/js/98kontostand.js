@@ -20,7 +20,7 @@ function ksAnchor(id, d, v){ return { d, v, ok: 1, at: new Date().toISOString(),
 // Buchungen am Stichtag, die beim Eintragen noch nicht da waren, zählen dazu (äusserste Schicht, beim ersten Zeichnen gesetzt)
 function ksWrapBank(prev){ return function(accId){ const b = prev.apply(this, arguments), an = D?.bal?.[accId];
   if(!b || !an || !Array.isArray(an.ids) || an.src === 'wallet' || an.d > todayIso()) return b; const known = new Set(an.ids); let v = b.v, n = 0;
-  for(const t of D.tx){ if(t.d !== an.d || known.has(t.id)) continue;
+  for(const t of txKonto(accId)){ if(t.d !== an.d || known.has(t.id)) continue;
     if(t.imp){ if((t.bacc || t.acc) === accId){ v += +t.sa || 0; n++; } }
     else if(!t.wpush && !t.planned){ const e = txEffect(t, accId); if(e){ v += e; n++; } } }
   return n ? { ...b, v: r2(v), since: (b.since || 0) + n } : b; }; }

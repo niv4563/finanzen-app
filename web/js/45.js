@@ -64,6 +64,12 @@ function uiRestore(){
   const u = D.settings?.ui; if(!u) return;
   for(const k of UI_KEEP) if(u[k] !== undefined) S[k] = u[k];
 }
+// 2.27.0: Nach jedem Seitenwechsel wurde der ganze Datenbestand neu verschlüsselt. Jetzt gesammelt: 20 Sekunden nach dem letzten Wechsel,
+// beim Verlassen der App und vor dem Sperren.
+var UI_T = 0;
+function uiSichern(){ if(!UI_T) return; clearTimeout(UI_T); UI_T = 0; if(D && !S.locked){ const n = S.noDirty; S.noDirty = true; try{ save(); } finally { S.noDirty = n; } } }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') uiSichern(); });
+addEventListener('pagehide', () => uiSichern());
 function uiRemember(){
   if(!D || !S._uiRestored) return;
   D.settings = D.settings || {}; const u = D.settings.ui || {}, n = {...u}; let ch = false;
@@ -72,11 +78,11 @@ function uiRemember(){
     let j; try{ j = JSON.stringify(v); }catch(e){ continue; }
     if(j.length > 2000) continue;
     if(JSON.stringify(u[k]) !== j){ n[k] = JSON.parse(j); ch = true; } }
-  if(ch){ D.settings.ui = n; clearTimeout(S._uiT); S._uiT = setTimeout(()=>{ if(D){ S.noDirty = true; save(); S.noDirty = false; } }, 800); }
+  if(ch){ D.settings.ui = n; clearTimeout(UI_T); UI_T = setTimeout(uiSichern, 20000); }
 }
 var _render1310 = render;
 render = function(){ uiRestore(); _render1310.apply(this, arguments); uiRemember(); };
-lock = (prev => function(){ S._uiRestored = false; return prev.apply(this, arguments); })(lock);
+lock = (prev => function(){ uiSichern(); S._uiRestored = false; return prev.apply(this, arguments); })(lock);
 
 /* ---------- Beim Öffnen: sofort abgleichen und den Stand übertragen ---------- */
 function openSync(){

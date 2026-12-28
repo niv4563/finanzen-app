@@ -2,6 +2,17 @@
 
 Neue Einträge immer oben anfügen. Der Abschnitt der Version erscheint in der App unter «Was ist neu?».
 
+## 2.27.0
+
+**Die App läuft deutlich flüssiger.**
+- Entsperren, Seitenwechsel und Speichern rechnen nur noch, was nötig ist. Beim Speichern wird die Seite einmal statt zweimal gezeichnet.
+- Ein Seitenwechsel verschlüsselt nicht mehr jedes Mal alle Daten. Die zuletzt offene Ansicht wird gesammelt gesichert, spätestens beim Verlassen oder Sperren.
+- Längere Prüfungen (Kategorien, Glocke, Abgleich) laufen in kleinen Schritten, dazwischen reagiert die App.
+- Ist der eigene Server nicht erreichbar, speichert die App nicht mehr bei jedem Versuch alles neu.
+
+**Fehler behoben:** Ohne eingerichtetes Passwort brach der Start seit 2.23.0 ab, bevor alle Teile geladen waren. Mit Passwort oder Fingerabdruck war nichts betroffen.
+- Neue Testreihe `tempo227` (erfundene Daten).
+
 ## 2.26.0
 
 **Buchungen richtig filtern.**
