@@ -128,7 +128,7 @@ function kernAnchor(res){
 var kernInt = (a, start) => (a.rate && start < 0 && (!isCardAcc(a) || kkDebtOf(a) > 0.5)) ? -start*a.rate/1200 : 0;
 calc = (prev => function(){
   const r = prev();
-  try{ const n = ntgCore(); if(n.target > 0) r.reserveZiel = n.target; kernAnchor(r); C = r; if(typeof wishPlan==='function') wishPlan(); }
+  try{ const n = ntgCore(); if(n.target > 0) r.reserveZiel = n.target; imTempo(() => kernAnchor(r)); C = r; if(typeof wishPlan==='function') wishPlan(); }
   catch(e){ console.warn('Kern', e); }
   return r;
 })(calc);

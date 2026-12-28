@@ -13,7 +13,7 @@
 const stMonths = () => Math.max(1, +D.settings.notMonate || 3);
 const ST = { k: '', avg: 0 };
 function stAvg(){ const k = (typeof tempoFp === 'function' ? tempoFp() : D.tx.length) + '|' + todayIso();
-  if(ST.k !== k){ ST.k = k; try{ ST.avg = avgOut(6); }catch(e){ ST.avg = 0; } } return ST.avg; }
+  if(ST.k !== k){ ST.k = k; try{ ST.avg = imTempo(() => avgOut(6)); }catch(e){ ST.avg = 0; } } return ST.avg; }
 const stTarget = () => { const a = stAvg(); return a > 0 ? Math.max(1000, Math.round(a * stMonths() / 100) * 100) : 0; };
 
 /* 1. Notgroschen-Ziel überall aus den echten Ausgaben */

@@ -7,7 +7,7 @@ var b64safe = buf => { const u = new Uint8Array(buf); let s = ''; for(let i = 0;
 b64big = b64safe;
 encryptObj = async function(key, salt, obj){
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, te.encode(JSON.stringify(obj)));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, te.encode(objText(obj)));
   const b = {v:1, salt:b64safe(salt), iv:b64safe(iv), ct:b64safe(ct)};
   if(KEYV2.has(key)){ b.v = 2; b.d = KEYV2.get(key) ? 1 : 0; b.kdf = 'pbkdf2-sha256-600k+hkdf'; }
   return b;

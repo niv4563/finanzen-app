@@ -28,7 +28,7 @@ function txEffect(t, accId){
 bankBalance = (prev => function(accId){
   const an = D.bal?.[accId]; if(!an) return prev.apply(this, arguments);
   const b = prev.apply(this, arguments); if(!b) return b; let v = b.v, n = 0;
-  for(const t of D.tx){ if(t.d <= an.d || t.d > todayIso()) continue;
+  const heute = todayIso(); for(const t of txKonto(accId)){ if(t.d <= an.d || t.d > heute) continue;
     if(an.src === 'wallet'){ if(t.imp && t.src === 'bank' && (t.bacc || t.acc) === accId){ v += +t.sa || 0; n++; } }      // 2.
     else if(!t.imp && !t.wpush && !t.planned){ const e = txEffect(t, accId); if(e){ v += e; n++; } } }                    // von Hand
   return {...b, v:r2(v), since:(b.since || 0) + n};
@@ -37,19 +37,19 @@ accValRaw = (prev => function(a){
   const an = D.bal?.[a.id], cur = accCur(a);
   if(an && cur !== 'CHF'){                                                                                            // 3.
     const rate = fxRate(cur); let v = +an.v || 0;
-    for(const t of D.tx){ if(t.d <= an.d || t.d > todayIso() || (t.bacc || t.acc) !== a.id && t.toAcc !== a.id) continue;
+    const heute = todayIso(); for(const t of txKonto(a.id)){ if(t.d <= an.d || t.d > heute || (t.bacc || t.acc) !== a.id && t.toAcc !== a.id) continue;
       if(an.src === 'wallet' && !(t.imp && t.src === 'bank')) continue;
       if(t.ocur === cur && (t.bacc || t.acc) === a.id) v += +t.oa || 0; else { const e = txEffect(t, a.id); if(e && rate) v += e / rate; } }
     return r2(v); }
   if(an) return prev.apply(this, arguments);
   // 1. ohne bekannten Stand: Startwert + alle Buchungen ab Startmonat bis heute
   const from = (a.startYm || '0000-00') + '-01', today = todayIso(); let v = +a.start || 0, any = false;
-  for(const t of D.tx){ if(t.d < from || t.d > today) continue; const e = txEffect(t, a.id); if(e){ v += e; any = true; } }
+  for(const t of txKonto(a.id)){ if(t.d < from || t.d > today) continue; const e = txEffect(t, a.id); if(e){ v += e; any = true; } }
   return any ? r2(v) : prev.apply(this, arguments);
 })(accValRaw);
 // Konto ohne bekannten Stand: deutlich markieren – die Summe der Buchungen ist erst richtig, wenn einmal ein
 // Stand (Stichtag) eingetragen ist, denn PostFinance-Dateien und der Wallet-Export enthalten keinen Kontostand.
-var balMissing = a => !D.bal?.[a.id] && D.tx.some(t => txEffect(t, a.id));
+var balMissing = a => !D.bal?.[a.id] && txKonto(a.id).some(t => txEffect(t, a.id));
 render = (prev => function(){ const r = prev.apply(this, arguments);
   try{ if(D && !S.locked) for(const el of document.querySelectorAll('#main [data-act="baledit"][data-id]')){ const a = D.accounts.find(x => x.id === el.dataset.id);
     if(!a || !balMissing(a) || el.querySelector('.balmiss')) continue;

@@ -138,7 +138,7 @@ const SNAP_RE = /^Finanzen_\d{4}-\d{2}(-\d{2}(_[\w-]+)?)?\.enc\.json$/;
 async function snapWrite(why){
   const FS = plug('Filesystem'); if(!FS || !D) return;
   D.archKey = D.archKey || b64u(crypto.getRandomValues(new Uint8Array(32)));
-  const now = new Date(), at = now.toISOString(), day = todayIso(), ym = day.slice(0,7), raw = JSON.stringify({d:JSON.parse(JSON.stringify(D, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v)), at}), home = D;
+  const now = new Date(), at = now.toISOString(), day = todayIso(), ym = day.slice(0,7), raw = JSON.stringify({d:D, at}, (k,v) => (k === '_p' || k === '_xr' || k === '_xrPc') ? undefined : v), home = D;
   const key = await crypto.subtle.importKey('raw', unb64u(D.archKey), 'AES-GCM', false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData: te.encode('finanzen-monat-v1')}, key, te.encode(raw));
   const body = JSON.stringify({format:'finanzen-monat', v:1, ym, at, iv:b64(iv), ct:b64big(new Uint8Array(ct))}), hm = String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0');

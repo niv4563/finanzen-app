@@ -42,8 +42,8 @@ function render(){
 // Anker = bekannter Stand an einem Datum (aus Bankdatei mit Saldo oder von Hand). Danach zählen importierte Buchungen.
 function bankBalance(accId){
   const an = D.bal?.[accId]; if(!an) return null;
-  let v = an.v; for(const t of D.tx) if(t.imp && t.bacc===accId && t.d > an.d) v += t.sa;
-  return {v:r2(v), d:an.d, since: D.tx.filter(t=>t.imp && t.bacc===accId && t.d>an.d).length};
+  let v = an.v, n = 0; for(const t of txKonto(accId)) if(t.imp && t.bacc===accId && t.d > an.d){ v += t.sa; n++; }
+  return {v:r2(v), d:an.d, since: n};
 }
 function balDialog(accId){
   const a = D.accounts.find(x=>x.id===accId), b = bankBalance(accId);

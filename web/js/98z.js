@@ -48,7 +48,7 @@ preUpdateSnapshot = function(){
 encryptObj = (prev => async function(key, salt, obj){
   if(typeof CompressionStream !== 'function') return prev(key, salt, obj);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const pt = await gz(te.encode(JSON.stringify(obj)), 'c');
+  const pt = await gz(te.encode(objText(obj)), 'c');
   const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, pt);
   const b = {v:1, z:1, salt:b64safe(salt), iv:b64safe(iv), ct:b64safe(ct)};
   if(KEYV2.has(key)){ b.v = 2; b.d = KEYV2.get(key) ? 1 : 0; b.kdf = 'pbkdf2-sha256-600k+hkdf'; }

@@ -32,6 +32,13 @@ const NAS_VOL = new Set(['savedAt', 'snapAt', 'snapYm', 'snapWhere', 'backupAt',
 function nasCanon(x, top){ if(Array.isArray(x)){ const L = x.map(v => nasCanon(v)); return '[' + (x.length && x.every(v => v && typeof v === 'object' && v.id != null) ? L.sort() : L).join(',') + ']'; }
   if(x && typeof x === 'object') return '{' + Object.keys(x).filter(k => x[k] !== undefined && !(top && NAS_VOL.has(k))).sort().map(k => JSON.stringify(k) + ':' + (top && k === 'walletApi' && x[k] ? nasCanon({ ...x[k], last: 0 }) : top && k === 'del' ? nasCanon([...x[k]].sort()) : nasCanon(x[k]))).join(',') + '}'; return JSON.stringify(x) ?? 'null'; }
 const nasHash = d => sbHash(nasCanon(d, true));
+/* 2.27.0: Der Abgleich nach jeder Änderung blockierte die App am Stück (Fingerabdruck über alle Buchungen, dreimal). Jetzt in kleinen
+   Schritten, dazwischen reagiert die App; und nochmals geprüft wird nur, wenn sich seit dem Übertragen wirklich etwas geändert hat. */
+const nasPause = () => new Promise(r => setTimeout(r, 0));
+async function nasHashLang(d){ const T = {}; for(const [k, v] of Object.entries(d)) if(Array.isArray(v) && v.length > 400 && k !== 'del'){ const L = []; let ende = performance.now() + 10; for(const x of v){ L.push(nasCanon(x)); if(performance.now() > ende){ await nasPause(); ende = performance.now() + 10; } } if(v.every(x => x && typeof x === 'object' && x.id != null)) L.sort(); T[k] = '[' + L.join(',') + ']'; await nasPause(); }
+  const w = k => k in T ? T[k] : k === 'walletApi' && d[k] ? nasCanon({ ...d[k], last: 0 }) : k === 'del' ? nasCanon([...d[k]].sort()) : nasCanon(d[k]);
+  const s = '{' + Object.keys(d).filter(k => d[k] !== undefined && !NAS_VOL.has(k)).sort().map(k => JSON.stringify(k) + ':' + w(k)).join(',') + '}'; await nasPause(); return sbHash(s); }
+const nasStand = () => JSON.stringify({ ...D, sync: 0, savedAt: 0, _sb: 0 });
 /* Zusammenführen, was Geld betrifft (gilt für jeden Geräte-Abgleich) */
 function nasBal(b, l, r, pr){                                         // ein Kontostand ist ein Ganzes: nie Betrag vom einen und Tag vom anderen Gerät
   if(!l || !r) return b ? (sbEq(l, b) ? r : sbEq(r, b) ? l : l || r) : l || r; if(sbEq(l, r) || sbEq(r, b)) return l; if(sbEq(l, b)) return r;
@@ -50,7 +57,7 @@ mergeData = (prev => function(local, remote){
 
 async function nasSync(opt = {}){
   if(!D || S.locked || !nasOn() || NAS.stop) return; if(NAS.busy){ NAS.again = true; return; } NAS.busy = true; NAS.again = false;
-  const code = SYNCCODE, alive = () => D && !S.locked && SYNCCODE === code; let pulled = false, later = 0;
+  const code = SYNCCODE, alive = () => D && !S.locked && SYNCCODE === code; let pulled = false, later = 0, stand = null, gut = false;
   try{ if(!CK) throw new NasErr('Für den gemeinsamen Speicher muss die App-Sperre eingeschaltet sein.', -1); const o = nasParse(code);
     for(let n = 0; n < 6; n++){
       const q = await nasCall(o, `/v1/neu?sofort=1&rev=0&ep=x`); if(!alive()) return; const s = D.sync || {};
@@ -61,16 +68,16 @@ async function nasSync(opt = {}){
         if(f.ep !== s.ep || f.rev < (s.rev || 0)) delete D._sb;       // NAS neu aufgesetzt oder zurückgesetzt: vereinen statt «gelöscht» annehmen
         const c0 = D.syncConf?.length || 0; D = mergeData(D, rem); D._sb = { ...sbSnap(rem), rev: f.rev }; D.sync = { rev: f.rev, ep: f.ep, h: nasHash(rem), at: s.at, dirty: true }; TXI = null; ep = f.ep; rev = f.rev; pulled = true; calc();
         if((D.syncConf?.length || 0) > c0) toastMsg('Auf beiden Geräten geändert – bitte unter Einstellungen › Daten & Sicherheit prüfen'); }
-      const pay = syncPayload(D), h = nasHash(pay);
+      stand = nasStand(); const pay = syncPayload(D); await nasPause(); const h = await nasHashLang(pay); if(!alive()) return;
       if(rev && h === D.sync?.h){ D.sync = { ...D.sync, rev, ep, dirty: false }; break; }
       const w = await nasCall(o, '/v1/daten', { m: 'PUT', b: await nasSeal(o, ep, rev + 1, JSON.stringify(pay)), h: { 'If-Match': ep + ':' + rev } }, 90000); if(!alive()) return;
       if(w.konflikt) continue;
-      D._sb = { ...sbSnap(pay), rev: w.rev }; const mehr = nasHash(syncPayload(D)) !== h; D.sync = { rev: w.rev, ep: w.ep, h, dirty: mehr }; if(mehr) NAS.again = true; break; }
-    if(!later){ NAS.at = Date.now(); NAS.err = ''; D.sync = { ...D.sync, at: new Date().toISOString(), err: null }; }
+      D._sb = { ...sbSnap(pay), rev: w.rev }; const mehr = nasStand() !== stand && nasHash(syncPayload(D)) !== h; D.sync = { rev: w.rev, ep: w.ep, h, dirty: mehr }; if(mehr) NAS.again = true; break; }
+    gut = true; if(!later){ NAS.at = Date.now(); NAS.err = ''; D.sync = { ...D.sync, at: new Date().toISOString(), err: null }; }
   }catch(e){ if(alive()){ NAS.err = e.message || String(e); if(e.s === 401) NAS.stop = true; D.sync = { ...(D.sync || {}), err: NAS.err }; } }
-  finally{ NAS.busy = false; if(alive()){ const nd = S.noDirty; S.noDirty = true; try{ await save(); } finally { S.noDirty = nd; }
+  finally{ NAS.busy = false; if(alive()){ if(gut || pulled || NAS.stop){ const nd = S.noDirty; S.noDirty = true; try{ await save(); } finally { S.noDirty = nd; } }   // nicht erreichbar: nichts Neues zu speichern
     // Während dieses Speicherns Erfasstes galt sonst als schon übertragen (2.9.0): am Inhalt prüfen, nicht am Merker
-    if(alive() && D.sync?.h && !D.sync.dirty && nasHash(syncPayload(D)) !== D.sync.h){ D.sync = { ...D.sync, dirty: true }; if(!NAS.err) NAS.again = true; }
+    if(alive() && gut && D.sync?.h && !D.sync.dirty && nasStand() !== stand && nasHash(syncPayload(D)) !== D.sync.h){ D.sync = { ...D.sync, dirty: true }; if(!NAS.err) NAS.again = true; }
     nasShow(); if(pulled){ safeRender(); if(!opt.still) toastMsg('Aktualisiert – Änderung vom anderen Gerät'); } if(NAS.again || later){ clearTimeout(NAS.t); NAS.t = setTimeout(() => nasSync(), later || 400); } } } }
 syncSoon = (prev => function(){ if(!nasOn()) return prev.apply(this, arguments); clearTimeout(NAS.t); NAS.t = setTimeout(() => nasSync(), 700); })(syncSoon);
 // Wartende Anfrage: antwortet, sobald ein anderes Gerät gespeichert hat

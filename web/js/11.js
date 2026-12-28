@@ -28,6 +28,7 @@ function render(){
   if(!D){ renderWelcome(); return; }
   if(!D.flags?.cats1) applyUpgrades();
   if(!D.flags?.arch2) applyUpgrades2();
+  S.needRender = false;                                          // 2.27.0: gerade gezeichnet, nach dem Schliessen eines Fensters nicht nochmals
   if(!D.flags?.leute1) applyUpgrades3();
   D.bills ??= []; D.bal ??= {}; D.accMap ??= {}; D.rules ??= [];
   if(!S.v11){ S.v11=true; if(S.view==='home') S.view='start'; }

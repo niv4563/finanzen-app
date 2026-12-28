@@ -37,6 +37,11 @@ function tempoFp(){
 // 2.14.1: Viele Karten hängen sich direkt nach dem Aufbau ein und fragten jedes Mal alle Buchungen ab. In dieser kurzen Phase gilt ein Fingerabdruck,
 // bis der nächste Ablauf beginnt oder Daten gerechnet/gespeichert werden.
 function tempoNach(){ queueMicrotask(() => { if(TEMPO.inRender) return; TEMPO.nach = true; TEMPO.fp = null; const c = new MessageChannel(); c.port1.onmessage = () => { TEMPO.nach = false; if(!TEMPO.inRender) TEMPO.fp = null; c.port1.close(); }; c.port2.postMessage(0); }); }
+// 2.27.0: Buchungen pro Konto. Während eines Ablaufs ohne Änderung einmal sortiert statt für jedes Konto alle Buchungen zu lesen.
+var TXK = { fp: null, L: null, m: null };
+function txKonto(id){ if(!(TEMPO.inRender || TEMPO.nach)) return D.tx; const fp = tempoFp(); if(TXK.fp !== fp || TXK.L !== D.tx || TXK.n !== D.tx.length){ const m = new Map(); for(const t of D.tx) for(const k of t.bacc === t.acc ? (t.toAcc && t.toAcc !== t.acc ? [t.acc, t.toAcc] : [t.acc]) : new Set([t.bacc, t.acc, t.toAcc])) if(k){ const a = m.get(k); if(a) a.push(t); else m.set(k, [t]); } TXK = { fp, L: D.tx, n: D.tx.length, m }; } return TXK.m.get(id) || []; }
+// Auswertung ausserhalb des Zeichnens (Glocke, Prüfungen): gleicher Merkspeicher. fn darf keine Daten ändern.
+function imTempo(fn){ if(!D || TEMPO.inRender || TEMPO.nach) return fn(); TEMPO.nach = true; TEMPO.fp = null; try{ return fn(); } finally { TEMPO.nach = false; TEMPO.fp = null; } }
 const tempoEnde = () => { TEMPO.nach = false; if(!TEMPO.inRender) TEMPO.fp = null; };
 calc = (prev => function(){ tempoEnde(); return prev.apply(this, arguments); })(calc);
 save = (prev => function(){ TEMPO.v = (TEMPO.v || 0) + 1; tempoEnde(); return prev.apply(this, arguments); })(save);
@@ -64,7 +69,8 @@ function tempoWrap(){
 // Erst nach dem ersten Aufbau einhängen: dann sind auch die Schichten, die sich beim ersten Aufbau setzen
 // (Kontostand am Stichtag, schnelle Tagesrechnung), schon da und werden mitgemerkt. Danach äusserste Schicht um render.
 render = (prev => function(){ const first = !TEMPO.wrapped; const r = prev.apply(this, arguments);
-  if(first && D){ try{ tempoWrap();
+  if(first){ try{ tempoWrap();   // 2.27.0: schon auf dem Sperrbildschirm, damit der erste Aufbau nach dem Entsperren davon profitiert
+
       render = (p2 => function(){ const outer = !TEMPO.inRender; if(outer){ TEMPO.inRender = true; TEMPO.nach = false; TEMPO.fp = null; tempoNach(); }
         try{ return p2.apply(this, arguments); } finally { if(outer){ TEMPO.inRender = false; TEMPO.fp = null; } } })(render);
     }catch(e){ console.warn('tempo', e); } }
